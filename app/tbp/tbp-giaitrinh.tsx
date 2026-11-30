@@ -19,6 +19,7 @@ export default function TbpGiaiTrinh({
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
   const [reject, setReject] = useState<{ employeeId: number; date: string; name: string; d: string } | null>(null);
   const [rejectNote, setRejectNote] = useState('');
   const [batch, setBatch] = useState<{ action: 'Đồng ý' | 'Từ chối'; list: GtItem[] } | null>(null);
@@ -31,6 +32,11 @@ export default function TbpGiaiTrinh({
   // Chỉ mục ĐÃ CÓ LÝ DO mới duyệt/từ chối được -> mới hiện thanh hành động (ẩn trên mobile khi rỗng)
   const canBatch = shown.some((i) => i.canApprove && i.approve === '' && i.hasReason);
 
+  function flash(msg: string) {
+    setToast(msg);
+    setTimeout(() => setToast(null), 2800);
+  }
+
   async function apply(approvals: { employeeId: number; date: string }[], status: string, note?: string) {
     if (approvals.length === 0) return;
     setBusy(true);
@@ -40,12 +46,16 @@ export default function TbpGiaiTrinh({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ approvals, status, note: note || '' }),
       });
-      await res.json();
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || j?.error) {
+        flash(j?.error || 'Lỗi — chưa lưu được, thử lại.');
+        return;
+      }
       setReject(null);
       setBatch(null);
       router.refresh();
     } catch {
-      /* noop */
+      flash('Lỗi mạng — chưa lưu được, thử lại.');
     } finally {
       setBusy(false);
     }
@@ -85,6 +95,7 @@ export default function TbpGiaiTrinh({
             <Icon name="x" size={15} /> Từ chối tất cả
           </button>
         </div>
+        {toast && <span className="muted">{toast}</span>}
       </div>
 
       <div className="ls-table-wrap">

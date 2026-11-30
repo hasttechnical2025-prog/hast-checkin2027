@@ -99,6 +99,9 @@ export default function NsclGrid({
   const canLock = isAdmin || !seeAll || dept === ownDept;
   const shownDepts = [...new Set(shown.map((r) => r.dept))];
   const allLocked = shownDepts.length > 0 && shownDepts.every((d) => data.locks[d]);
+  // Chấm điểm bị khóa cho view hiện tại: có lọc phòng -> phòng đó đã khóa;
+  // xem tất cả -> chỉ coi là khóa khi MỌI phòng đang hiện đã khóa.
+  const scoringLocked = dept ? !!data.locks[dept] : allLocked;
 
   function flash(msg: string) {
     setToast(msg);
@@ -172,7 +175,7 @@ export default function NsclGrid({
       }),
     );
     if (updates.length === 0) {
-      flash('Không có ô trống để điền.');
+      flash(scoringLocked ? 'Bảng điểm đã khóa — không thể chấm điểm.' : 'Không có ô trống để điền.');
       return;
     }
     setBusy(true);
@@ -361,7 +364,12 @@ export default function NsclGrid({
   return (
     <>
       <div className="tbp-bar">
-        <button className="btn-undo" disabled={busy} onClick={fill10}>
+        <button
+          className="btn-undo"
+          disabled={busy || scoringLocked}
+          title={scoringLocked ? 'Bảng điểm đã khóa — không thể chấm điểm' : undefined}
+          onClick={fill10}
+        >
           <Icon name="bolt" size={15} /> Điền nhanh 10
         </button>
         {canLock &&
@@ -376,14 +384,9 @@ export default function NsclGrid({
           ) : (
             <button
               className="btn-approve"
-              disabled={busy}
-              onClick={() => {
-                if (!lockDept) {
-                  flash('Chọn một phòng để Ký & Khóa.');
-                  return;
-                }
-                setConfirmLock('lock');
-              }}
+              disabled={busy || !lockDept}
+              title={!lockDept ? 'Chọn một phòng để Ký & Khóa' : undefined}
+              onClick={() => setConfirmLock('lock')}
             >
               <Icon name="lock" size={15} /> Ký &amp; Khóa
             </button>
