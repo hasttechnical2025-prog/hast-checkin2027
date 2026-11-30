@@ -1545,6 +1545,15 @@ textarea.cc-note {
   z-index: 20;
   background: #d8eae6; /* bằng canvas -> header hòa vào nền (đục để che hàng cuộn dưới) */
   display: flow-root; /* chứa margin con -> đo chiều cao chính xác */
+  /* Full-bleed: nền teal phủ sát mép trang -> che bóng/mép bảng khi cuộn (hết "viền 2 bên"). */
+  margin: 0 -28px;
+  padding: 0 28px;
+}
+@media (max-width: 640px) {
+  .tbp-stickytop {
+    margin: 0 -12px;
+    padding: 0 12px;
+  }
 }
 .tbp-tabs {
   display: flex;
@@ -2843,6 +2852,33 @@ table.nscl-grid {
   height: 28px;
   padding: 0 10px;
   font-size: 12.5px;
+}
+
+/* Nút Đồng ý/Từ chối trong bảng TBP: kiểu MỀM (nền nhạt + chữ màu) + cỡ chip
+   cho hài hòa với badge "Chờ". KHÔNG đổi height (mobile giữ nút to dễ chạm). */
+.tbp-page .ls-table td.tbp-act .btn-approve,
+.tbp-page .ls-table td.tbp-act .btn-reject {
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--good-weak, #e3f3e8);
+  color: var(--ok);
+  border: 1px solid #bfe3cd;
+}
+.tbp-page .ls-table td.tbp-act .btn-reject {
+  background: var(--bad-weak, #fbe5e3);
+  color: var(--err);
+  border-color: #f2c7c4;
+}
+.tbp-page .ls-table td.tbp-act .btn-approve:hover {
+  background: #d4ecdd;
+}
+.tbp-page .ls-table td.tbp-act .btn-reject:hover {
+  background: #f8d7d4;
+}
+.tbp-page .ls-table td.tbp-act .btn-approve svg,
+.tbp-page .ls-table td.tbp-act .btn-reject svg {
+  width: 14px;
+  height: 14px;
 }
 
 /* Thẻ mobile (TBP .gt-table + Admin .m-cards) — phương án A: cột nhãn cố định bên trái,
