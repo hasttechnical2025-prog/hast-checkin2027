@@ -413,7 +413,10 @@ export default function LichSu({
                 <div key={d.ymd} className="hc-row">
                   <div className="hc-main">
                     <div className="hc-date">
-                      <div className="hc-d">{d.date.slice(0, 5)}</div>
+                      <div className="hc-d">
+                        <span className="hc-dd">{d.date.slice(0, 2)}</span>
+                        <span className="hc-mo">{d.date.slice(2, 5)}</span>
+                      </div>
                       <div className="hc-dow">{d.dowLabel}</div>
                     </div>
                     <div className="hc-grid">
