@@ -1059,20 +1059,6 @@ textarea.cc-note {
   gap: 8px;
   margin-bottom: 14px;
 }
-/* Mobile: phần đầu (back + tháng + thẻ summary) dính khi cuộn bảng dài */
-@media (max-width: 640px) {
-  .ls-sticky-top {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    background: var(--bg);
-    padding-bottom: 8px;
-    box-shadow: 0 6px 8px -6px rgba(15, 23, 42, 0.15);
-  }
-  .ls-sticky-top .ls-cards {
-    margin-bottom: 0;
-  }
-}
 .ls-card {
   border: 1px solid var(--border);
   border-radius: 10px;
