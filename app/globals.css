@@ -2875,8 +2875,20 @@ table.nscl-grid {
 .tbp-page .ls-table td.tbp-act .btn-reject:hover {
   background: #f8d7d4;
 }
+/* "Hủy" (thu hồi) = cùng cỡ chip nhưng TRUNG TÍNH (xám), không xanh/đỏ. */
+.tbp-page .ls-table td.tbp-act .btn-undo {
+  font-size: 11.5px;
+  font-weight: 600;
+  background: #eef1f5;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.tbp-page .ls-table td.tbp-act .btn-undo:hover {
+  background: #e4e8ee;
+}
 .tbp-page .ls-table td.tbp-act .btn-approve svg,
-.tbp-page .ls-table td.tbp-act .btn-reject svg {
+.tbp-page .ls-table td.tbp-act .btn-reject svg,
+.tbp-page .ls-table td.tbp-act .btn-undo svg {
   width: 14px;
   height: 14px;
 }
