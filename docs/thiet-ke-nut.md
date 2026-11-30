@@ -19,7 +19,7 @@ Rule thu nhỏ nút trong bảng (đã có):
 
 ## 2. Kiểu MỀM cho nút hành động TRONG BẢNG (chuẩn đã chốt ở TBP)
 
-Nút hành động trong bảng = **chip mềm**: nền `*-weak` + chữ màu + viền nhạt (hài hòa với badge "Chờ"), KHÔNG tô đặc rực. `font 11.5px · weight 600 · icon 14px · height 28px (PC)`.
+Nút hành động trong bảng = **chip mềm**: nền `*-weak` + chữ màu + viền nhạt (hài hòa với badge "Chờ"), KHÔNG tô đặc rực. `font 11.5px · weight 400 (normal — đỡ nặng) · icon 14px · height 28px (PC)`.
 
 | Hành động | Nền | Chữ | Viền | Hover |
 |---|---|---|---|---|
@@ -31,7 +31,7 @@ Mẫu đã làm cho TBP (`app/globals.css`, scope `.tbp-page .ls-table td.tbp-ac
 ```css
 .tbp-page .ls-table td.tbp-act .btn-approve,
 .tbp-page .ls-table td.tbp-act .btn-reject {
-  font-size: 11.5px; font-weight: 600;
+  font-size: 11.5px; font-weight: 400;
   background: var(--good-weak, #e3f3e8); color: var(--ok); border: 1px solid #bfe3cd;
 }
 .tbp-page .ls-table td.tbp-act .btn-reject { background: var(--bad-weak, #fbe5e3); color: var(--err); border-color: #f2c7c4; }

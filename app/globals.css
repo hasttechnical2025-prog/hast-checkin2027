@@ -2143,7 +2143,14 @@ textarea.cc-note {
   gap: 2px;
   flex-wrap: wrap;
   border-bottom: 1px solid var(--border);
-  margin: 0 0 16px;
+  /* DÍNH khi cuộn + full-bleed phủ hết gutter .admin-content (13px) để nội dung
+     cuộn phía dưới không lộ ra hai bên. Nền = canvas teal. */
+  margin: 0 -13px 16px;
+  padding: 0 13px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: #d8eae6;
 }
 .admin-subtab {
   appearance: none;
@@ -2676,6 +2683,11 @@ table.nscl-grid {
   top: 0;
   z-index: 1;
 }
+/* Trang CÓ thanh sub-tab dính (Bảng công|Log, Chung|Ca|Lễ) -> header bảng dính
+   NGAY DƯỚI thanh tab, không chồng lên nhau. */
+.admin-content:has(.admin-subtabs) .ls-table thead th {
+  top: 37px;
+}
 /* Dòng nhắc "dùng máy tính" + thanh tab đáy: ẩn trên desktop */
 .admin-pc-hint {
   display: none;
@@ -2859,7 +2871,7 @@ table.nscl-grid {
 .tbp-page .ls-table td.tbp-act .btn-approve,
 .tbp-page .ls-table td.tbp-act .btn-reject {
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 400;
   background: var(--good-weak, #e3f3e8);
   color: var(--ok);
   border: 1px solid #bfe3cd;
@@ -2878,7 +2890,7 @@ table.nscl-grid {
 /* "Hủy" (thu hồi) = cùng cỡ chip nhưng TRUNG TÍNH (xám), không xanh/đỏ. */
 .tbp-page .ls-table td.tbp-act .btn-undo {
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 400;
   background: #eef1f5;
   color: var(--muted);
   border: 1px solid var(--border);
@@ -2899,7 +2911,7 @@ table.nscl-grid {
 .admin-content .ls-table td .btn-reject-ol,
 .admin-content .ls-table td .btn-approve {
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 400;
 }
 /* Trung tính: Vai · Mật khẩu · Sửa · QR · ⋯ */
 .admin-content .ls-table td .btn-undo {
