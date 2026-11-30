@@ -1559,9 +1559,9 @@ textarea.cc-note {
   appearance: none;
   border: none;
   border-radius: 8px;
-  height: 30px;
-  padding: 0 11px;
-  font-size: 12.5px;
+  height: 34px; /* CHUẨN: mọi nút hành động = 34px (đồng bộ với .btn) */
+  padding: 0 12px;
+  font-size: 13px;
   font-weight: 500; /* không đậm */
   cursor: pointer;
   display: inline-flex;
@@ -1612,13 +1612,13 @@ textarea.cc-note {
 .btn-ghost,
 .btn-danger {
   appearance: none;
-  height: 30px;
+  height: 34px; /* CHUẨN 34px */
   min-width: 46px;
-  padding: 0 9px;
+  padding: 0 12px;
   border: 1px solid transparent;
   background: transparent;
   border-radius: 8px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   display: inline-flex;
@@ -2544,6 +2544,12 @@ table.nscl-grid {
   gap: 12px;
   margin: 0 0 14px;
 }
+/* Mobile: ẩn thẻ KPI/summary (admin mobile là phụ -> ưu tiên danh sách chính) */
+@media (max-width: 640px) {
+  .ac-kpis {
+    display: none;
+  }
+}
 .ac-kpi {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -2574,9 +2580,9 @@ table.nscl-grid {
 .btn-reject-ol {
   appearance: none;
   border-radius: 8px;
-  height: 30px;
-  padding: 0 11px;
-  font-size: 12.5px;
+  height: 34px; /* CHUẨN 34px */
+  padding: 0 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -2601,9 +2607,9 @@ table.nscl-grid {
   appearance: none;
   border: none;
   border-radius: 8px;
-  height: 30px;
-  padding: 0 13px;
-  font-size: 12.5px;
+  height: 34px; /* CHUẨN 34px */
+  padding: 0 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
