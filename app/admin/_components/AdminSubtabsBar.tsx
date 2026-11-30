@@ -1,0 +1,23 @@
+'use client';
+
+import { usePathname, useSearchParams } from 'next/navigation';
+import AdminTabs, { CONFIG_TABS, DATA_TABS } from './AdminTabs';
+
+const CFG = new Set(['/admin/cau-hinh', '/admin/ca', '/admin/ngay-le']);
+const DATA = new Set(['/admin/bang-cong', '/admin/log']);
+
+/**
+ * Thanh sub-tab đặt Ở LAYOUT (ngoài ranh giới loading.tsx) -> đổi tab KHÔNG làm tab bar
+ * biến mất theo spinner (giống TBP: tab ở layout, chỉ nội dung dưới mới loading).
+ * Tự chọn bộ tab theo path; giữ ?m cho cụm Bảng công|Log.
+ */
+export default function AdminSubtabsBar() {
+  const path = usePathname();
+  const sp = useSearchParams();
+  if (CFG.has(path)) return <AdminTabs tabs={CONFIG_TABS} />;
+  if (DATA.has(path)) {
+    const m = sp.get('m');
+    return <AdminTabs tabs={DATA_TABS} suffix={m ? `?m=${m}` : ''} />;
+  }
+  return null;
+}

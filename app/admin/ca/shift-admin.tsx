@@ -1,7 +1,6 @@
 'use client';
 
 import PcHint from '@/app/admin/_components/pc-hint';
-import AdminTabs, { CONFIG_TABS } from '@/app/admin/_components/AdminTabs';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -79,7 +78,6 @@ export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
   return (
     <>
       <PcHint />
-      <AdminTabs tabs={CONFIG_TABS} />
       <p className="muted">
         Ngưỡng chấm A/B/D (data-driven, đổi không cần deploy). IN: ≤ Cuối A → A, ≤ Cuối B → B, còn lại D. Ra sáng:
         Đầu A ≤ giờ ≤ Cuối A → A. Ra chiều: ≥ Cuối A → A.

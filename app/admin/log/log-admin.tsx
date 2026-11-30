@@ -1,7 +1,6 @@
 'use client';
 
 import PcHint from '@/app/admin/_components/pc-hint';
-import AdminTabs, { DATA_TABS } from '@/app/admin/_components/AdminTabs';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -95,7 +94,6 @@ export default function LogAdmin({
   return (
     <>
       <PcHint />
-      <AdminTabs tabs={DATA_TABS} suffix={`?m=${year}-${pad(month)}`} />
 
       <div className="tbp-bar">
         <div className="bc-monthnav">
