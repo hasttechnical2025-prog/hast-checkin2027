@@ -2675,6 +2675,16 @@ table.nscl-grid {
   background: var(--accent-weak);
 }
 
+/* Nút NẰM TRONG Ô BẢNG admin = cấp phụ, gọn hơn nút đứng ngoài (CHUẨN 34px).
+   Vai/Mật khẩu/Xóa/Sửa/QR/Duyệt thiết bị… -> 28px cho khớp dòng bảng.
+   Scope (0,3,1) thắng .btn-undo/.btn-reject-ol/.btn-approve (0,1,0).
+   CHỈ admin — KHÔNG đụng TBP (Đồng ý/Từ chối đã chốt) hay bảng công (.bc-cellbtn). */
+.admin-content .ls-table td button {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+
 /* Thẻ mobile (TBP .gt-table + Admin .m-cards) — phương án A: cột nhãn cố định bên trái,
    giá trị căn trái sát nhãn (hết nhảy mắt ngang). Đặt SAU + đủ cụ thể (0,3,1) để THẮNG
    rule .ls-table td {padding:9px} ở trên. */
