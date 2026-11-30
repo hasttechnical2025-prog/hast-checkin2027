@@ -87,7 +87,9 @@ export async function buildMonthMatrix(
   let empQuery = admin
     .from('chamcong_employees')
     .select('id, name, department, loai_ca, ngay_vao_lam')
-    .eq('status', 'Đang làm việc');
+    .eq('status', 'Đang làm việc')
+    // Nhân viên miễn chấm công -> KHÔNG đưa lên bảng công. .not(is true) giữ null/false.
+    .not('mien_cham_cong', 'is', true);
   if (visibleDepts) empQuery = empQuery.in('department', visibleDepts);
   const { data: empData } = await empQuery;
   const employees = (empData ?? []) as EmpRow[];
