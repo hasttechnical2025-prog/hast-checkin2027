@@ -1262,9 +1262,9 @@ textarea.cc-note {
   .hc-row:first-child {
     border-top: none;
   }
-  /* Xen kẽ: thẻ lẻ trắng, thẻ chẵn xám-xanh rõ (khác hẳn nền trang #f8fafc) */
+  /* Xen kẽ: thẻ lẻ trắng, thẻ chẵn xanh dương nhạt (cùng tông accent, khác nền trang) */
   .hc-row:nth-child(even) {
-    background: #ebedf2;
+    background: #e9f1fb;
   }
   .hc-main {
     display: flex;
