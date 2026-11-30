@@ -1209,6 +1209,128 @@ textarea.cc-note {
   color: #0f6e56;
   cursor: default;
 }
+
+/* ===== CBNV Lịch sử: lọc "Cần giải trình/Cả tháng" + thẻ mobile =====
+   Class riêng (hist-*, hc-*) — KHÔNG đụng bảng TBP/admin. */
+.hist-filter {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.hist-filter button {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.hist-filter button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.hist-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 16px;
+}
+.hist-m {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .hist-pc {
+    display: none;
+  }
+  .hist-m {
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .hc-row {
+    padding: 8px 10px;
+    border-top: 1px solid var(--border);
+  }
+  .hc-row:first-child {
+    border-top: none;
+  }
+  .hc-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hc-date {
+    flex: 0 0 42px;
+  }
+  .hc-d {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .hc-dow {
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .hc-grid {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .hc-times,
+  .hc-grades {
+    display: grid;
+    grid-template-columns: repeat(4, 32px);
+    gap: 12px;
+  }
+  .hc-grades {
+    justify-items: center;
+  }
+  .hc-times {
+    margin-bottom: 3px;
+  }
+  .hc-times span {
+    font-size: 9.5px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .hc-times span.is-b {
+    color: var(--err);
+    font-weight: 600;
+  }
+  .hc-grades .ls-p,
+  .hc-off {
+    grid-column: 1 / -1;
+    justify-self: start;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .hc-status {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+  .hc-dot {
+    font-size: 15px;
+    line-height: 1;
+  }
+  .hc-dot.ok {
+    color: var(--ok);
+  }
+  .hc-dot.no {
+    color: var(--err);
+  }
+  .hc-dot.wait {
+    color: var(--warn);
+  }
+  .hc-reason {
+    margin: 6px 0 0 52px;
+  }
+}
 .badge {
   font-size: 13px;
 }

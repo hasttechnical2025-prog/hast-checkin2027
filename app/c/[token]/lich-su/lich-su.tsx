@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { Icon } from '@/app/_components/icons';
 import type { MonthData, DayRow } from '@/lib/month';
@@ -61,6 +61,7 @@ export default function LichSu({
   const [content, setContent] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [filter, setFilter] = useState<'todo' | 'all'>('todo');
 
   // Tải dữ liệu 1 tháng từ Route Handler JSON (có cache, force=bỏ qua cache để làm mới).
   const fetchMonth = useCallback(
@@ -127,6 +128,80 @@ export default function LichSu({
 
   const s = view.summary;
   const canNext = idx < maxIdx;
+
+  // "Cần giải trình" = ngày có công B/D (hoặc đã có lý do) mà CHƯA được Đồng ý.
+  const needsJust = (d: DayRow) =>
+    !d.isWeekend &&
+    !d.isHoliday &&
+    !d.isLeave &&
+    d.approve !== 'Đồng ý' &&
+    (d.grades.some((g) => g === 'B' || g === 'D') || !!d.reason);
+  const todoCount = view.days.filter(needsJust).length;
+  const rows = filter === 'todo' ? view.days.filter(needsJust) : view.days;
+
+  // Ô Lý do 4 trạng thái — dùng chung cho bảng PC + thẻ mobile.
+  const renderReason = (d: DayRow): ReactNode => {
+    if (d.isHoliday) return <span className="muted">{d.holidayLabel}</span>;
+    if (d.isLeave)
+      return (
+        <span className="ls-leave-tag">
+          <Icon name="plane" size={13} /> {d.leaveLabel}
+        </span>
+      );
+    if (!d.canJustify) return null;
+    if (d.locked)
+      return (
+        <span className="ls-gt-done is-ok" title="Đã duyệt">
+          <Icon name="lock" size={12} />
+          {d.reason}
+        </span>
+      );
+    if (!d.reason)
+      return (
+        <button type="button" className="ls-gt" onClick={() => openModal(d)}>
+          + Giải trình
+        </button>
+      );
+    return (
+      <button
+        type="button"
+        className={`ls-gt-done ${d.approve === 'Từ chối' ? 'is-reject' : 'is-wait'}`}
+        title={d.approve === 'Từ chối' ? 'Bị từ chối — bấm để sửa lại' : 'Đã gửi, chờ duyệt — bấm để sửa'}
+        onClick={() => openModal(d)}
+      >
+        <Icon name="pencil" size={12} />
+        {d.reason}
+      </button>
+    );
+  };
+
+  // Chấm trạng thái Duyệt (thẻ mobile) — chỉ hiện khi đã có lý do.
+  const renderDuyetDot = (d: DayRow): ReactNode => {
+    if (d.isLeave)
+      return (
+        <span className="hc-dot ok" title="Nghỉ phép">
+          ●
+        </span>
+      );
+    if (!d.reason || d.isWeekend || d.isHoliday) return null;
+    if (d.approve === 'Đồng ý')
+      return (
+        <span className="hc-dot ok" title="Đồng ý">
+          ●
+        </span>
+      );
+    if (d.approve === 'Từ chối')
+      return (
+        <span className="hc-dot no" title="Từ chối">
+          ●
+        </span>
+      );
+    return (
+      <span className="hc-dot wait" title="Chờ">
+        ●
+      </span>
+    );
+  };
 
   function openModal(day: DayRow) {
     const t = (day.jtype as JType) || 'phep';
@@ -234,13 +309,30 @@ export default function LichSu({
         </div>
       </div>
 
-      <div className="ls-table-wrap">
-        {view.days.length === 0 ? (
-          <p className="muted" style={{ textAlign: 'center', padding: 20 }}>
-            Chưa có dữ liệu.
-          </p>
-        ) : (
-          <table className="ls-table">
+      <div className="hist-filter">
+        <button type="button" className={filter === 'todo' ? 'active' : ''} onClick={() => setFilter('todo')}>
+          Cần giải trình{todoCount ? ` (${todoCount})` : ''}
+        </button>
+        <button type="button" className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>
+          Cả tháng
+        </button>
+      </div>
+
+      {view.days.length === 0 ? (
+        <p className="muted" style={{ textAlign: 'center', padding: 20 }}>
+          Chưa có dữ liệu.
+        </p>
+      ) : rows.length === 0 ? (
+        <div className="hist-empty">
+          <p className="muted">Không còn ngày nào cần giải trình.</p>
+          <button type="button" className="ls-gt" onClick={() => setFilter('all')}>
+            Xem cả tháng
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="ls-table-wrap hist-pc">
+            <table className="ls-table">
             <thead>
               <tr>
                 <th>Ngày</th>
@@ -255,7 +347,7 @@ export default function LichSu({
               </tr>
             </thead>
             <tbody>
-              {view.days.map((d) => {
+              {rows.map((d) => {
                 const rowCls = d.isHoliday
                   ? 'r-holiday'
                   : d.isWeekend
@@ -287,36 +379,7 @@ export default function LichSu({
                         </>
                       )}
                     </td>
-                    <td className="ls-reason">
-                      {d.isHoliday ? (
-                        <span className="muted">{d.holidayLabel}</span>
-                      ) : d.isLeave ? (
-                        <span className="ls-leave-tag">
-                          <Icon name="plane" size={13} /> {d.leaveLabel}
-                        </span>
-                      ) : !d.canJustify ? (
-                        ''
-                      ) : d.locked ? (
-                        <span className="ls-gt-done is-ok" title="Đã duyệt">
-                          <Icon name="lock" size={12} />
-                          {d.reason}
-                        </span>
-                      ) : !d.reason ? (
-                        <button type="button" className="ls-gt" onClick={() => openModal(d)}>
-                          + Giải trình
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          className={`ls-gt-done ${d.approve === 'Từ chối' ? 'is-reject' : 'is-wait'}`}
-                          title={d.approve === 'Từ chối' ? 'Bị từ chối — bấm để sửa lại' : 'Đã gửi, chờ duyệt — bấm để sửa'}
-                          onClick={() => openModal(d)}
-                        >
-                          <Icon name="pencil" size={12} />
-                          {d.reason}
-                        </button>
-                      )}
-                    </td>
+                    <td className="ls-reason">{renderReason(d)}</td>
                     <td>
                       {d.isLeave ? (
                         <span className="badge badge-ok">✅</span>
@@ -339,8 +402,49 @@ export default function LichSu({
               })}
             </tbody>
           </table>
-        )}
-      </div>
+          </div>
+
+          <div className="hist-m">
+            {rows.map((d) => {
+              const times = [d.mi, d.mo, d.ai, d.ao];
+              const hasTime = times.some(Boolean);
+              const rsn = renderReason(d);
+              return (
+                <div key={d.ymd} className="hc-row">
+                  <div className="hc-main">
+                    <div className="hc-date">
+                      <div className="hc-d">{d.date.slice(0, 5)}</div>
+                      <div className="hc-dow">{d.dowLabel}</div>
+                    </div>
+                    <div className="hc-grid">
+                      {hasTime && (
+                        <div className="hc-times">
+                          {times.map((t, i) => (
+                            <span key={i} className={d.grades[i] === 'B' ? 'is-b' : ''}>
+                              {hm(t) || '·'}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      <div className="hc-grades">
+                        {d.isFullLeave ? (
+                          <span className="ls-p">P</span>
+                        ) : d.isWeekend || d.isHoliday ? (
+                          <span className="hc-off">—</span>
+                        ) : (
+                          d.grades.map((g, i) => <Grade key={i} g={g} />)
+                        )}
+                      </div>
+                    </div>
+                    <div className="hc-status">{renderDuyetDot(d)}</div>
+                  </div>
+                  {rsn && <div className="hc-reason">{rsn}</div>}
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
 
       {open && (
         <div className="cc-dlg-overlay" onClick={() => !busy && setOpen(null)}>
