@@ -112,6 +112,12 @@ const PATHS: Record<string, ReactNode> = {
       <path d="M22 2L15 22l-4-9-9-4 20-7z" />
     </>
   ),
+  pencil: (
+    <>
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+    </>
+  ),
   filter: <path d="M3 5h18l-7 8v6l-4-2v-4L3 5z" />,
   chevLeft: <path d="M15 6l-6 6 6 6" />,
   chevRight: <path d="M9 6l6 6-6 6" />,

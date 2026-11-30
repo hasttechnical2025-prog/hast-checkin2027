@@ -26,11 +26,13 @@ export default function TbpGiaiTrinh({
   const [batchNote, setBatchNote] = useState('');
 
   const shown = dept ? items.filter((i) => i.dept === dept) : items;
-  const pending = shown.filter((i) => i.approve === '').length;
+  // ĐANG CHỜ = '' (ngày ảo) HOẶC 'Chờ' (record thật, DB mặc định 'Chờ'). Chỉ Đồng ý/Từ chối mới là ĐÃ QUYẾT.
+  const isDecided = (a: string) => a === 'Đồng ý' || a === 'Từ chối';
+  const pending = shown.filter((i) => !isDecided(i.approve)).length;
   const approved = shown.filter((i) => i.approve === 'Đồng ý').length;
   const rejected = shown.filter((i) => i.approve === 'Từ chối').length;
-  // Chỉ mục ĐÃ CÓ LÝ DO mới duyệt/từ chối được -> mới hiện thanh hành động (ẩn trên mobile khi rỗng)
-  const canBatch = shown.some((i) => i.canApprove && i.approve === '' && i.hasReason);
+  // Chỉ mục ĐÃ CÓ LÝ DO + đang chờ mới duyệt/từ chối được -> mới hiện thanh hành động
+  const canBatch = shown.some((i) => i.canApprove && !isDecided(i.approve) && i.hasReason);
 
   function flash(msg: string) {
     setToast(msg);
@@ -63,7 +65,7 @@ export default function TbpGiaiTrinh({
 
   function openBatch(action: 'Đồng ý' | 'Từ chối') {
     // Cả Đồng ý lẫn Từ chối chỉ áp dụng cho mục ĐÃ CÓ LÝ DO (chưa có lý do thì không có gì để xét).
-    const list = shown.filter((i) => i.canApprove && i.approve === '' && i.hasReason);
+    const list = shown.filter((i) => i.canApprove && !isDecided(i.approve) && i.hasReason);
     if (list.length === 0) return;
     setBatchNote('');
     setBatch({ action, list });
@@ -128,7 +130,7 @@ export default function TbpGiaiTrinh({
             </thead>
             <tbody>
               {shown.map((i) => (
-                <tr key={`${i.employeeId}_${i.ymd}`} className={i.isLeave ? 'r-leave' : i.approve === '' ? 'r-partial' : ''}>
+                <tr key={`${i.employeeId}_${i.ymd}`} className={i.isLeave ? 'r-leave' : !isDecided(i.approve) ? 'r-partial' : ''}>
                   <td className="gt-name">{i.name}</td>
                   <td data-label="Ngày">{i.date.slice(0, 5)}</td>
                   <td data-label="Thứ">
@@ -167,40 +169,10 @@ export default function TbpGiaiTrinh({
                   </td>
                   <td className="tbp-act">
                     {i.isLeave ? (
-                      <span className="muted">
-                        (đồng bộ)
-                      </span>
+                      <span className="muted">(đồng bộ)</span>
                     ) : !i.canApprove ? (
-                      <span className="muted">
-                        —
-                      </span>
-                    ) : i.approve === '' ? (
-                      !i.hasReason ? (
-                        <span className="muted tbp-wait">Chờ CBNV giải trình</span>
-                      ) : (
-                        <>
-                          <button
-                            className="btn-approve"
-                            disabled={busy}
-                            aria-label="Đồng ý"
-                            onClick={() => apply([{ employeeId: i.employeeId, date: i.ymd }], 'Đồng ý')}
-                          >
-                            <Icon name="check" size={16} /> <span className="tbp-act-label">Đồng ý</span>
-                          </button>
-                          <button
-                            className="btn-reject"
-                            disabled={busy}
-                            aria-label="Từ chối"
-                            onClick={() => {
-                              setRejectNote('');
-                              setReject({ employeeId: i.employeeId, date: i.ymd, name: i.name, d: i.date });
-                            }}
-                          >
-                            <Icon name="x" size={16} /> <span className="tbp-act-label">Từ chối</span>
-                          </button>
-                        </>
-                      )
-                    ) : (
+                      <span className="muted">—</span>
+                    ) : isDecided(i.approve) ? (
                       <button
                         className="btn-undo"
                         disabled={busy}
@@ -208,6 +180,30 @@ export default function TbpGiaiTrinh({
                       >
                         <Icon name="undoBack" size={14} /> Hủy
                       </button>
+                    ) : !i.hasReason ? (
+                      <span className="muted tbp-wait">Chờ CBNV giải trình</span>
+                    ) : (
+                      <>
+                        <button
+                          className="btn-approve"
+                          disabled={busy}
+                          aria-label="Đồng ý"
+                          onClick={() => apply([{ employeeId: i.employeeId, date: i.ymd }], 'Đồng ý')}
+                        >
+                          <Icon name="check" size={16} /> <span className="tbp-act-label">Đồng ý</span>
+                        </button>
+                        <button
+                          className="btn-reject"
+                          disabled={busy}
+                          aria-label="Từ chối"
+                          onClick={() => {
+                            setRejectNote('');
+                            setReject({ employeeId: i.employeeId, date: i.ymd, name: i.name, d: i.date });
+                          }}
+                        >
+                          <Icon name="x" size={16} /> <span className="tbp-act-label">Từ chối</span>
+                        </button>
+                      </>
                     )}
                   </td>
                 </tr>

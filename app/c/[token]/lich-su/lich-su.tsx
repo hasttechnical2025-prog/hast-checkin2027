@@ -291,19 +291,30 @@ export default function LichSu({
                       {d.isHoliday ? (
                         <span className="muted">{d.holidayLabel}</span>
                       ) : d.isLeave ? (
-                        <span className="ls-leave-tag">🌴 {d.leaveLabel}</span>
-                      ) : d.canJustify ? (
-                        d.locked ? (
-                          <span>
-                            {d.reason} <span title="Đã duyệt">🔒</span>
-                          </span>
-                        ) : (
-                          <button type="button" className="ls-gt" onClick={() => openModal(d)}>
-                            {d.reason || '+ Giải trình'}
-                          </button>
-                        )
-                      ) : (
+                        <span className="ls-leave-tag">
+                          <Icon name="plane" size={13} /> {d.leaveLabel}
+                        </span>
+                      ) : !d.canJustify ? (
                         ''
+                      ) : d.locked ? (
+                        <span className="ls-gt-done is-ok" title="Đã duyệt">
+                          <Icon name="lock" size={12} />
+                          {d.reason}
+                        </span>
+                      ) : !d.reason ? (
+                        <button type="button" className="ls-gt" onClick={() => openModal(d)}>
+                          + Giải trình
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className={`ls-gt-done ${d.approve === 'Từ chối' ? 'is-reject' : 'is-wait'}`}
+                          title={d.approve === 'Từ chối' ? 'Bị từ chối — bấm để sửa lại' : 'Đã gửi, chờ duyệt — bấm để sửa'}
+                          onClick={() => openModal(d)}
+                        >
+                          <Icon name="pencil" size={12} />
+                          {d.reason}
+                        </button>
                       )}
                     </td>
                     <td>

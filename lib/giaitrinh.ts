@@ -21,7 +21,7 @@ export interface GtItem {
   dowLabel: string;
   grades: [string, string, string, string];
   reason: string;
-  approve: string; // '' | 'Đồng ý' | 'Từ chối'
+  approve: string; // '' (ảo) | 'Chờ' (record thật) | 'Đồng ý' | 'Từ chối'
   approveNote: string;
   isLeave: boolean;
   isFullLeave: boolean;

@@ -1126,6 +1126,7 @@ textarea.cc-note {
 }
 /* Nội dung lý do chỉ 1 dòng; lý do dài -> cắt bớt (…) để bảng không nở */
 .ls-reason .ls-gt,
+.ls-reason .ls-gt-done,
 .ls-reason .ls-leave-tag,
 .ls-reason > span {
   display: inline-block;
@@ -1175,6 +1176,38 @@ textarea.cc-note {
   padding: 3px 8px;
   font-size: 12px;
   cursor: pointer;
+}
+/* ĐÃ giải trình = hộp ĐẶC tô màu theo trạng thái (khác hẳn viền đứt "+ Giải trình").
+   CBNV quét cột Lý do là biết ngay: vàng=chờ, đỏ=từ chối (sửa lại), xanh=đã duyệt. */
+.ls-gt-done {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+}
+.ls-gt-done svg {
+  vertical-align: -2px;
+  margin-right: 3px;
+}
+.ls-gt-done.is-wait {
+  background: #faeeda;
+  border-color: #ef9f27;
+  color: #854f0b;
+}
+.ls-gt-done.is-reject {
+  background: #fcebeb;
+  border-color: #e24b4a;
+  color: #a32d2d;
+}
+.ls-gt-done.is-ok {
+  background: #e1f5ee;
+  border-color: #5dcaa5;
+  color: #0f6e56;
+  cursor: default;
 }
 .badge {
   font-size: 13px;
@@ -2675,11 +2708,12 @@ table.nscl-grid {
   background: var(--accent-weak);
 }
 
-/* Nút NẰM TRONG Ô BẢNG admin = cấp phụ, gọn hơn nút đứng ngoài (CHUẨN 34px).
-   Vai/Mật khẩu/Xóa/Sửa/QR/Duyệt thiết bị… -> 28px cho khớp dòng bảng.
+/* Nút NẰM TRONG Ô BẢNG (admin + TBP) = cấp phụ, gọn hơn nút đứng ngoài (CHUẨN 34px).
+   Vai/Mật khẩu/Xóa/Sửa/QR/Duyệt thiết bị · Đồng ý/Từ chối/Hủy… -> 28px cho khớp dòng bảng.
    Scope (0,3,1) thắng .btn-undo/.btn-reject-ol/.btn-approve (0,1,0).
-   CHỈ admin — KHÔNG đụng TBP (Đồng ý/Từ chối đã chốt) hay bảng công (.bc-cellbtn). */
-.admin-content .ls-table td button {
+   KHÔNG đụng bảng công (.bc-cellbtn). Mobile TBP: khôi phục nút to dễ chạm (dưới). */
+.admin-content .ls-table td button,
+.tbp-page .ls-table td button {
   height: 28px;
   padding: 0 10px;
   font-size: 12.5px;
