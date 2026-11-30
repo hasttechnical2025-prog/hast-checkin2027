@@ -170,6 +170,8 @@ export default function LichSu({
 
   return (
     <main className="wrap" style={{ maxWidth: 680 }}>
+      {/* Phần đầu (back + tháng + thẻ summary) dính khi cuộn bảng dài trên mobile */}
+      <div className="ls-sticky-top">
       <div className="ls-top">
         <Link href={`/c/${token}`} className="ls-back">
           ← Chấm công
@@ -232,6 +234,7 @@ export default function LichSu({
           </div>
           <div className="l">Không chấm</div>
         </div>
+      </div>
       </div>
 
       <div className="ls-table-wrap">
