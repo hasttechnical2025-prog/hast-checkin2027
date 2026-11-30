@@ -1253,7 +1253,7 @@ textarea.cc-note {
     border: 1px solid var(--border);
     border-radius: 10px;
     overflow: hidden;
-    background: var(--surface);
+    background: #fff;
   }
   .hc-row {
     padding: 8px 10px;
@@ -1262,9 +1262,9 @@ textarea.cc-note {
   .hc-row:first-child {
     border-top: none;
   }
-  /* Xen kẽ nền rất nhạt -> dễ tách từng thẻ ngày khi lướt */
+  /* Xen kẽ: thẻ lẻ trắng, thẻ chẵn xám-xanh rõ (khác hẳn nền trang #f8fafc) */
   .hc-row:nth-child(even) {
-    background: #f6f8fb;
+    background: #ebedf2;
   }
   .hc-main {
     display: flex;
