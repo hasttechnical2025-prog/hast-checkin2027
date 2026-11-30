@@ -1262,6 +1262,10 @@ textarea.cc-note {
   .hc-row:first-child {
     border-top: none;
   }
+  /* Xen kẽ nền rất nhạt -> dễ tách từng thẻ ngày khi lướt */
+  .hc-row:nth-child(even) {
+    background: #f6f8fb;
+  }
   .hc-main {
     display: flex;
     align-items: center;
