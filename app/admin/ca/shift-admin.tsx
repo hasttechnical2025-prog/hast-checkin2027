@@ -28,20 +28,6 @@ const SESSION_LABEL: Record<string, string> = {
 };
 const SESSION_ORDER = ['morning_in', 'morning_out', 'afternoon_in', 'afternoon_out'];
 
-// Ô nào có ý nghĩa cho từng ca (theo luật chấm A/B/D).
-const FIELDS: Record<string, (keyof Pick<ShiftRow, 'a_start' | 'a_end' | 'a_end2' | 'b_end'>)[]> = {
-  morning_in: ['a_end', 'b_end'],
-  afternoon_in: ['a_end', 'b_end'],
-  morning_out: ['a_start', 'a_end2'],
-  afternoon_out: ['a_end'],
-};
-const FIELD_HINT: Record<string, string> = {
-  a_end: 'Cuối A',
-  b_end: 'Cuối B',
-  a_start: 'Đầu A',
-  a_end2: 'Cuối A',
-};
-
 export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
   const router = useRouter();
   const [rows, setRows] = useState<ShiftRow[]>(initial.map((r) => ({ ...r })));
@@ -83,64 +69,78 @@ export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
         Đầu A ≤ giờ ≤ Cuối A → A. Ra chiều: ≥ Cuối A → A.
       </p>
 
-      {shiftTypes.map((st) => (
-        <div className="card" key={st} style={{ marginBottom: 14 }}>
-          <h3 style={{ marginTop: 0 }}>{SHIFT_LABEL[st] || st}</h3>
-          <div className="ls-table-wrap" style={{ border: 'none' }}>
-            <table className="ls-table shift-table">
-              <thead>
-                <tr>
-                  <th className="shift-c-ca">Ca</th>
-                  <th>Mốc 1</th>
-                  <th>Mốc 2</th>
-                </tr>
-              </thead>
-              <tbody>
-                {SESSION_ORDER.map((se) => {
-                  const row = rows.find((r) => r.shift_type === st && r.session === se);
-                  if (!row) return null;
-                  const fields = FIELDS[se];
-                  return (
-                    <tr key={se}>
-                      <td className="shift-c-ca">{SESSION_LABEL[se]}</td>
-                      {[0, 1].map((i) => {
-                        const f = fields[i];
-                        return (
-                          <td key={i}>
-                            {f ? (
-                              <label className="shift-field">
-                                <span className="shift-hint">{FIELD_HINT[f]}</span>
-                                <input
-                                  className="field shift-time"
-                                  type="time"
-                                  value={row[f]}
-                                  onChange={(e) => setField(st, se, f, e.target.value)}
-                                />
-                              </label>
-                            ) : (
-                              <span className="shift-none">—</span>
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+      <div className="shift-cards">
+        {shiftTypes.map((st) => (
+          <div className="card" key={st} style={{ marginBottom: 14 }}>
+            <h3 style={{ margin: '0 0 2px' }}>{SHIFT_LABEL[st] || st}</h3>
+            {SESSION_ORDER.map((se) => {
+              const row = rows.find((r) => r.shift_type === st && r.session === se);
+              if (!row) return null;
+              const isIn = se === 'morning_in' || se === 'afternoon_in';
+              const time = (f: keyof ShiftRow) => (
+                <input
+                  className="sr-time"
+                  type="time"
+                  value={row[f]}
+                  onChange={(e) => setField(st, se, f, e.target.value)}
+                />
+              );
+              return (
+                <div className="sr-row" key={se}>
+                  <div className="sr-label">
+                    <Icon name={isIn ? 'arrowIn' : 'arrowOut'} size={16} />
+                    {SESSION_LABEL[se]}
+                  </div>
+                  <div className="sr-rule">
+                    {isIn ? (
+                      <>
+                        <span className="sr-op">≤</span>
+                        {time('a_end')}
+                        <span className="sr-ar">→</span>
+                        <span className="sr-ab a">A</span>
+                        <span className="sr-sep">·</span>
+                        <span className="sr-op">≤</span>
+                        {time('b_end')}
+                        <span className="sr-ar">→</span>
+                        <span className="sr-ab b">B</span>
+                        <span className="sr-sep">·</span>
+                        <span className="sr-mu">muộn hơn →</span>
+                        <span className="sr-ab d">D</span>
+                      </>
+                    ) : se === 'morning_out' ? (
+                      <>
+                        <span className="sr-mu">ra trong</span>
+                        {time('a_start')}
+                        <span className="sr-op">–</span>
+                        {time('a_end2')}
+                        <span className="sr-ar">→</span>
+                        <span className="sr-ab a">A</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="sr-op">≥</span>
+                        {time('a_end')}
+                        <span className="sr-ar">→</span>
+                        <span className="sr-ab a">A</span>
+                      </>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        </div>
-      ))}
+        ))}
 
-      <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-        <button className="btn" disabled={busy} onClick={save}>
-          {busy ? 'Đang lưu…' : 'Lưu cấu hình'}
-        </button>
-        {msg && (
-          <span className={`badge ${msg.ok ? 'badge-ok' : 'badge-no'}`}>
-            <Icon name={msg.ok ? 'check' : 'x'} size={13} /> {msg.text}
-          </span>
-        )}
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+          <button className="btn" disabled={busy} onClick={save}>
+            {busy ? 'Đang lưu…' : 'Lưu cấu hình'}
+          </button>
+          {msg && (
+            <span className={`badge ${msg.ok ? 'badge-ok' : 'badge-no'}`}>
+              <Icon name={msg.ok ? 'check' : 'x'} size={13} /> {msg.text}
+            </span>
+          )}
+        </div>
       </div>
     </>
   );

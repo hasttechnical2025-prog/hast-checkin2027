@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import DateField from '@/app/_components/DateField';
 import { useConfirm } from '@/lib/confirm';
+import { Icon } from '@/app/_components/icons';
 
 export interface Holiday {
   date: string;
@@ -79,30 +80,34 @@ export default function HolidaysAdmin({ initial }: { initial: Holiday[] }) {
         {err && <p className="err">{err}</p>}
       </div>
 
-      <div className="ls-table-wrap">
+      <div className="card hol-list">
+        <div className="hol-head">
+          <span className="hol-title">Ngày lễ trong năm</span>
+          <span className="hol-count">{initial.length} ngày</span>
+        </div>
         {initial.length === 0 ? (
-          <p className="muted" style={{ textAlign: 'center', padding: 20 }}>Chưa có ngày lễ.</p>
+          <p className="muted" style={{ textAlign: 'center', padding: 18 }}>Chưa có ngày lễ.</p>
         ) : (
-          <table className="ls-table">
-            <thead>
-              <tr>
-                <th>Ngày</th>
-                <th>Tên ngày lễ</th>
-                <th>Thao tác</th>
-              </tr>
-            </thead>
-            <tbody>
-              {initial.map((h) => (
-                <tr key={h.date}>
-                  <td>{dmy(h.date)}</td>
-                  <td style={{ textAlign: 'left' }}>{h.description}</td>
-                  <td>
-                    <button className="btn-reject-ol" onClick={() => del(h.date)}>Xóa</button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          initial.map((h) => {
+            const p = h.date.split('-'); // [yyyy, mm, dd]
+            return (
+              <div className="hol-row" key={h.date}>
+                <div className="hol-chip">
+                  <span className="hol-chip-d">{p[2]}</span>
+                  <span className="hol-chip-m">Th{p[1]}</span>
+                </div>
+                <div className="hol-name">{h.description}</div>
+                <button
+                  className="hol-del"
+                  onClick={() => del(h.date)}
+                  title="Xóa ngày lễ"
+                  aria-label={`Xóa ngày lễ ${dmy(h.date)}`}
+                >
+                  <Icon name="trash" size={17} />
+                </button>
+              </div>
+            );
+          })
         )}
       </div>
     </>

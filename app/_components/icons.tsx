@@ -119,6 +119,14 @@ const PATHS: Record<string, ReactNode> = {
     </>
   ),
   filter: <path d="M3 5h18l-7 8v6l-4-2v-4L3 5z" />,
+  trash: (
+    <>
+      <path d="M4 7h16" />
+      <path d="M10 11v6M14 11v6" />
+      <path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13" />
+      <path d="M9 7V4h6v3" />
+    </>
+  ),
   chevLeft: <path d="M15 6l-6 6 6 6" />,
   chevRight: <path d="M9 6l6 6-6 6" />,
   logout: (
