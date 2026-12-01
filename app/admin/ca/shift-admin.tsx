@@ -28,8 +28,8 @@ const SESSION_LABEL: Record<string, string> = {
 };
 const SESSION_ORDER = ['morning_in', 'morning_out', 'afternoon_in', 'afternoon_out'];
 
-// Mốc phân ca HARDCODE trong trigger (0011) — cố định, admin KHÔNG sửa ở màn này.
-// Hiển thị làm "ô khóa" để thấy trọn dải A/B/D của mỗi ca.
+// Mốc phân ca HARDCODE trong trigger (0011) — ranh giới ĐẦU mỗi ca, admin KHÔNG sửa.
+// (Cuối dải B — b_end/a_end2 — cũng ghim theo các mốc này nên khóa luôn, xem dưới.)
 const LOCK: Record<string, string | null> = {
   morning_in: null,
   morning_out: '10:00',
@@ -39,6 +39,13 @@ const LOCK: Record<string, string | null> = {
 
 const Chip = ({ g }: { g: 'a' | 'b' | 'd' }) => <span className={`sr-ab ${g}`}>{g.toUpperCase()}</span>;
 const Op = ({ t }: { t: string }) => <span className="sr-op">{t}</span>;
+// Ô khóa (chỉ hiển thị, không sửa): mốc phân ca hoặc mốc cuối dải B ghim theo phân ca.
+const LkBox = ({ v }: { v: string }) => (
+  <span className="sr-lk" title="Mốc cố định theo phân ca — không sửa ở đây">
+    <Icon name="lock" size={11} />
+    {v}
+  </span>
+);
 
 export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
   const router = useRouter();
@@ -96,10 +103,7 @@ export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
               );
               const lk = lock && (
                 <>
-                  <span className="sr-lk" title="Mốc phân ca — cố định trong hệ thống">
-                    <Icon name="lock" size={11} />
-                    {lock}
-                  </span>
+                  <LkBox v={lock} />
                   <Op t="<" />
                 </>
               );
@@ -121,10 +125,14 @@ export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
                         <Chip g="a" />
                         <Op t="≤" />
                         {time('a_end')}
-                        <Op t="<" />
-                        <Chip g="b" />
-                        <Op t="≤" />
-                        {time('b_end')}
+                        {row.b_end && (
+                          <>
+                            <Op t="<" />
+                            <Chip g="b" />
+                            <Op t="≤" />
+                            <LkBox v={row.b_end} />
+                          </>
+                        )}
                         {tail}
                       </>
                     ) : se === 'morning_out' ? (
@@ -136,7 +144,7 @@ export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
                         <Op t="≤" />
                         <Chip g="a" />
                         <Op t="≤" />
-                        {time('a_end2')}
+                        <LkBox v={row.a_end2} />
                         {tail}
                       </>
                     ) : (
@@ -163,7 +171,7 @@ export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
               <Icon name="lock" size={11} />
               10:00
             </span>
-            mốc phân ca (cố định)
+            mốc cố định theo phân ca (không sửa)
           </span>
           <span className="sr-lg">
             <span className="sr-ab a">A</span> đúng giờ
