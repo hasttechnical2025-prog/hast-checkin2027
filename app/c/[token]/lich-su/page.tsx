@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { buildMonthData } from '@/lib/month';
 import { vnNow } from '@/lib/attendance';
+import { resolveViewMonth } from '@/lib/view-month';
 import LichSu from './lich-su';
 
 export const dynamic = 'force-dynamic';
@@ -25,24 +26,18 @@ export default async function LichSuPage({
 
   if (!emp || emp.status !== 'Đang làm việc') notFound();
 
-  // Tháng đang xem: ?m=YYYY-MM, mặc định tháng hiện tại (giờ VN). Không cho xem tương lai.
+  // Tháng đang xem: ?m=YYYY-MM. Chưa chọn -> mặc định theo resolveViewMonth:
+  // ngày <= 10 lấy THÁNG TRƯỚC (còn đang chốt), >= 11 lấy tháng hiện tại. Không cho xem tương lai.
   const now = vnNow();
-  const [curY, curM] = [Number(now.dateStr.slice(0, 4)), Number(now.dateStr.slice(5, 7))];
-  let year = curY;
-  let month = curM;
-  if (m && /^\d{4}-\d{2}$/.test(m)) {
-    const y = Number(m.slice(0, 4));
-    const mo = Number(m.slice(5, 7));
-    if (mo >= 1 && mo <= 12 && y * 12 + mo <= curY * 12 + curM) {
-      year = y;
-      month = mo;
-    }
-  }
+  const curY = Number(now.dateStr.slice(0, 4));
+  const curM = Number(now.dateStr.slice(5, 7));
+  const curDay = Number(now.dateStr.slice(8, 10));
+  const { year, month, curIdx } = resolveViewMonth(m, curY, curM, curDay);
 
   const data = await buildMonthData(emp!.id, emp!.ngay_vao_lam ?? null, year, month);
 
   // maxIdx = tháng hiện tại (giờ VN) — client dùng để chặn sang tháng tương lai.
-  const maxIdx = curY * 12 + curM;
+  const maxIdx = curIdx;
 
   return (
     <LichSu
