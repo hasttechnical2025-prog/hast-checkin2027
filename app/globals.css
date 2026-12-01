@@ -1372,7 +1372,7 @@ textarea.cc-note {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--fg-2);
 }
 .sr-label svg {
@@ -1400,14 +1400,14 @@ textarea.cc-note {
   margin: 0 1px;
 }
 .sr-time {
-  width: 100px;
+  width: 132px; /* đủ chỗ cho "08:30 SA" + icon đồng hồ, không che chữ SA/CH */
   height: 32px;
   padding: 0 8px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-weight: 400;
   text-align: center;
   color: var(--fg);
 }
@@ -1424,7 +1424,7 @@ textarea.cc-note {
   height: 22px;
   border-radius: 6px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .sr-ab.a {
   background: var(--good-weak, #e3f3e8);

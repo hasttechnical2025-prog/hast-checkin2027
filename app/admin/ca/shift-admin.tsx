@@ -64,10 +64,6 @@ export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
   return (
     <>
       <PcHint />
-      <p className="muted">
-        Ngưỡng chấm A/B/D (data-driven, đổi không cần deploy). IN: ≤ Cuối A → A, ≤ Cuối B → B, còn lại D. Ra sáng:
-        Đầu A ≤ giờ ≤ Cuối A → A. Ra chiều: ≥ Cuối A → A.
-      </p>
 
       <div className="shift-cards">
         {shiftTypes.map((st) => (
@@ -104,17 +100,19 @@ export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
                         <span className="sr-ar">→</span>
                         <span className="sr-ab b">B</span>
                         <span className="sr-sep">·</span>
-                        <span className="sr-mu">muộn hơn →</span>
+                        <span className="sr-mu">không chấm →</span>
                         <span className="sr-ab d">D</span>
                       </>
                     ) : se === 'morning_out' ? (
                       <>
-                        <span className="sr-mu">ra trong</span>
                         {time('a_start')}
                         <span className="sr-op">–</span>
                         {time('a_end2')}
                         <span className="sr-ar">→</span>
                         <span className="sr-ab a">A</span>
+                        <span className="sr-sep">·</span>
+                        <span className="sr-mu">không chấm →</span>
+                        <span className="sr-ab d">D</span>
                       </>
                     ) : (
                       <>
@@ -122,6 +120,9 @@ export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
                         {time('a_end')}
                         <span className="sr-ar">→</span>
                         <span className="sr-ab a">A</span>
+                        <span className="sr-sep">·</span>
+                        <span className="sr-mu">không chấm →</span>
+                        <span className="sr-ab d">D</span>
                       </>
                     )}
                   </div>
