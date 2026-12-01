@@ -1354,26 +1354,23 @@ textarea.cc-note {
 
 /* ===== Cấu hình ca: mỗi ca = một "câu luật" A/B/D (bỏ bảng Mốc 1/Mốc 2) ===== */
 .shift-cards {
-  max-width: 720px; /* khỏi kéo giãn mênh mông trên màn rộng */
+  max-width: 760px; /* khỏi kéo giãn mênh mông trên màn rộng */
 }
+/* Mỗi ca = nhãn ở trên + chuỗi bất đẳng thức đầy đủ A/B/D ở dưới (căn đều) */
 .sr-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
   padding: 11px 0;
   border-bottom: 1px solid var(--surface-2);
-  flex-wrap: wrap;
 }
 .sr-row:last-child {
   border-bottom: none;
 }
 .sr-label {
-  flex: 0 0 104px;
   display: flex;
   align-items: center;
   gap: 6px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--fg-2);
+  margin-bottom: 9px;
 }
 .sr-label svg {
   color: var(--muted);
@@ -1381,24 +1378,24 @@ textarea.cc-note {
 .sr-rule {
   display: flex;
   align-items: center;
-  gap: 7px;
   flex-wrap: wrap;
+  gap: 8px;
+  padding-left: 22px;
 }
 .sr-op {
   color: var(--muted);
-  font-weight: 600;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
-.sr-mu {
+.sr-tail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--muted);
   font-size: var(--fs-t2);
+  white-space: nowrap;
 }
-.sr-ar {
-  color: var(--border-strong);
-}
-.sr-sep {
-  color: var(--border);
-  margin: 0 1px;
-}
+/* ô nhập giờ (được lưu vào shift_config) */
 .sr-time {
   width: 132px; /* đủ chỗ cho "08:30 SA" + icon đồng hồ, không che chữ SA/CH */
   height: 32px;
@@ -1416,6 +1413,25 @@ textarea.cc-note {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-weak, #e8effd);
 }
+/* ô khóa = mốc phân ca cố định (không sửa được) */
+.sr-lk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 32px;
+  min-width: 80px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  cursor: not-allowed;
+}
+.sr-lk svg {
+  color: var(--muted);
+}
 .sr-ab {
   display: inline-flex;
   align-items: center;
@@ -1425,6 +1441,7 @@ textarea.cc-note {
   border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
+  flex: 0 0 auto;
 }
 .sr-ab.a {
   background: var(--good-weak, #e3f3e8);
@@ -1437,6 +1454,27 @@ textarea.cc-note {
 .sr-ab.d {
   background: var(--bad-weak, #fbe5e3);
   color: var(--err);
+}
+/* chú thích gọn dưới các thẻ ca */
+.sr-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin: 2px 0 14px;
+  font-size: var(--fs-t2);
+  color: var(--muted);
+}
+.sr-lg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sr-lk-demo {
+  height: 22px;
+  min-width: 62px;
+  padding: 0 7px;
+  font-size: var(--fs-t2);
 }
 
 /* ===== Ngày lễ: danh sách thẻ (bỏ bảng 3 cột trống) ===== */
