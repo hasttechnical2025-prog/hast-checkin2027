@@ -615,7 +615,7 @@ export default function ChamCong(props: ChamCongProps) {
               !done &&
               !holiday.isHoliday &&
               ((curIdx >= 0 && i < curIdx) || (s.key === 'afternoon_out' && nowSec >= OUT_MISS_SEC));
-            const isCurrent = !done && s.key === curSession;
+            const isCurrent = !done && !missed && s.key === curSession;
             return (
               <button
                 type="button"
