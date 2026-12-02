@@ -1357,27 +1357,32 @@ textarea.cc-note {
   width: 100%; /* thẻ dãn full ngang, bỏ mảng trống bên phải */
 }
 /* Mỗi ca = nhãn ở trên + chuỗi bất đẳng thức đầy đủ A/B/D ở dưới (căn đều) */
+/* Mỗi ca = 1 DÒNG: nhãn trái cố định + chuỗi A/B/D (thẻ gọn lại). */
 .sr-row {
-  padding: 11px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
   border-bottom: 1px solid var(--surface-2);
 }
 .sr-row:last-child {
   border-bottom: none;
 }
 .sr-label {
+  flex: 0 0 104px;
   display: flex;
   align-items: center;
   gap: 6px;
   font-weight: 600;
   color: var(--fg-2);
-  margin-bottom: 9px;
 }
 .sr-label svg {
   color: var(--muted);
 }
 .sr-rule {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow-x: auto;
-  padding-left: 22px;
 }
 /* Lưới 9 cột: ô-khóa · op · chip · op · Ô-NHẬP(giữa) · op · chip · op · ô-khóa.
    Ô nhập luôn ở CỘT GIỮA (cột 5) nên 4 ca căn thẳng nhau. */
