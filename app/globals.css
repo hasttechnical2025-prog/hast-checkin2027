@@ -1391,22 +1391,6 @@ textarea.cc-note {
 .sr-cx {
   display: block;
 }
-/* hàng chỉ dẫn: 1 mũi tên trỏ vào đúng cột giữa */
-.sr-ghead {
-  display: grid;
-  grid-template-columns: 72px 16px 26px 16px 72px 16px 26px 16px 72px;
-  gap: 4px;
-  padding-left: 22px;
-  margin: 6px 0 2px;
-}
-.sr-hint {
-  grid-column: 5;
-  text-align: center;
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--accent);
-  white-space: nowrap;
-}
 .sr-op {
   text-align: center;
   color: var(--muted);

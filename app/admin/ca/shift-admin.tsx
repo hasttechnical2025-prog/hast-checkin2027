@@ -228,9 +228,6 @@ export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
                 </>
               )}
             </div>
-            <div className="sr-ghead">
-              <span className="sr-hint">▼ bạn chỉnh</span>
-            </div>
             {SESSION_ORDER.map((se) => {
               const row = rows.find((r) => r.shift_type === st && r.session === se);
               if (!row) return null;
