@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getStaffSession } from '@/lib/auth';
 
@@ -82,6 +83,7 @@ export async function POST(req: NextRequest) {
     });
     const { error } = await admin.from('chamcong_shift_config').insert(rows);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    revalidateTag('cc-config');
     return NextResponse.json({ ok: true, key, label });
   }
 
@@ -92,6 +94,7 @@ export async function POST(req: NextRequest) {
     if (!key || !label) return NextResponse.json({ error: 'Thiếu dữ liệu.' }, { status: 400 });
     const { error } = await admin.from('chamcong_shift_config').update({ label }).eq('shift_type', key);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    revalidateTag('cc-config');
     return NextResponse.json({ ok: true });
   }
 
@@ -114,6 +117,7 @@ export async function POST(req: NextRequest) {
     }
     const { error } = await admin.from('chamcong_shift_config').delete().eq('shift_type', key);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    revalidateTag('cc-config');
     return NextResponse.json({ ok: true });
   }
 

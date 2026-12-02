@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getStaffSession } from '@/lib/auth';
 
@@ -27,5 +28,6 @@ export async function POST(req: NextRequest) {
 
   const { error } = await admin.from('chamcong_guide_content').upsert(rows, { onConflict: 'id' });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  revalidateTag('cc-config'); // xóa cache 5' -> CBNV thấy hướng dẫn mới ngay lần mở sau
   return NextResponse.json({ ok: true });
 }

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getStaffSession } from '@/lib/auth';
 
@@ -42,5 +43,6 @@ export async function POST(req: NextRequest) {
 
   const { error } = await admin.from('chamcong_shift_config').upsert(payload, { onConflict: 'shift_type,session' });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  revalidateTag('cc-config'); // cập nhật ngưỡng -> CBNV "đoán công" lấy bản mới
   return NextResponse.json({ ok: true, saved: payload.length });
 }
