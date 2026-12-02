@@ -12,7 +12,7 @@ Người mới xem [ONBOARDING.md](ONBOARDING.md); trạng thái + migration xem
 - **Định danh:** CBNV = token-path + PIN (xử lý ở server, client không gõ tên). TBP/Admin = Supabase Auth, phân vai qua `chamcong_app_roles` (`middleware.ts`).
 - **Đăng nhập TBP/Admin** có checkbox **"Ghi nhớ đăng nhập"** (mặc định bật): `login-form.tsx` lưu `cc_remember`/`cc_email` (localStorage); `RememberGuard` (ở layout TBP + admin) dùng **heartbeat `localStorage['cc_seen']`** (mở tab mới KHÔNG bị out oan), đăng xuất khi ĐÓNG trình duyệt nếu tắt ghi nhớ — vì `@supabase/ssr` ép cookie phiên 400 ngày.
 - **TBP = 2 tab theo ROUTE** (`/tbp` ↔ `/tbp/nscl`), không phải tab client → KHÔNG dùng Radix Tabs. Khung chung ở `app/tbp/layout.tsx` (identity + tab + tháng, bọc `StickyTop` sticky), tháng lưu ở `?m`, mỗi route có `loading.tsx`. Chi tiết: ONBOARDING.md §4b.
-- **Khu Admin**: sidebar 3 nhóm + `AdminTabs` (sub-tab theo route), khuôn dashboard (KPI/pill/nút 3 cấp), **Bảng công tháng** thay "Sửa công ngày", nền canvas teal `#d8eae6`. ⏳ **Chủ dự án chưa ưng UI admin, đang xem lại hướng — KHÔNG đại tu admin UI khi chưa hỏi.**
+- **Khu Admin**: sidebar 3 nhóm + `AdminTabs` (sub-tab theo route), khuôn dashboard (KPI/pill/nút 3 cấp), **Bảng công tháng** thay "Sửa công ngày", nền canvas teal `#d8eae6`. ⏳ **KHÔNG đại tu admin UI khi chưa hỏi.** Quyết định đã chốt (2026-12-02): hệ **nút 3 cấp + toolbar** (lọc trái/hành động phải, Excel=nút phụ) **đã đạt chuẩn §4–5 → giữ nguyên**; **KHÔNG** làm (đừng tự đề xuất lại): dashboard trang chủ admin · card-mobile cho các bảng (giữ cuộn ngang + nhắc dùng PC) · bottom-tab-bar cho TBP (giữ tab trên) · công thức cột NSCL Trực/Ô/B/C/D/E/Y (để `-`).
 - Cấu trúc thư mục chi tiết: xem ONBOARDING.md §4.
 
 ## Lệnh
@@ -45,7 +45,7 @@ npx tsc --noEmit   # kiểm kiểu (KHÔNG build khi đang dev)
 - **Record ảo** `grades='D,D,D,D'` cho ngày làm việc đã qua chưa chấm (để hiển thị + giải trình).
 - **Tháng hiển thị mặc định** (`resolveViewMonth`, `lib/view-month.ts`): TBP/Admin mở màn chưa chọn `?m` → ngày **≤10 lấy tháng trước**, **≥11 lấy tháng hiện tại** (10 ngày đầu còn đang chốt tháng trước). Áp: giải trình · NSCL · Bảng công · Log. Clamp tối đa = tháng hiện tại.
 - **Overlay nghỉ phép** (`chamcong_nghi_phep_dong_bo`): chỉ ĐỌC + overlay (cả ngày → P/Ô theo `leave_symbol_mode`, nửa buổi → 5). Webhook `/api/sync/nghi-phep` MỘT CHIỀU, khóa `ma_nv`.
-- **4 sự kiện Telegram:** xác nhận chấm công (CBNV) · báo TBP có giải trình · báo CBNV kết quả duyệt (TBP) · bot nhắc nhở (cron).
+- **4 sự kiện Telegram:** xác nhận chấm công (CBNV) · báo TBP có giải trình · báo CBNV kết quả duyệt (TBP) · **bot nhắc nhở (cron)** — 4 mốc giờ VN, T2–T6: **08:00 vào sáng · 12:15 ra sáng · 13:00 vào chiều · 17:15 ra chiều** (`vercel.json` + `app/api/cron/reminder/route.ts`; ca RA chỉ nhắc người đã chấm ca VÀO mà chưa RA). Dùng chung bot `HAST_CHECKIN_BOT` với app cũ; mỗi NV phải **bấm Start bot** 1 lần thì mới nhận được tin.
 - **Xuất Excel NSCL (#35):** giữ y cơ chế ghi đè **1 file đích cố định** qua File System Access (`lib/fs-export.ts`) — KHÔNG thay bằng "tải về" thường (sẽ ra `(1).xlsx` làm đứt link Power Query của file lương). App KHÔNG đụng file lương.
 
 ## Bảo mật & RLS

@@ -494,7 +494,8 @@ export default function NsclGrid({
                     )}
                   </td>
                   {/* Tổng hợp: Điểm | Trực | Phép | Ô | Ốm | B | C | D | E | Y.
-                      TODO: confirm with DK — Trực/Ô/B/C/D/E/Y chưa có công thức (hiển thị "-"). */}
+                      QUYẾT ĐỊNH (2026-12-02): cột Trực/Ô/B/C/D/E/Y CỐ Ý để trống ("-") —
+                      chủ dự án đã chốt CHƯA làm công thức. Khi cần, mở lại để bổ sung. */}
                   <td className="nscl-sum">{row.rowDiem || '-'}</td>
                   <td>-</td>
                   <td>{row.sumPhep || '-'}</td>
