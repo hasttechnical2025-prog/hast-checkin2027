@@ -1636,6 +1636,143 @@ textarea.cc-note {
   color: var(--err);
   background: var(--bad-weak, #fbe5e3);
 }
+
+/* ===== Hộp "Cách viết hướng dẫn" (màn Hướng dẫn CBNV) ===== */
+.gh-bar {
+  margin-bottom: 12px;
+}
+.gh-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.gh-panel {
+  width: min(600px, 94vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px 18px;
+  box-shadow: 0 12px 40px rgba(15, 23, 42, 0.18);
+}
+.gh-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.gh-body {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--fg);
+}
+.gh-lead {
+  margin: 0 0 12px;
+  color: var(--fg-2);
+}
+.gh-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.gh-ok-box,
+.gh-no-box {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px 10px;
+}
+.gh-ok-box {
+  background: var(--good-weak, #e3f3e8);
+}
+.gh-no-box {
+  background: var(--bad-weak, #fbe5e3);
+}
+.gh-box-h {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.gh-ok-box .gh-box-h {
+  color: var(--ok);
+}
+.gh-no-box .gh-box-h {
+  color: var(--err);
+}
+.gh-cols ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.gh-cols li {
+  margin: 2px 0;
+}
+.gh-sec-h {
+  font-weight: 600;
+  margin: 14px 0 6px;
+}
+.gh-ex {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  color: var(--fg);
+}
+.gh-emoji-group {
+  margin-bottom: 8px;
+}
+.gh-emoji-label {
+  font-size: var(--fs-t2);
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.gh-emoji-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gh-emoji {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.gh-emoji:hover {
+  background: var(--surface-2);
+  border-color: var(--border-strong, #c7d6d1);
+}
+.gh-emoji-copied {
+  border-color: var(--ok);
+  box-shadow: 0 0 0 3px var(--good-weak, #e3f3e8);
+}
+.gh-toast {
+  position: sticky;
+  bottom: 0;
+  margin-top: 12px;
+  padding: 8px 12px;
+  background: var(--fg);
+  color: #fff;
+  border-radius: 9px;
+  font-size: 12px;
+  text-align: center;
+}
+.gh-toast-e {
+  font-size: 15px;
+}
 .ls-flabel {
   display: block;
   font-size: 12px;
