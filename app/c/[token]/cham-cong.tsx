@@ -1,9 +1,17 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { APP_VERSION } from '@/lib/version';
 import { Icon, type IconName } from '@/app/_components/icons';
+
+// Hỗ trợ **in đậm** trong nội dung hướng dẫn (không dùng HTML thô -> an toàn XSS).
+// Xuống dòng vẫn do pre-wrap ở container xử lý.
+function renderRich(text: string): ReactNode {
+  return text
+    .split(/(\*\*[^*\n]+\*\*)/g)
+    .map((p, i) => (/^\*\*[^*\n]+\*\*$/.test(p) ? <strong key={i}>{p.slice(2, -2)}</strong> : p));
+}
 
 export interface OfficeProp {
   name: string;
@@ -819,7 +827,7 @@ export default function ChamCong(props: ChamCongProps) {
                   <details key={g.id} className="cc-guide">
                     <summary>{g.title || g.id}</summary>
                     <div className="muted" style={{ whiteSpace: 'pre-wrap', marginTop: 4 }}>
-                      {g.content || '(Chưa có nội dung)'}
+                      {g.content ? renderRich(g.content) : '(Chưa có nội dung)'}
                     </div>
                   </details>
                 ))

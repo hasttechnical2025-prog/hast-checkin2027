@@ -24,8 +24,8 @@ const EXAMPLE = `Chấm công gồm 2 bước:
 1️⃣ Cho phép truy cập vị trí (GPS) khi app hỏi.
 2️⃣ Bấm nút Chấm công ở giữa màn hình.
 
-⏰ Ca sáng: vào trước 08:05 là đủ công.
-📍 Phải đứng trong khu vực công ty mới chấm được.`;
+⏰ Ca sáng: vào trước **08:05** là đủ công.
+📍 **Phải đứng trong khu vực công ty** mới chấm được.`;
 
 export default function GuideAdmin({ initial }: { initial: GuideItem[] }) {
   const router = useRouter();
@@ -138,6 +138,9 @@ export default function GuideAdmin({ initial }: { initial: GuideItem[] }) {
                     <li>
                       <b>Enter để xuống dòng</b> (giữ nguyên)
                     </li>
+                    <li>
+                      <b>In đậm</b>: viết <code className="gh-code">**chữ đậm**</code>
+                    </li>
                     <li>Tự đánh số bước: 1. 2. 3. hoặc –, •</li>
                     <li>Dấu cách / thụt đầu dòng</li>
                   </ul>
@@ -147,7 +150,7 @@ export default function GuideAdmin({ initial }: { initial: GuideItem[] }) {
                     <Icon name="x" size={14} /> Không dùng
                   </div>
                   <ul>
-                    <li>Chữ đậm / markdown (**, #)</li>
+                    <li>Markdown khác (# tiêu đề, *nghiêng*)</li>
                     <li>Thẻ HTML (&lt;b&gt;, &lt;img&gt;)</li>
                     <li>Chèn ảnh</li>
                     <li>Link bấm được (chỉ hiện ra chữ)</li>

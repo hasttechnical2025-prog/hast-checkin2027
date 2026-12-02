@@ -1773,6 +1773,14 @@ textarea.cc-note {
 .gh-toast-e {
   font-size: 15px;
 }
+.gh-code {
+  font-family: var(--font-mono, monospace);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0 5px;
+  font-size: 11.5px;
+}
 .ls-flabel {
   display: block;
   font-size: 12px;
