@@ -1563,14 +1563,19 @@ textarea.cc-note {
 
 /* ===== Ngày lễ: danh sách thẻ (bỏ bảng 3 cột trống) ===== */
 .hol-list {
-  max-width: 560px;
-  padding: 6px 6px 8px;
+  padding: 6px 10px 10px;
 }
 .hol-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 8px 10px 6px;
+}
+/* Danh sách ngày lễ: nhiều cột tự co cho kín bề ngang */
+.hol-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  column-gap: 24px;
 }
 .hol-title {
   font-weight: 600;

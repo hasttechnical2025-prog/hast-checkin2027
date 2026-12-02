@@ -88,7 +88,8 @@ export default function HolidaysAdmin({ initial }: { initial: Holiday[] }) {
         {initial.length === 0 ? (
           <p className="muted" style={{ textAlign: 'center', padding: 18 }}>Chưa có ngày lễ.</p>
         ) : (
-          initial.map((h) => {
+          <div className="hol-grid">
+            {initial.map((h) => {
             const p = h.date.split('-'); // [yyyy, mm, dd]
             return (
               <div className="hol-row" key={h.date}>
@@ -107,7 +108,8 @@ export default function HolidaysAdmin({ initial }: { initial: Holiday[] }) {
                 </button>
               </div>
             );
-          })
+            })}
+          </div>
         )}
       </div>
     </>
