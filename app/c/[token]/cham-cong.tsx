@@ -135,6 +135,8 @@ export default function ChamCong(props: ChamCongProps) {
   });
   const [busy, setBusy] = useState(false);
   const [locating, setLocating] = useState(false);
+  // Accordion hướng dẫn: chỉ 1 thẻ mở; mở thẻ này -> thẻ khác tự thu.
+  const [guideOpen, setGuideOpen] = useState<string | null>(null);
   const [online, setOnline] = useState(true); // mạng Internet; set thật sau mount (SSR = true)
   const [justDone, setJustDone] = useState(false);
   const [note, setNote] = useState('');
@@ -824,7 +826,15 @@ export default function ChamCong(props: ChamCongProps) {
                 <p className="muted">(Chưa có nội dung)</p>
               ) : (
                 guide.map((g) => (
-                  <details key={g.id} className="cc-guide">
+                  <details
+                    key={g.id}
+                    className="cc-guide"
+                    open={guideOpen === g.id}
+                    onToggle={(e) => {
+                      if (e.currentTarget.open) setGuideOpen(g.id);
+                      else if (guideOpen === g.id) setGuideOpen(null);
+                    }}
+                  >
                     <summary>{g.title || g.id}</summary>
                     <div className="muted" style={{ whiteSpace: 'pre-wrap', marginTop: 4 }}>
                       {g.content ? renderRich(g.content) : '(Chưa có nội dung)'}
