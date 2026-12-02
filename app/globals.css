@@ -1376,57 +1376,78 @@ textarea.cc-note {
   color: var(--muted);
 }
 .sr-rule {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  overflow-x: auto;
   padding-left: 22px;
 }
+/* Lưới 9 cột: ô-khóa · op · chip · op · Ô-NHẬP(giữa) · op · chip · op · ô-khóa.
+   Ô nhập luôn ở CỘT GIỮA (cột 5) nên 4 ca căn thẳng nhau. */
+.sr-grid {
+  display: grid;
+  grid-template-columns: 72px 16px 26px 16px 72px 16px 26px 16px 72px;
+  gap: 4px;
+  align-items: center;
+  width: max-content;
+}
+.sr-cx {
+  display: block;
+}
+/* hàng chỉ dẫn: 1 mũi tên trỏ vào đúng cột giữa */
+.sr-ghead {
+  display: grid;
+  grid-template-columns: 72px 16px 26px 16px 72px 16px 26px 16px 72px;
+  gap: 4px;
+  padding-left: 22px;
+  margin: 6px 0 2px;
+}
+.sr-hint {
+  grid-column: 5;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
 .sr-op {
+  text-align: center;
   color: var(--muted);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-.sr-tail {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted);
-  font-size: var(--fs-t2);
-  white-space: nowrap;
-}
-/* ô nhập giờ (được lưu vào shift_config) */
+/* ô nhập giờ 24h "HH:MM" — chỉ 1 ô/ca, viền accent nổi bật */
 .sr-time {
-  width: 132px; /* đủ chỗ cho "08:30 SA" + icon đồng hồ, không che chữ SA/CH */
-  height: 32px;
-  padding: 0 8px;
-  border: 1px solid var(--border);
+  width: 100%;
+  height: 33px;
+  padding: 0 4px;
+  border: 1.5px solid var(--accent);
   border-radius: 8px;
   background: var(--surface);
   font-variant-numeric: tabular-nums;
-  font-weight: 400;
+  font-weight: 600;
+  font-size: 13px;
   text-align: center;
   color: var(--fg);
+  box-shadow: 0 0 0 3px var(--accent-weak, #e8effd);
 }
 .sr-time:focus {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-weak, #e8effd);
 }
-/* ô khóa = mốc phân ca cố định (không sửa được) */
+/* ô khóa = mốc cố định (phân ca / cuối dải B) — không sửa được */
 .sr-lk {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  height: 32px;
-  min-width: 80px;
-  padding: 0 10px;
+  gap: 3px;
+  width: 100%;
+  height: 33px;
+  padding: 0 6px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface-2);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+  font-size: 13px;
   cursor: not-allowed;
 }
 .sr-lk svg {
@@ -1436,9 +1457,9 @@ textarea.cc-note {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
   font-size: 12px;
   font-weight: 600;
   flex: 0 0 auto;
@@ -1461,7 +1482,7 @@ textarea.cc-note {
   flex-wrap: wrap;
   gap: 8px 16px;
   align-items: center;
-  margin: 2px 0 14px;
+  margin: 14px 0;
   font-size: var(--fs-t2);
   color: var(--muted);
 }
@@ -1470,11 +1491,19 @@ textarea.cc-note {
   align-items: center;
   gap: 6px;
 }
+.sr-lg-note {
+  font-weight: 600;
+  color: var(--fg-2);
+}
+.sr-time-demo,
 .sr-lk-demo {
+  width: auto;
+  min-width: 0;
   height: 22px;
-  min-width: 62px;
-  padding: 0 7px;
+  padding: 0 8px;
   font-size: var(--fs-t2);
+  font-weight: 500;
+  box-shadow: none;
 }
 
 /* ===== Ngày lễ: danh sách thẻ (bỏ bảng 3 cột trống) ===== */

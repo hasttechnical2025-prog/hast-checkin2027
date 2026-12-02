@@ -47,6 +47,44 @@ const LkBox = ({ v }: { v: string }) => (
   </span>
 );
 
+// Ô nhập giờ 24h "HH:MM" (thay native time input để đồng nhất format với ô khóa).
+// Gõ thoải mái, chuẩn hóa về HH:MM khi rời ô (API chỉ nhận đúng HH:MM, lệch -> NULL).
+function normalizeTime(raw: string): string {
+  const s = raw.trim();
+  if (!s) return '';
+  let hp: string, mp: string;
+  if (s.includes(':')) {
+    const parts = s.split(':');
+    hp = parts[0].replace(/\D/g, '');
+    mp = (parts[1] || '').replace(/\D/g, '');
+  } else {
+    const d = s.replace(/\D/g, '');
+    if (d.length <= 2) {
+      hp = d;
+      mp = '0';
+    } else {
+      hp = d.slice(0, d.length - 2);
+      mp = d.slice(-2);
+    }
+  }
+  if (!hp) return '';
+  const hh = Math.min(23, Math.max(0, parseInt(hp, 10) || 0));
+  const mm = Math.min(59, Math.max(0, parseInt(mp, 10) || 0));
+  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+}
+const TimeInput = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
+  <input
+    className="sr-time"
+    type="text"
+    inputMode="numeric"
+    placeholder="--:--"
+    maxLength={5}
+    value={value}
+    onChange={(e) => onChange(e.target.value)}
+    onBlur={(e) => onChange(normalizeTime(e.target.value))}
+  />
+);
+
 export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
   const router = useRouter();
   const [rows, setRows] = useState<ShiftRow[]>(initial.map((r) => ({ ...r })));
@@ -88,30 +126,18 @@ export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
         {shiftTypes.map((st) => (
           <div className="card" key={st} style={{ marginBottom: 14 }}>
             <h3 style={{ margin: '0 0 2px' }}>{SHIFT_LABEL[st] || st}</h3>
+            <div className="sr-ghead">
+              <span className="sr-hint">▼ bạn chỉnh</span>
+            </div>
             {SESSION_ORDER.map((se) => {
               const row = rows.find((r) => r.shift_type === st && r.session === se);
               if (!row) return null;
               const isIn = se === 'morning_in' || se === 'afternoon_in';
               const lock = LOCK[se];
-              const time = (f: keyof ShiftRow) => (
-                <input
-                  className="sr-time"
-                  type="time"
-                  value={row[f]}
-                  onChange={(e) => setField(st, se, f, e.target.value)}
-                />
+              const edit = (f: keyof ShiftRow) => (
+                <TimeInput value={row[f]} onChange={(v) => setField(st, se, f, v)} />
               );
-              const lk = lock && (
-                <>
-                  <LkBox v={lock} />
-                  <Op t="<" />
-                </>
-              );
-              const tail = (
-                <span className="sr-tail">
-                  · không chấm → <span className="sr-ab d">D</span>
-                </span>
-              );
+              const E = <span className="sr-cx" />;
               return (
                 <div className="sr-row" key={se}>
                   <div className="sr-label">
@@ -119,45 +145,45 @@ export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
                     {SESSION_LABEL[se]}
                   </div>
                   <div className="sr-rule">
-                    {isIn ? (
-                      <>
-                        {lk}
-                        <Chip g="a" />
-                        <Op t="≤" />
-                        {time('a_end')}
-                        {row.b_end && (
-                          <>
-                            <Op t="<" />
-                            <Chip g="b" />
-                            <Op t="≤" />
-                            <LkBox v={row.b_end} />
-                          </>
-                        )}
-                        {tail}
-                      </>
-                    ) : se === 'morning_out' ? (
-                      <>
-                        {lk}
-                        <Chip g="b" />
-                        <Op t="<" />
-                        {time('a_start')}
-                        <Op t="≤" />
-                        <Chip g="a" />
-                        <Op t="≤" />
-                        <LkBox v={row.a_end2} />
-                        {tail}
-                      </>
-                    ) : (
-                      <>
-                        {lk}
-                        <Chip g="b" />
-                        <Op t="<" />
-                        {time('a_end')}
-                        <Op t="≤" />
-                        <Chip g="a" />
-                        {tail}
-                      </>
-                    )}
+                    <div className="sr-grid">
+                      {isIn ? (
+                        <>
+                          {lock ? <LkBox v={lock} /> : E}
+                          {lock ? <Op t="<" /> : E}
+                          <Chip g="a" />
+                          <Op t="≤" />
+                          {edit('a_end')}
+                          {row.b_end ? <Op t="<" /> : E}
+                          {row.b_end ? <Chip g="b" /> : E}
+                          {row.b_end ? <Op t="≤" /> : E}
+                          {row.b_end ? <LkBox v={row.b_end} /> : E}
+                        </>
+                      ) : se === 'morning_out' ? (
+                        <>
+                          <LkBox v={lock || '10:00'} />
+                          <Op t="<" />
+                          <Chip g="b" />
+                          <Op t="<" />
+                          {edit('a_start')}
+                          <Op t="≤" />
+                          <Chip g="a" />
+                          <Op t="≤" />
+                          <LkBox v={row.a_end2} />
+                        </>
+                      ) : (
+                        <>
+                          <LkBox v={lock || '15:00'} />
+                          <Op t="<" />
+                          <Chip g="b" />
+                          <Op t="<" />
+                          {edit('a_end')}
+                          <Op t="≤" />
+                          <Chip g="a" />
+                          {E}
+                          {E}
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
               );
@@ -167,11 +193,14 @@ export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
 
         <div className="sr-legend">
           <span className="sr-lg">
+            <span className="sr-time sr-time-demo">08:30</span> ô nhập (ngưỡng A)
+          </span>
+          <span className="sr-lg">
             <span className="sr-lk sr-lk-demo">
               <Icon name="lock" size={11} />
               10:00
             </span>
-            mốc cố định theo phân ca (không sửa)
+            mốc cố định theo phân ca
           </span>
           <span className="sr-lg">
             <span className="sr-ab a">A</span> đúng giờ
@@ -182,6 +211,7 @@ export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
           <span className="sr-lg">
             <span className="sr-ab d">D</span> không chấm
           </span>
+          <span className="sr-lg sr-lg-note">Không chấm bất kỳ mốc nào → D.</span>
         </div>
 
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
