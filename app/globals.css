@@ -1505,6 +1505,72 @@ textarea.cc-note {
   font-weight: 500;
   box-shadow: none;
 }
+/* Header thẻ loại ca: tên + nút đổi tên/xóa */
+.sr-cardhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+.sr-cardhead h3 {
+  margin: 0;
+}
+.sr-cardact {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.sr-ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+.sr-ic:hover {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+.sr-ic-del:hover {
+  color: var(--err);
+  background: var(--bad-weak, #fbe5e3);
+  border-color: var(--bad-weak, #fbe5e3);
+}
+.sr-rename {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sr-rename-in {
+  max-width: 220px;
+  height: 34px;
+}
+/* Thanh thêm loại ca mới */
+.sr-addbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 4px 0 16px;
+  padding: 12px;
+  border: 1px dashed var(--border-strong, #c7d6d1);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.sr-add-in {
+  max-width: 280px;
+  flex: 1 1 200px;
+}
+.sr-addhint {
+  font-size: var(--fs-t2);
+  color: var(--muted);
+}
 
 /* ===== Ngày lễ: danh sách thẻ (bỏ bảng 3 cột trống) ===== */
 .hol-list {

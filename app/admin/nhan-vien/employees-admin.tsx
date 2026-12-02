@@ -46,8 +46,17 @@ const EMPTY: FormState = {
   mienChamCong: false,
 };
 
-export default function EmployeesAdmin({ initial, departments }: { initial: Emp[]; departments: string[] }) {
+export default function EmployeesAdmin({
+  initial,
+  departments,
+  shiftTypes,
+}: {
+  initial: Emp[];
+  departments: string[];
+  shiftTypes: { key: string; label: string }[];
+}) {
   const router = useRouter();
+  const loaiCaLabel = (k: string) => shiftTypes.find((t) => t.key === k)?.label || LOAI_CA[k] || k;
   const confirm = useConfirm();
   const [q, setQ] = useState('');
   const [form, setForm] = useState<FormState | null>(null);
@@ -270,7 +279,7 @@ export default function EmployeesAdmin({ initial, departments }: { initial: Emp[
                 </td>
                 <td data-label="Phòng" style={{ textAlign: 'left' }}>{e.department}</td>
                 <td data-label="Vai">{e.role}</td>
-                <td data-label="Ca">{LOAI_CA[e.loaiCa] || e.loaiCa}</td>
+                <td data-label="Ca">{loaiCaLabel(e.loaiCa)}</td>
                 <td data-label="Trạng thái">
                   {e.status === 'Đang làm việc' ? (
                     <span className="badge badge-ok">Đang làm</span>
@@ -319,9 +328,11 @@ export default function EmployeesAdmin({ initial, departments }: { initial: Emp[
               </label>
               <label>Loại ca
                 <select className="field" value={form.loaiCa} onChange={(e) => setForm({ ...form, loaiCa: e.target.value })}>
-                  <option value="tieu_chuan">Tiêu chuẩn</option>
-                  <option value="ngoai_le_1">Ngoại lệ 1</option>
-                  <option value="ngoai_le_2">Ngoại lệ 2</option>
+                  {shiftTypes.map((t) => (
+                    <option key={t.key} value={t.key}>
+                      {t.label}
+                    </option>
+                  ))}
                 </select>
               </label>
               <label>Ngày vào làm

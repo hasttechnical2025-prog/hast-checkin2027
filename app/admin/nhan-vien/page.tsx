@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin';
+import { listShiftTypes } from '@/lib/shift-types';
 import EmployeesAdmin, { type Emp } from './employees-admin';
 
 export const dynamic = 'force-dynamic';
@@ -10,6 +11,9 @@ export default async function NhanVienPage() {
     .select('id, ma_nv, name, department, role, loai_ca, status, email, telegram_chat_id, ngay_vao_lam, mien_cham_cong, token')
     .order('department')
     .order('ma_nv');
+
+  // Loại ca động (từ shift_config) cho ô chọn + hiển thị — chịu lỗi nếu chưa chạy 0012.
+  const shiftTypes = await listShiftTypes(admin);
 
   const emps: Emp[] = (data ?? []).map((e) => ({
     id: e.id as number,
@@ -28,5 +32,5 @@ export default async function NhanVienPage() {
 
   const departments = [...new Set(emps.map((e) => e.department).filter(Boolean))].sort();
 
-  return <EmployeesAdmin initial={emps} departments={departments} />;
+  return <EmployeesAdmin initial={emps} departments={departments} shiftTypes={shiftTypes} />;
 }

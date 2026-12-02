@@ -5,6 +5,7 @@ import PcHint from '@/app/admin/_components/pc-hint';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Icon } from '@/app/_components/icons';
+import { useConfirm } from '@/lib/confirm';
 
 export interface ShiftRow {
   shift_type: string;
@@ -13,6 +14,7 @@ export interface ShiftRow {
   a_end: string;
   a_end2: string;
   b_end: string;
+  label?: string;
 }
 
 const SHIFT_LABEL: Record<string, string> = {
@@ -87,14 +89,72 @@ const TimeInput = ({ value, onChange }: { value: string; onChange: (v: string) =
 
 export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [rows, setRows] = useState<ShiftRow[]>(initial.map((r) => ({ ...r })));
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const shiftTypes = [...new Set(rows.map((r) => r.shift_type))];
+  // Thêm / sửa / xóa loại ca
+  const [newName, setNewName] = useState('');
+  const [typeBusy, setTypeBusy] = useState(false);
+  const [typeMsg, setTypeMsg] = useState<string | null>(null);
+  const [editKey, setEditKey] = useState<string | null>(null);
+  const [editName, setEditName] = useState('');
+
+  // Tiêu chuẩn luôn đứng đầu; các loại khác giữ thứ tự DB.
+  const shiftTypes = [...new Set(rows.map((r) => r.shift_type))].sort((a, b) =>
+    a === 'tieu_chuan' ? -1 : b === 'tieu_chuan' ? 1 : 0,
+  );
+  const labelFor = (st: string) => rows.find((r) => r.shift_type === st)?.label || SHIFT_LABEL[st] || st;
 
   function setField(st: string, se: string, field: keyof ShiftRow, val: string) {
     setRows((prev) => prev.map((r) => (r.shift_type === st && r.session === se ? { ...r, [field]: val } : r)));
+  }
+
+  async function typeReq(body: Record<string, unknown>): Promise<boolean> {
+    setTypeMsg(null);
+    setTypeBusy(true);
+    try {
+      const res = await fetch('/api/admin/shift-type', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const j = await res.json();
+      if (!res.ok || j.error) {
+        setTypeMsg(j.error || 'Lỗi');
+        return false;
+      }
+      router.refresh();
+      return true;
+    } finally {
+      setTypeBusy(false);
+    }
+  }
+
+  async function addType() {
+    const label = newName.trim();
+    if (!label) return;
+    if (await typeReq({ op: 'add', label })) setNewName('');
+  }
+
+  async function renameType(st: string) {
+    const label = editName.trim();
+    if (!label) {
+      setEditKey(null);
+      return;
+    }
+    if (await typeReq({ op: 'rename', key: st, label })) setEditKey(null);
+  }
+
+  async function delType(st: string) {
+    const ok = await confirm({
+      message: `Xóa loại ca "${labelFor(st)}"? Cấu hình 4 ca của loại này sẽ bị xóa.`,
+      danger: true,
+      okText: 'Xóa',
+    });
+    if (!ok) return;
+    await typeReq({ op: 'delete', key: st });
   }
 
   async function save() {
@@ -125,7 +185,49 @@ export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
       <div className="shift-cards">
         {shiftTypes.map((st) => (
           <div className="card" key={st} style={{ marginBottom: 14 }}>
-            <h3 style={{ margin: '0 0 2px' }}>{SHIFT_LABEL[st] || st}</h3>
+            <div className="sr-cardhead">
+              {editKey === st ? (
+                <span className="sr-rename">
+                  <input
+                    className="field sr-rename-in"
+                    value={editName}
+                    autoFocus
+                    onChange={(e) => setEditName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') renameType(st);
+                      if (e.key === 'Escape') setEditKey(null);
+                    }}
+                  />
+                  <button className="btn" disabled={typeBusy} onClick={() => renameType(st)}>
+                    Lưu
+                  </button>
+                  <button className="sr-ic" title="Hủy" onClick={() => setEditKey(null)}>
+                    <Icon name="x" size={15} />
+                  </button>
+                </span>
+              ) : (
+                <>
+                  <h3 style={{ margin: 0 }}>{labelFor(st)}</h3>
+                  {st !== 'tieu_chuan' && (
+                    <span className="sr-cardact">
+                      <button
+                        className="sr-ic"
+                        title="Đổi tên loại ca"
+                        onClick={() => {
+                          setEditKey(st);
+                          setEditName(labelFor(st));
+                        }}
+                      >
+                        <Icon name="pencil" size={15} />
+                      </button>
+                      <button className="sr-ic sr-ic-del" title="Xóa loại ca" onClick={() => delType(st)}>
+                        <Icon name="trash" size={15} />
+                      </button>
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
             <div className="sr-ghead">
               <span className="sr-hint">▼ bạn chỉnh</span>
             </div>
@@ -135,7 +237,7 @@ export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
               const isIn = se === 'morning_in' || se === 'afternoon_in';
               const lock = LOCK[se];
               const edit = (f: keyof ShiftRow) => (
-                <TimeInput value={row[f]} onChange={(v) => setField(st, se, f, v)} />
+                <TimeInput value={row[f] ?? ''} onChange={(v) => setField(st, se, f, v)} />
               );
               const E = <span className="sr-cx" />;
               return (
@@ -190,6 +292,27 @@ export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
             })}
           </div>
         ))}
+
+        <div className="sr-addbar">
+          <input
+            className="field sr-add-in"
+            placeholder="Tên loại ca mới (vd: Ngoại lệ 3)"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') addType();
+            }}
+          />
+          <button className="btn" disabled={typeBusy || !newName.trim()} onClick={addType}>
+            {typeBusy ? 'Đang thêm…' : '+ Thêm loại ca'}
+          </button>
+          {typeMsg && (
+            <span className="badge badge-no">
+              <Icon name="x" size={13} /> {typeMsg}
+            </span>
+          )}
+          <span className="sr-addhint">Loại mới sao chép ngưỡng từ Tiêu chuẩn — sửa lại rồi Lưu cấu hình.</span>
+        </div>
 
         <div className="sr-legend">
           <span className="sr-lg">
