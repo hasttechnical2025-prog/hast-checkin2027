@@ -61,6 +61,9 @@ const SESSIONS: { key: SessionKey; label: string; io: 'in' | 'out' }[] = [
   { key: 'afternoon_out', label: 'Ra chiều', io: 'out' },
 ];
 
+// Ra chiều chưa chấm & đã quá mốc này (18:00) -> coi là bỏ ca, hiện D. Trước đó để trống (còn chấm được).
+const OUT_MISS_SEC = 18 * 3600;
+
 const GRADE_CLASS: Record<string, string> = { A: 'grade-a', B: 'grade-b', D: 'grade-d' };
 const GRADE_MEAN: Record<string, string> = { A: 'đúng giờ', B: 'trễ nhẹ', D: 'không đạt' };
 const DOW_VI = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -471,7 +474,8 @@ export default function ChamCong(props: ChamCongProps) {
         return;
       }
       const curIdx = curSession ? SESSIONS.findIndex((x) => x.key === curSession) : -1;
-      if (curIdx >= 0 && i < curIdx) {
+      const isMissed = (curIdx >= 0 && i < curIdx) || (s.key === 'afternoon_out' && nowSec >= OUT_MISS_SEC);
+      if (isMissed) {
         setPopover({ idx: i, title: `Đã qua giờ ${label} — xếp loại D`, body: 'Chưa chấm ca này. Bạn có thể giải trình.', giaiTrinh: true });
         return;
       }
@@ -481,7 +485,7 @@ export default function ChamCong(props: ChamCongProps) {
       }
       setPopover({ idx: i, title: `Chưa tới giờ ${label}`, body: 'Ca này chưa tới giờ chấm.' });
     },
-    [holiday.isHoliday, today, gradeArr, curSession],
+    [holiday.isHoliday, today, gradeArr, curSession, nowSec],
   );
 
   const processing = busy || locating;
@@ -607,7 +611,10 @@ export default function ChamCong(props: ChamCongProps) {
             const done = !!today[s.key];
             const g = done ? gradeArr[i] : '';
             const curIdx = curSession ? SESSIONS.findIndex((x) => x.key === curSession) : -1;
-            const missed = !done && !holiday.isHoliday && curIdx >= 0 && i < curIdx;
+            const missed =
+              !done &&
+              !holiday.isHoliday &&
+              ((curIdx >= 0 && i < curIdx) || (s.key === 'afternoon_out' && nowSec >= OUT_MISS_SEC));
             const isCurrent = !done && s.key === curSession;
             return (
               <button
