@@ -1,14 +1,30 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { vnNow } from '@/lib/attendance';
+import type { Session } from '@/lib/attendance';
 import { sendTelegramMany } from '@/lib/telegram';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+// Nhãn nhắc theo ca (ngôn ngữ CBNV): Vào/Ra sáng · Vào/Ra chiều.
+const REMIND_LABEL: Record<Session, string> = {
+  morning_in: 'vào sáng',
+  morning_out: 'ra sáng',
+  afternoon_in: 'vào chiều',
+  afternoon_out: 'ra chiều',
+};
+// Ca RA cần ca VÀO tương ứng: chỉ nhắc "ra" khi người đó đã "vào" mà chưa "ra".
+const IN_OF: Partial<Record<Session, Session>> = {
+  morning_out: 'morning_in',
+  afternoon_out: 'afternoon_in',
+};
+const SESSIONS: Session[] = ['morning_in', 'morning_out', 'afternoon_in', 'afternoon_out'];
+
 /**
  * Bot nhắc nhở chấm công (Vercel Cron gọi theo giờ). Nhắc NV đang làm, không miễn chấm,
- * có telegram, CHƯA chấm ca IN tương ứng hôm nay. Bỏ qua T7/CN/lễ.
+ * có telegram, CHƯA chấm ca tương ứng hôm nay. Bỏ qua T7/CN/lễ.
+ * Ca RA (morning_out/afternoon_out): chỉ nhắc người đã chấm ca VÀO mà chưa chấm ca RA.
  * Bảo vệ: Vercel Cron gửi Authorization: Bearer <CRON_SECRET>.
  */
 export async function GET(req: NextRequest) {
@@ -25,11 +41,13 @@ export async function GET(req: NextRequest) {
   if (hol) return NextResponse.json({ ok: true, skipped: 'holiday' });
 
   const url = new URL(req.url);
-  let session = url.searchParams.get('session') || '';
-  if (session !== 'morning_in' && session !== 'afternoon_in') {
-    session = hhmm <= 1100 ? 'morning_in' : 'afternoon_in';
+  let session = (url.searchParams.get('session') || '') as Session;
+  if (!SESSIONS.includes(session)) {
+    // Dự phòng theo giờ nếu thiếu/sai tham số (khớp mốc phân ca).
+    session = hhmm <= 1000 ? 'morning_in' : hhmm <= 1245 ? 'morning_out' : hhmm <= 1500 ? 'afternoon_in' : 'afternoon_out';
   }
-  const col = session as 'morning_in' | 'afternoon_in';
+  const col = session;
+  const inCol = IN_OF[session] ?? null;
 
   const { data: emps } = await admin
     .from('chamcong_employees')
@@ -40,18 +58,32 @@ export async function GET(req: NextRequest) {
   const list = (emps ?? []) as { id: number; name: string; telegram_chat_id: number | null }[];
   const ids = list.map((e) => e.id);
 
+  const selCols = inCol ? `employee_id, ${inCol}, ${col}` : `employee_id, ${col}`;
   const { data: recs } = ids.length
-    ? await admin.from('chamcong_attendance_records').select(`employee_id, ${col}`).eq('date', dateStr).in('employee_id', ids)
+    ? await admin.from('chamcong_attendance_records').select(selCols).eq('date', dateStr).in('employee_id', ids)
     : { data: [] as Record<string, unknown>[] };
-  const done = new Set(
-    ((recs ?? []) as Record<string, unknown>[]).filter((r) => r[col]).map((r) => r.employee_id as number),
+  const recMap = new Map<number, Record<string, unknown>>(
+    ((recs ?? []) as Record<string, unknown>[]).map((r) => [r.employee_id as number, r]),
   );
 
-  const targets = list.filter((e) => !done.has(e.id));
-  const label = session === 'morning_in' ? 'buổi sáng' : 'buổi chiều';
+  let targets: typeof list;
+  if (inCol) {
+    // Ca RA: đã chấm ca VÀO mà chưa chấm ca RA.
+    targets = list.filter((e) => {
+      const r = recMap.get(e.id);
+      return !!r && !!r[inCol] && !r[col];
+    });
+  } else {
+    // Ca VÀO: chưa chấm ca VÀO.
+    targets = list.filter((e) => {
+      const r = recMap.get(e.id);
+      return !r || !r[col];
+    });
+  }
+
   await sendTelegramMany(
     targets.map((e) => e.telegram_chat_id),
-    `⏰ Nhắc nhở: đừng quên <b>chấm công ${label}</b> hôm nay nhé!`,
+    `⏰ Nhắc nhở: đừng quên <b>chấm công ${REMIND_LABEL[session]}</b> hôm nay nhé!`,
   );
 
   return NextResponse.json({ ok: true, session, reminded: targets.length });

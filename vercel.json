@@ -1,6 +1,8 @@
 {
   "crons": [
-    { "path": "/api/cron/reminder?session=morning_in", "schedule": "45 1 * * 1-5" },
-    { "path": "/api/cron/reminder?session=afternoon_in", "schedule": "45 6 * * 1-5" }
+    { "path": "/api/cron/reminder?session=morning_in", "schedule": "0 1 * * 1-5" },
+    { "path": "/api/cron/reminder?session=morning_out", "schedule": "15 5 * * 1-5" },
+    { "path": "/api/cron/reminder?session=afternoon_in", "schedule": "0 6 * * 1-5" },
+    { "path": "/api/cron/reminder?session=afternoon_out", "schedule": "15 10 * * 1-5" }
   ]
 }
