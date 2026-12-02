@@ -472,7 +472,7 @@ export default function ChamCong(props: ChamCongProps) {
       }
       const curIdx = curSession ? SESSIONS.findIndex((x) => x.key === curSession) : -1;
       if (curIdx >= 0 && i < curIdx) {
-        setPopover({ idx: i, title: `Đã qua giờ ${label}`, giaiTrinh: true });
+        setPopover({ idx: i, title: `Đã qua giờ ${label} — xếp loại D`, body: 'Chưa chấm ca này. Bạn có thể giải trình.', giaiTrinh: true });
         return;
       }
       if (i === curIdx) {
@@ -624,9 +624,7 @@ export default function ChamCong(props: ChamCongProps) {
                 {g && GRADE_CLASS[g] ? (
                   <span className={`cc-chip-grade ${GRADE_CLASS[g]}`}>{g}</span>
                 ) : missed ? (
-                  <span className="cc-chip-grade cc-chip-miss" aria-hidden="true">
-                    <Icon name="info" size={12} />
-                  </span>
+                  <span className="cc-chip-grade grade-d">D</span>
                 ) : (
                   <span className="cc-chip-grade cc-chip-grade-empty" aria-hidden="true" />
                 )}
