@@ -104,6 +104,15 @@ export default function ConfigAdmin({
           <input type="checkbox" checked={bool('require_mobile')} onChange={(e) => set('require_mobile', e.target.checked ? 'true' : 'false')} />
           Chỉ cho chấm công trên điện thoại (khóa PC)
         </label>
+        <label style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 8 }}>
+          <input type="checkbox" checked={bool('enroll_auto_approve')} onChange={(e) => set('enroll_auto_approve', e.target.checked ? 'true' : 'false')} />
+          Chế độ triển khai — tự duyệt mọi thiết bị mới
+        </label>
+        {bool('enroll_auto_approve') && (
+          <p className="err" style={{ marginTop: 6 }}>
+            ⚠️ Đang BẬT: mọi thiết bị đăng nhập sẽ tự được duyệt (tạm bỏ chống chấm hộ). CHỈ bật khi đang đăng ký máy cho nhân viên — nhớ <b>TẮT</b> sau khi xong.
+          </p>
+        )}
       </div>
 
       <div className="card" style={{ marginBottom: 14 }}>

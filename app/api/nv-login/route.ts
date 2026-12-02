@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { getSystemConfig } from '@/lib/config';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -11,12 +12,26 @@ interface Body {
   pin: string;
 }
 
+interface LoginRow {
+  ok: boolean;
+  locked: boolean;
+  locked_seconds: number;
+  id: number;
+  ma_nv: string;
+  name: string;
+  department: string;
+  role: string;
+  token: string;
+  must_change_pin: boolean;
+}
+
 /**
- * Đăng nhập CBNV bằng Mã NV + PIN (từ link/QR chung). Server:
- *  - xác thực qua RPC chamcong_verify_pin (bcrypt, bỏ qua RLS)
+ * Đăng nhập CBNV bằng Mã NV + PIN (từ QR CHUNG / trang chủ). Server:
+ *  - xác thực + CHỐNG DÒ qua RPC chamcong_login_attempt (bcrypt; khóa tạm 15' sau 5 lần sai).
+ *  - BUỘC đổi PIN lần đầu: nếu must_change_pin -> trả status 'must_change_pin' (CHƯA bind, CHƯA token).
  *  - gắn thiết bị (chống chấm hộ): cookie httpOnly 'hstc_device' = device_id.
- *      • Nhân viên CHƯA có thiết bị active -> thiết bị này auto active.
- *      • Đã có thiết bị active, đây là máy mới -> tạo bind 'Chờ' (cần TBP duyệt).
+ *      • "Chế độ triển khai" (enroll_auto_approve) BẬT & chưa có máy active -> auto active.
+ *      • Ngược lại -> tạo bind 'Chờ' (cần TBP/Admin duyệt), kể cả máy đầu tiên.
  *  - trả token -> client chuyển tới /c/[token] (A2HS đóng token vào icon).
  */
 export async function POST(req: NextRequest) {
@@ -28,16 +43,31 @@ export async function POST(req: NextRequest) {
   }
 
   const admin = createAdminClient();
-  const { data: rows, error } = await admin.rpc('chamcong_verify_pin', { p_ma_nv: maNv, p_pin: pin });
+  const { data, error } = await admin.rpc('chamcong_login_attempt', { p_ma_nv: maNv, p_pin: pin });
   if (error) {
     return NextResponse.json({ error: 'Lỗi hệ thống. Thử lại.' }, { status: 500 });
   }
-  const emp = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
-  if (!emp) {
+  const r = (Array.isArray(data) && data.length > 0 ? data[0] : null) as LoginRow | null;
+
+  if (r?.locked) {
+    const mins = Math.max(1, Math.ceil((r.locked_seconds || 0) / 60));
+    return NextResponse.json(
+      { error: `Nhập sai PIN quá nhiều lần. Thử lại sau ${mins} phút.`, locked: true },
+      { status: 429 },
+    );
+  }
+  if (!r?.ok) {
     return NextResponse.json({ error: 'Sai Mã NV hoặc PIN.' }, { status: 401 });
   }
+  // BUỘC đổi PIN lần đầu: chưa bind, chưa trả token.
+  if (r.must_change_pin) {
+    return NextResponse.json({ status: 'must_change_pin' });
+  }
+
+  const emp = { id: r.id, token: r.token, name: r.name };
 
   // Gắn thiết bị
+  const cfg = await getSystemConfig();
   let deviceId = req.cookies.get(DEVICE_COOKIE)?.value || '';
   if (!deviceId) deviceId = globalThis.crypto.randomUUID();
   const ua = (req.headers.get('user-agent') || '').slice(0, 180);
@@ -61,7 +91,8 @@ export async function POST(req: NextRequest) {
       .eq('is_active', true)
       .maybeSingle();
 
-    if (!activeBind) {
+    if (!activeBind && cfg.enrollAutoApprove) {
+      // Chế độ triển khai: máy đầu tiên tự active ngay (rollout nhanh).
       await admin.from('chamcong_device_bind').insert({
         employee_id: emp.id,
         device_id: deviceId,
@@ -73,6 +104,7 @@ export async function POST(req: NextRequest) {
       });
       status = 'active';
     } else {
+      // Bình thường: mọi máy mới -> chờ TBP/Admin duyệt (kể cả máy đầu tiên).
       await admin.from('chamcong_device_bind').insert({
         employee_id: emp.id,
         device_id: deviceId,

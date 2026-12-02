@@ -68,8 +68,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Token không hợp lệ hoặc đã bị thu hồi.' }, { status: 401 });
   }
 
-  // Chống chấm hộ (Mức 2 — TOFU): thiết bị ĐẦU TIÊN chấm thành công cho nhân viên sẽ tự
-  // thành thiết bị active; máy khác chấm cho cùng người -> chặn tới khi TBP/Admin duyệt.
+  // Chống chấm hộ: binding (gắn máy) làm ở ĐĂNG NHẬP (nv-login). Ở đây chỉ cho chấm khi máy
+  // đã là thiết bị ACTIVE của NV. Ngoại lệ: "Chế độ triển khai" (enroll_auto_approve) cho phép
+  // máy đầu tiên tự active ngay khi chấm (để rollout nhanh).
+  const cfg = await getSystemConfig();
   let deviceId = req.cookies.get(DEVICE_COOKIE)?.value || null;
   const ua = (req.headers.get('user-agent') || '').slice(0, 180);
   const { data: binds } = await admin
@@ -78,6 +80,12 @@ export async function POST(req: NextRequest) {
     .eq('employee_id', emp.id);
   const activeBind = (binds || []).find((b) => b.is_active) || null;
   const myBind = deviceId ? (binds || []).find((b) => b.device_id === deviceId) || null : null;
+
+  let cookieNeeded = false;
+  if (!deviceId) {
+    deviceId = globalThis.crypto.randomUUID();
+    cookieNeeded = true;
+  }
 
   if (activeBind) {
     // Đã có thiết bị được duyệt -> chỉ chính nó được chấm.
@@ -93,17 +101,32 @@ export async function POST(req: NextRequest) {
       { error: 'Thiết bị này đã bị từ chối chấm công. Liên hệ TBP/Admin.', blocked: 'device' },
       { status: 403 },
     );
+  } else if (!cfg.enrollAutoApprove) {
+    // NV chưa có máy active & KHÔNG ở Chế độ triển khai -> buộc đăng nhập (Mã NV + PIN) + TBP
+    // duyệt, KHÔNG tự chấm. Tạo sẵn bản ghi 'Chờ' để admin thấy trong hàng đợi thiết bị.
+    if (!myBind) {
+      try {
+        await admin.from('chamcong_device_bind').insert({
+          employee_id: emp.id,
+          device_id: deviceId,
+          device_label: ua,
+          is_active: false,
+          approve_status: 'Chờ',
+        });
+      } catch {
+        /* bỏ qua — không chặn bởi lỗi ghi bind */
+      }
+    }
+    const blk = NextResponse.json(
+      { error: 'Thiết bị chưa được duyệt. Hãy đăng nhập (Mã NV + PIN) rồi chờ TBP duyệt.', blocked: 'device' },
+      { status: 403 },
+    );
+    if (cookieNeeded) attachDeviceCookie(blk, deviceId);
+    return blk;
   }
 
-  // Chưa có thiết bị active -> sẽ TOFU bind thiết bị này khi chấm THÀNH CÔNG.
+  // Chưa có thiết bị active nhưng đang ở Chế độ triển khai -> sẽ TOFU bind khi chấm THÀNH CÔNG.
   const needBindDevice = !activeBind;
-  let cookieNeeded = false;
-  if (!deviceId) {
-    deviceId = globalThis.crypto.randomUUID();
-    cookieNeeded = true;
-  }
-
-  const cfg = await getSystemConfig();
 
   // Công tắc: chỉ cho chấm công trên ĐIỆN THOẠI (khóa PC/tablet/iPad) — nhận diện qua User-Agent.
   if (cfg.requireMobile && !isPhone(req.headers.get('user-agent'))) {

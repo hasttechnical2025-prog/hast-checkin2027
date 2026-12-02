@@ -14,6 +14,7 @@ export interface SystemConfig {
   allowHoliday: boolean;
   allowMultiple: boolean;
   requireMobile: boolean;
+  enrollAutoApprove: boolean; // "Chế độ triển khai": tự duyệt thiết bị mới (rollout)
   gpsExpireMs: number;
   companyName: string;
   companyAddress: string;
@@ -39,6 +40,7 @@ export async function getSystemConfig(): Promise<SystemConfig> {
     allowHoliday: m.get('allow_holiday') === 'true',
     allowMultiple: m.get('allow_multiple') === 'true',
     requireMobile: m.get('require_mobile') === 'true',
+    enrollAutoApprove: m.get('enroll_auto_approve') === 'true',
     gpsExpireMs: num('gps_expire_ms', 60000),
     companyName: m.get('company_name') || 'Chấm Công',
     companyAddress: m.get('company_address') || '',

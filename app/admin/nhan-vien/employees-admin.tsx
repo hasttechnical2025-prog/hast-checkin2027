@@ -65,6 +65,7 @@ export default function EmployeesAdmin({
   const [qrEmp, setQrEmp] = useState<Emp | null>(null);
   const [actionEmp, setActionEmp] = useState<Emp | null>(null);
   const [result, setResult] = useState<{ title: string; lines: string[] } | null>(null);
+  const [genericQr, setGenericQr] = useState(false);
 
   const shown = initial.filter(
     (e) => !q || e.name.toLowerCase().includes(q.toLowerCase()) || e.maNv.toLowerCase().includes(q.toLowerCase()),
@@ -110,7 +111,11 @@ export default function EmployeesAdmin({
         setForm(null);
         setResult({
           title: `Đã tạo ${j.ma_nv}`,
-          lines: [`PIN: ${j.pin}  (báo cho nhân viên, chỉ hiện 1 lần)`, `Link: ${origin()}/c/${j.token}`],
+          lines: [
+            `PIN tạm: ${j.pin}  (báo cho nhân viên, chỉ hiện 1 lần)`,
+            `NV đăng nhập bằng Mã NV + PIN (QR chung) và sẽ PHẢI đổi PIN lần đầu.`,
+            `Link cá nhân: ${origin()}/c/${j.token}`,
+          ],
         });
       } else {
         await post({
@@ -213,6 +218,38 @@ export default function EmployeesAdmin({
     }, 200);
   }
 
+  // QR CHUNG: trỏ trang chủ "/" (đăng nhập Mã NV + PIN) — dùng khi triển khai cho mọi NV.
+  async function printGenericQr() {
+    const QR = await import('qrcode');
+    const url = `${origin()}/`;
+    const data = await QR.toDataURL(url, { margin: 1, width: 300 });
+    const html = `<html><head><meta charset="utf-8"><title>QR đăng nhập chấm công</title><style>
+      body{font-family:Arial,sans-serif;margin:0;padding:12mm;display:flex;justify-content:center;}
+      .qr-card{border:1px solid #999;border-radius:12px;padding:18px 22px;width:95mm;text-align:center;page-break-inside:avoid;}
+      .qr-title{font-weight:700;font-size:18px;}
+      .qr-sub{color:#555;font-size:13px;margin:4px 0 10px;}
+      .qr-card img{width:220px;height:220px;}
+      .qr-hint{font-size:12px;color:#777;margin-top:8px;}
+      @page{size:A4;margin:10mm;}
+    </style></head><body><div class="qr-card"><div class="qr-title">CHẤM CÔNG CBNV</div><div class="qr-sub">Quét để đăng nhập (Mã NV + PIN)</div><img src="${data}"><div class="qr-hint">Dùng chung cho mọi nhân viên · Sau khi đăng nhập hãy Cài vào màn hình chính</div></div></body></html>`;
+    let iframe = document.getElementById('qr-print') as HTMLIFrameElement | null;
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.id = 'qr-print';
+      iframe.style.cssText = 'position:absolute;width:0;height:0;border:none;';
+      document.body.appendChild(iframe);
+    }
+    const doc = iframe.contentWindow?.document;
+    if (!doc) return;
+    doc.open();
+    doc.write(html);
+    doc.close();
+    setTimeout(() => {
+      iframe!.contentWindow?.focus();
+      iframe!.contentWindow?.print();
+    }, 200);
+  }
+
   function openEdit(e: Emp) {
     setErr(null);
     setForm({
@@ -251,6 +288,7 @@ export default function EmployeesAdmin({
         <input className="tbp-select" placeholder="Tìm tên / mã…" value={q} onChange={(e) => setQ(e.target.value)} style={{ minWidth: 180 }} />
         <span className="muted">{shown.length} nhân viên</span>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
+          <button className="btn-undo hide-mobile" onClick={() => setGenericQr(true)}><Icon name="printer" size={15} /> QR chung</button>
           <button className="btn-undo hide-mobile" onClick={printAll}><Icon name="printer" size={15} /> In tất cả QR</button>
           <button className="btn-pri" onClick={() => { setErr(null); setForm({ ...EMPTY }); }}>+ Thêm nhân viên</button>
         </div>
@@ -399,6 +437,23 @@ export default function EmployeesAdmin({
             <div className="cc-dlg-btns">
               <button className="btn" onClick={() => printOne(qrEmp)}><Icon name="printer" size={15} /> In QR</button>
               <button className="btn cc-btn-ghost" onClick={() => setQrEmp(null)}>Đóng</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* QR CHUNG (đăng nhập) */}
+      {genericQr && (
+        <div className="cc-dlg-overlay" onClick={() => setGenericQr(false)}>
+          <div className="cc-dlg" style={{ maxWidth: 340 }} onClick={(e) => e.stopPropagation()}>
+            <h3 style={{ marginTop: 0 }}>QR chung — Đăng nhập chấm công</h3>
+            <p className="muted" style={{ marginTop: -4 }}>Mọi nhân viên quét QR này rồi nhập Mã NV + PIN (không cần QR riêng).</p>
+            <div style={{ display: 'grid', placeItems: 'center', padding: 8 }}>
+              <QrCode text={`${origin()}/`} size={200} />
+            </div>
+            <div className="cc-dlg-btns">
+              <button className="btn" onClick={printGenericQr}><Icon name="printer" size={15} /> In QR</button>
+              <button className="btn cc-btn-ghost" onClick={() => setGenericQr(false)}>Đóng</button>
             </div>
           </div>
         </div>
