@@ -1354,7 +1354,7 @@ textarea.cc-note {
 
 /* ===== Cấu hình ca: mỗi ca = một "câu luật" A/B/D (bỏ bảng Mốc 1/Mốc 2) ===== */
 .shift-cards {
-  max-width: 760px; /* khỏi kéo giãn mênh mông trên màn rộng */
+  width: 100%; /* thẻ dãn full ngang, bỏ mảng trống bên phải */
 }
 /* Mỗi ca = nhãn ở trên + chuỗi bất đẳng thức đầy đủ A/B/D ở dưới (căn đều) */
 .sr-row {
