@@ -52,7 +52,7 @@ export default function ConfigAdmin({
   return (
     <>
       <PcHint />
-      <div className="card" style={{ marginBottom: 14 }}>
+      <div className="card hide-mobile" style={{ marginBottom: 14 }}>
         <h3 style={{ marginTop: 0 }}>Công ty</h3>
         <label>Tên công ty (banner CBNV)
           <input className="field" value={c.company_name || ''} onChange={(e) => set('company_name', e.target.value)} />
@@ -65,7 +65,7 @@ export default function ConfigAdmin({
         </label>
       </div>
 
-      <div className="card" style={{ marginBottom: 14 }}>
+      <div className="card hide-mobile" style={{ marginBottom: 14 }}>
         <h3 style={{ marginTop: 0 }}>GPS &amp; phạm vi</h3>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           <label>Vĩ độ (lat)
@@ -115,7 +115,7 @@ export default function ConfigAdmin({
         )}
       </div>
 
-      <div className="card" style={{ marginBottom: 14 }}>
+      <div className="card hide-mobile" style={{ marginBottom: 14 }}>
         <h3 style={{ marginTop: 0 }}>Bản in NSCL</h3>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
           <label>Cỡ chữ tên
