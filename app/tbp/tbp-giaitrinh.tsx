@@ -89,7 +89,7 @@ export default function TbpGiaiTrinh({
             <Icon name="checks" size={15} /> Đồng ý tất cả
           </button>
           <button
-            className="btn-reject"
+            className="btn-reject btn-reject-soft"
             disabled={busy || !canBatch}
             title={canBatch ? undefined : 'Chưa có giải trình (đã gửi lý do) để từ chối'}
             onClick={() => openBatch('Từ chối')}

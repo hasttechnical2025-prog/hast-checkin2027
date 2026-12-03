@@ -1011,6 +1011,13 @@ textarea.cc-note {
   align-items: center;
   gap: 10px;
 }
+/* Gộp sắc xanh: trong khu TBP, accent = cobalt logo (#3a3f99) -> MỘT tông xanh duy nhất
+   (mũi tên tháng, link, nút chính… đồng bộ header + tab). KHÔNG đụng --accent toàn cục/CBNV. */
+.tbp-page {
+  --accent: #3a3f99;
+  --accent-hover: #2f3480;
+  --accent-weak: #ecedf8;
+}
 /* Header TBP: dải tiêu đề nền cobalt theo logo (scope .tbp-page — KHÔNG đụng CBNV) */
 .tbp-page .ls-top {
   background: #3a3f99;
@@ -1190,6 +1197,12 @@ textarea.cc-note {
 .grade-d {
   color: var(--err);
   background: #fdeaea;
+}
+/* Hạ nhiệt "ngập đỏ" trong khu duyệt TBP: D mặc định (record ảo/chưa giải trình) -> đỏ dịu,
+   bớt báo động nhưng vẫn thuộc tông đỏ (giữ nghĩa "chưa đạt"). Admin Bảng công giữ nguyên. */
+.tbp-page .grade-d {
+  color: #9d4b57;
+  background: #f5eef0;
 }
 .ls-gt {
   appearance: none;
@@ -2177,6 +2190,17 @@ textarea.cc-note {
 }
 .btn-reject:hover {
   background: var(--err-hover);
+}
+/* "Từ chối tất cả" = hành động phá hủy hàng loạt -> VIỀN đỏ (nhẹ hơn nút Đồng ý tô đặc)
+   để không cân bằng thị giác với hành động an toàn, tránh bấm nhầm. Giữ class .btn-reject
+   để kế thừa kích thước + layout thanh đáy mobile. */
+.btn-reject.btn-reject-soft {
+  background: #fff;
+  color: var(--err);
+  border: 1px solid var(--err);
+}
+.btn-reject.btn-reject-soft:hover {
+  background: var(--err-weak);
 }
 /* Nút cấp 3 — outline (phụ). Dùng cho Xuất Excel, Sửa, Hủy… */
 .btn-undo {
