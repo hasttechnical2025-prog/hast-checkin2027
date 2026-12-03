@@ -147,7 +147,7 @@ export default function AccountsAdmin({ accounts, departments }: { accounts: Acc
           <thead>
             <tr>
               <th>Email</th>
-              <th>Vai</th>
+              <th>Quyền hạn</th>
               <th>Phòng</th>
               <th>Xem toàn CT</th>
               <th>Thao tác</th>
@@ -184,7 +184,7 @@ export default function AccountsAdmin({ accounts, departments }: { accounts: Acc
               </div>
             </label>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 8 }}>
-              <label>Vai
+              <label>Quyền hạn
                 <select className="field" value={role} onChange={(e) => setRole(e.target.value)}>
                   <option value="TBP">TBP</option>
                   <option value="admin">Admin</option>
@@ -220,7 +220,7 @@ export default function AccountsAdmin({ accounts, departments }: { accounts: Acc
               <input className="field" type="email" value={edit.email} onChange={(e) => setEdit({ ...edit, email: e.target.value })} autoComplete="off" />
             </label>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 8 }}>
-              <label>Vai
+              <label>Quyền hạn
                 <select className="field" value={edit.role} onChange={(e) => setEdit({ ...edit, role: e.target.value })}>
                   <option value="TBP">TBP</option>
                   <option value="admin">Admin</option>

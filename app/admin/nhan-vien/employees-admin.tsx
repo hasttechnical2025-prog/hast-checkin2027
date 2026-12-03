@@ -297,7 +297,7 @@ export default function EmployeesAdmin({
               <th>Mã</th>
               <th>Họ tên</th>
               <th>Phòng</th>
-              <th>Vai</th>
+              <th>Chức danh</th>
               <th>Ca</th>
               <th>Trạng thái</th>
               <th>Thao tác</th>
@@ -312,7 +312,7 @@ export default function EmployeesAdmin({
                   {e.mienChamCong && <span className="badge badge-wait" style={{ marginLeft: 6 }}>miễn chấm</span>}
                 </td>
                 <td data-label="Phòng" style={{ textAlign: 'left' }}>{e.department}</td>
-                <td data-label="Vai">{e.role}</td>
+                <td data-label="Chức danh">{e.role}</td>
                 <td data-label="Ca">{loaiCaLabel(e.loaiCa)}</td>
                 <td data-label="Trạng thái">
                   {e.status === 'Đang làm việc' ? (
@@ -347,7 +347,7 @@ export default function EmployeesAdmin({
                 <input className="field" list="dept-list" value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} />
                 <datalist id="dept-list">{departments.map((d) => <option key={d} value={d} />)}</datalist>
               </label>
-              <label>Vai trò
+              <label>Chức danh
                 <select className="field" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
                   <option value="CBNV">CBNV</option>
                   <option value="TBP">TBP</option>
@@ -367,9 +367,6 @@ export default function EmployeesAdmin({
               </label>
               <label>Telegram chat id
                 <input className="field" value={form.telegram} onChange={(e) => setForm({ ...form, telegram: e.target.value.replace(/[^0-9-]/g, '') })} />
-              </label>
-              <label>Email
-                <input className="field" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
               </label>
               {form.id != null && (
                 <label>Trạng thái
