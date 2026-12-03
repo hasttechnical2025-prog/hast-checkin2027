@@ -376,7 +376,7 @@ export default function EmployeesAdmin({
                   </select>
                 </label>
               )}
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 20 }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, gridColumn: '1 / -1', marginTop: 4 }}>
                 <input type="checkbox" checked={form.mienChamCong} onChange={(e) => setForm({ ...form, mienChamCong: e.target.checked })} />
                 Miễn chấm công
               </label>
