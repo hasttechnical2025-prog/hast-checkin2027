@@ -8,7 +8,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="admin-shell">
       <RememberGuard />
-      <AdminSidebar />
+      <Suspense fallback={null}>
+        <AdminSidebar />
+      </Suspense>
       <main className="admin-content">
         {/* Sub-tab ở LAYOUT -> luôn hiện khi đổi tab (không bị spinner loading.tsx nuốt) */}
         <Suspense fallback={null}>

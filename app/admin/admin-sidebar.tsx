@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Icon, type IconName } from '@/app/_components/icons';
@@ -44,6 +44,12 @@ const BOTTOM: { href: string; label: string; icon: IconName; match?: string[] }[
 function isActive(path: string, it: NavItem): boolean {
   const ms = it.match ?? [it.href];
   return ms.some((m) => path === m || path.startsWith(m + '/'));
+}
+
+// Đổi icon -> spinner NGAY khi chạm tab (useLinkStatus) -> hết cảm giác "đơ" lúc trang đang tải.
+function BotnavIcon({ name }: { name: IconName }) {
+  const { pending } = useLinkStatus();
+  return pending ? <span className="nav-spinner" aria-hidden /> : <Icon name={name} size={20} />;
 }
 
 export default function AdminSidebar() {
@@ -125,8 +131,9 @@ export default function AdminSidebar() {
             key={it.href}
             href={it.href}
             className={`botnav-item${isActive(path, it) ? ' active' : ''}`}
+            prefetch
           >
-            <Icon name={it.icon} size={20} />
+            <BotnavIcon name={it.icon} />
             <span>{it.label}</span>
           </Link>
         ))}
