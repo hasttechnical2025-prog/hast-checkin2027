@@ -28,8 +28,9 @@ const SESSIONS: Session[] = ['morning_in', 'morning_out', 'afternoon_in', 'after
  * Bảo vệ: Vercel Cron gửi Authorization: Bearer <CRON_SECRET>.
  */
 export async function GET(req: NextRequest) {
+  // Fail-CLOSED: thiếu CRON_SECRET hoặc sai -> chặn (tránh endpoint public spam Telegram).
   const auth = req.headers.get('authorization');
-  if (process.env.CRON_SECRET && auth !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!process.env.CRON_SECRET || auth !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
   }
 
