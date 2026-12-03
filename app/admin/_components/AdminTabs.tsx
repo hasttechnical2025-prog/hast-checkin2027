@@ -21,10 +21,18 @@ export const CONFIG_TABS: AdminTab[] = [
   { href: '/admin/ngay-le', label: 'Ngày lễ', hideMobile: true },
 ];
 
-export default function AdminTabs({ tabs, suffix = '' }: { tabs: AdminTab[]; suffix?: string }) {
+export default function AdminTabs({
+  tabs,
+  suffix = '',
+  barHideMobile = false,
+}: {
+  tabs: AdminTab[];
+  suffix?: string;
+  barHideMobile?: boolean; // ẩn CẢ thanh tab trên mobile (dùng khi chỉ còn 1 tab -> thừa)
+}) {
   const path = usePathname();
   return (
-    <div className="admin-subtabs" role="tablist">
+    <div className={`admin-subtabs${barHideMobile ? ' hide-mobile' : ''}`} role="tablist">
       {tabs.map((t) => (
         <Link
           key={t.href}

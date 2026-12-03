@@ -14,7 +14,8 @@ const DATA = new Set(['/admin/bang-cong', '/admin/log']);
 export default function AdminSubtabsBar() {
   const path = usePathname();
   const sp = useSearchParams();
-  if (CFG.has(path)) return <AdminTabs tabs={CONFIG_TABS} />;
+  // Mobile: cụm Cấu hình chỉ còn mỗi "Chung" (Ca làm/Ngày lễ ẩn) -> ẩn luôn cả thanh cho gọn.
+  if (CFG.has(path)) return <AdminTabs tabs={CONFIG_TABS} barHideMobile />;
   if (DATA.has(path)) {
     const m = sp.get('m');
     return <AdminTabs tabs={DATA_TABS} suffix={m ? `?m=${m}` : ''} />;
