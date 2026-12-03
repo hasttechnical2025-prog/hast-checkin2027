@@ -38,7 +38,11 @@ export default function ExportExcel({ year, month }: { year: number; month: numb
       const r = await pickTarget(sheet);
       if (!r) return; // hủy
       if ('unsafe' in r) {
-        flash(`File "${r.fileName}" có ${r.sheets.length} sheet (file làm việc). Hãy chọn file RIÊNG chỉ chứa bảng công.`);
+        flash(
+          r.sheets.length
+            ? `File "${r.fileName}" có ${r.sheets.length} sheet (file làm việc). Hãy chọn file RIÊNG chỉ chứa bảng công.`
+            : `Không kiểm tra được file "${r.fileName}". Để an toàn, hãy chọn file RIÊNG chỉ chứa bảng công.`,
+        );
         return;
       }
       setLinked(r);
@@ -76,7 +80,11 @@ export default function ExportExcel({ year, month }: { year: number; month: numb
           return;
         }
         if (w && 'unsafe' in w) {
-          flash(`File đích "${w.fileName}" đang có ${w.sheets.length} sheet — dừng để bảo vệ dữ liệu.`);
+          flash(
+            w.sheets.length
+              ? `File đích "${w.fileName}" đang có ${w.sheets.length} sheet — dừng để bảo vệ dữ liệu.`
+              : `Không kiểm tra được file đích "${w.fileName}" — dừng để bảo vệ dữ liệu. Hãy chọn lại file.`,
+          );
           return;
         }
         if (w) {

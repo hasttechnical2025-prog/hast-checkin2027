@@ -74,7 +74,9 @@ async function isSafeTarget(handle: FileHandle, sheetName: string): Promise<{ sa
     if (names.length === 1 && names[0] === sheetName) return { safe: true, sheets: names };
     return { safe: false, sheets: names };
   } catch {
-    return { safe: true, sheets: [] };
+    // Fail-CLOSED: không đọc/kiểm được file đích -> coi như KHÔNG an toàn, KHÔNG ghi đè liều
+    // (bảo vệ file lương). Người dùng sẽ được yêu cầu chọn lại file.
+    return { safe: false, sheets: [] };
   }
 }
 

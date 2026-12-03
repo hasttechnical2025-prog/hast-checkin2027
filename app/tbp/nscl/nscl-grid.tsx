@@ -98,6 +98,19 @@ export default function NsclGrid({
   // view_all chỉ được Ký & Khóa khi đang xem đúng phòng mình (không lọc sang phòng khác).
   const canLock = isAdmin || !seeAll || dept === ownDept;
   const shownDepts = [...new Set(shown.map((r) => r.dept))];
+
+  // N2: đếm ô ngày làm (đã tới/đã qua) còn TRỐNG điểm của phòng sắp khóa -> cảnh báo thiếu công.
+  const lockEmptyCount = useMemo(() => {
+    if (!lockDept) return 0;
+    let n = 0;
+    for (const r of rows) {
+      if (r.dept !== lockDept) continue;
+      for (const c of r.cells) {
+        if (c.editable && c.val === '' && c.ymd <= todayVN) n++;
+      }
+    }
+    return n;
+  }, [rows, lockDept, todayVN]);
   const allLocked = shownDepts.length > 0 && shownDepts.every((d) => data.locks[d]);
   // Chấm điểm bị khóa cho view hiện tại: có lọc phòng -> phòng đó đã khóa;
   // xem tất cả -> chỉ coi là khóa khi MỌI phòng đang hiện đã khóa.
@@ -559,6 +572,15 @@ export default function NsclGrid({
                 </>
               )}
             </p>
+            {confirmLock === 'lock' && lockEmptyCount > 0 && (
+              <p style={{ color: 'var(--warn)', display: 'flex', gap: 6, alignItems: 'flex-start', marginTop: -4 }}>
+                <Icon name="alert" size={15} />
+                <span>
+                  Còn <b>{lockEmptyCount}</b> ô ngày làm <b>chưa chấm điểm</b> — ô trống sẽ bị tính{' '}
+                  <b>thiếu công</b> khi xuất lương. Nên soát lại trước khi khóa.
+                </span>
+              </p>
+            )}
             <div className="cc-dlg-btns">
               <button className="btn" disabled={busy} onClick={() => doLock(confirmLock)}>
                 {busy ? 'Đang xử lý…' : confirmLock === 'lock' ? 'Ký & Khóa' : 'Mở khóa'}
