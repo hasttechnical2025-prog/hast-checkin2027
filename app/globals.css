@@ -2503,7 +2503,7 @@ textarea.cc-note {
 .admin-sidebar {
   width: 216px;
   flex: none;
-  background: #2a2e63; /* cobalt (sắc đậm của logo #3a3f99) — panel thương hiệu */
+  background: #3a3f99; /* cobalt = header TBP (theo logo) — panel thương hiệu */
   border-right: none;
   padding: 16px 12px;
   position: sticky;
@@ -2525,7 +2525,7 @@ textarea.cc-note {
   flex: none;
   border-radius: 9px;
   background: #fff;
-  color: #2a2e63;
+  color: #3a3f99;
   display: flex;
   align-items: center;
   justify-content: center;
