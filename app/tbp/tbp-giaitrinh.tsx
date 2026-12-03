@@ -214,7 +214,7 @@ export default function TbpGiaiTrinh({
       </div>
 
       {reject && (
-        <div className="cc-dlg-overlay" onClick={() => !busy && setReject(null)}>
+        <div className="cc-dlg-overlay">
           <div className="cc-dlg" style={{ textAlign: 'left', maxWidth: 360 }} onClick={(e) => e.stopPropagation()}>
             <h3 style={{ textAlign: 'center', marginTop: 0 }}>Từ chối giải trình</h3>
             <p className="muted" style={{ textAlign: 'center', marginTop: -4 }}>
@@ -244,7 +244,7 @@ export default function TbpGiaiTrinh({
       )}
 
       {batch && (
-        <div className="cc-dlg-overlay" onClick={() => !busy && setBatch(null)}>
+        <div className="cc-dlg-overlay">
           <div className="cc-dlg" style={{ maxWidth: 360 }} onClick={(e) => e.stopPropagation()}>
             <h3 style={{ marginTop: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
               <Icon name={batch.action === 'Đồng ý' ? 'checks' : 'x'} size={18} />

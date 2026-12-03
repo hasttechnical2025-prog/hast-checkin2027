@@ -171,7 +171,7 @@ export default function AccountsAdmin({ accounts, departments }: { accounts: Acc
       </div>
 
       {createOpen && (
-        <div className="cc-dlg-overlay" onClick={() => !busy && setCreateOpen(false)}>
+        <div className="cc-dlg-overlay">
           <div className="cc-dlg" style={{ textAlign: 'left', maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
             <h3 style={{ marginTop: 0 }}>Thêm tài khoản TBP/Admin</h3>
             <label>Email<input className="field" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
@@ -213,7 +213,7 @@ export default function AccountsAdmin({ accounts, departments }: { accounts: Acc
       )}
 
       {edit && (
-        <div className="cc-dlg-overlay" onClick={() => !busy && setEdit(null)}>
+        <div className="cc-dlg-overlay">
           <div className="cc-dlg" style={{ textAlign: 'left', maxWidth: 400 }} onClick={(e) => e.stopPropagation()}>
             <h3 style={{ marginTop: 0 }}>Sửa tài khoản</h3>
             <label>Email đăng nhập

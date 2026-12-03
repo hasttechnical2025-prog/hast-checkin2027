@@ -312,7 +312,7 @@ function DayEditDialog({
   }
 
   return (
-    <div className="cc-dlg-overlay" onClick={() => !busy && onClose()}>
+    <div className="cc-dlg-overlay">
       <div className="cc-dlg bc-editdlg" style={{ textAlign: 'left' }} onClick={(e) => e.stopPropagation()}>
         <h3 style={{ marginTop: 0 }}>Sửa công ngày</h3>
         <p className="muted" style={{ marginTop: -4 }}>

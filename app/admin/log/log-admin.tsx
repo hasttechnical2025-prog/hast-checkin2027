@@ -176,7 +176,7 @@ export default function LogAdmin({
       </p>
 
       {edit && (
-        <div className="cc-dlg-overlay" onClick={() => setEdit(null)}>
+        <div className="cc-dlg-overlay">
           <div className="cc-dlg" style={{ textAlign: 'left', maxWidth: 380 }} onClick={(e) => e.stopPropagation()}>
             <h3 style={{ marginTop: 0 }}>Sửa ghi chú</h3>
             <p className="muted" style={{ marginTop: -4 }}>{edit.name} · {vnTime(edit.checkedAt)}</p>

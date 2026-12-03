@@ -333,7 +333,7 @@ export default function EmployeesAdmin({
 
       {/* Form thêm/sửa */}
       {form && (
-        <div className="cc-dlg-overlay" onClick={() => !busy && setForm(null)}>
+        <div className="cc-dlg-overlay">
           <div className="cc-dlg" style={{ textAlign: 'left', maxWidth: 460 }} onClick={(e) => e.stopPropagation()}>
             <h3 style={{ marginTop: 0 }}>{form.id == null ? 'Thêm nhân viên' : 'Sửa nhân viên'}</h3>
             <div className="emp-form-grid">

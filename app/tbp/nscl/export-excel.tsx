@@ -107,7 +107,7 @@ export default function ExportExcel({ year, month }: { year: number; month: numb
       {msg && <span className="muted">{msg}</span>}
 
       {pickOpen && (
-        <div className="cc-dlg-overlay" onClick={() => setPickOpen(false)}>
+        <div className="cc-dlg-overlay">
           <div className="cc-dlg" style={{ textAlign: 'left', maxWidth: 440 }} onClick={(e) => e.stopPropagation()}>
             <h3 style={{ marginTop: 0, display: 'flex', alignItems: 'center', gap: 7 }}>
               <Icon name="folder" size={18} /> Chọn file Excel đích
