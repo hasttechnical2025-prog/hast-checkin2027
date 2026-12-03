@@ -1198,9 +1198,11 @@ textarea.cc-note {
   color: var(--err);
   background: #fdeaea;
 }
-/* Hạ nhiệt "ngập đỏ" trong khu duyệt TBP: D mặc định (record ảo/chưa giải trình) -> đỏ dịu,
-   bớt báo động nhưng vẫn thuộc tông đỏ (giữ nghĩa "chưa đạt"). Admin Bảng công giữ nguyên. */
-.tbp-page .grade-d {
+/* Hạ nhiệt "ngập đỏ" ở các bảng QUẢN LÝ (TBP duyệt + Admin Bảng công): D mặc định
+   (record ảo/chưa giải trình) -> đỏ dịu, bớt báo động nhưng vẫn tông đỏ (giữ nghĩa "chưa đạt").
+   CBNV (lịch sử dùng .grade + lịch .cc-chip-grade) GIỮ D đỏ gốc. */
+.tbp-page .grade-d,
+.admin-content .grade-d {
   color: #9d4b57;
   background: #f5eef0;
 }
