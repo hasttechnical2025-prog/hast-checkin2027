@@ -62,6 +62,7 @@ export default function LichSu({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [filter, setFilter] = useState<'todo' | 'all'>('todo');
+  const [hlYmd, setHlYmd] = useState<string | null>(null); // ngày được deep-link tới (tô sáng)
 
   // Tải dữ liệu 1 tháng từ Route Handler JSON (có cache, force=bỏ qua cache để làm mới).
   const fetchMonth = useCallback(
@@ -138,6 +139,32 @@ export default function LichSu({
     (d.grades.some((g) => g === 'B' || g === 'D') || !!d.reason);
   const todoCount = view.days.filter(needsJust).length;
   const rows = filter === 'todo' ? view.days.filter(needsJust) : view.days;
+
+  // Deep-link ?d=YYYY-MM-DD (từ popover/banner chấm công) -> cuộn tới + tô sáng dòng ngày đó.
+  useEffect(() => {
+    let d: string | null = null;
+    try {
+      d = new URLSearchParams(window.location.search).get('d');
+    } catch {
+      /* ignore */
+    }
+    if (!d) return;
+    const day = view.days.find((x) => x.ymd === d);
+    if (!day) return;
+    if (!needsJust(day)) setFilter('all'); // đảm bảo dòng hiển thị dù đang lọc "Cần giải trình"
+    setHlYmd(d);
+    const t1 = setTimeout(() => {
+      const els = Array.from(document.querySelectorAll(`[data-ymd="${d}"]`)) as HTMLElement[];
+      const el = els.find((e) => e.offsetParent !== null); // chỉ cuộn tới dòng đang hiển thị (PC/mobile)
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 160);
+    const t2 = setTimeout(() => setHlYmd(null), 3200);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Ô Lý do 4 trạng thái — dùng chung cho bảng PC + thẻ mobile.
   const renderReason = (d: DayRow): ReactNode => {
@@ -360,7 +387,7 @@ export default function LichSu({
                           ? 'r-ok'
                           : 'r-partial';
                 return (
-                  <tr key={d.ymd} className={rowCls}>
+                  <tr key={d.ymd} data-ymd={d.ymd} className={`${rowCls}${hlYmd === d.ymd ? ' ls-hl' : ''}`}>
                     <td>{d.date.slice(0, 5)}</td>
                     <td>{d.dowLabel}</td>
                     <td>{hm(d.mi)}</td>
@@ -410,7 +437,7 @@ export default function LichSu({
               const hasTime = times.some(Boolean);
               const rsn = renderReason(d);
               return (
-                <div key={d.ymd} className="hc-row">
+                <div key={d.ymd} data-ymd={d.ymd} className={`hc-row${hlYmd === d.ymd ? ' ls-hl' : ''}`}>
                   <div className="hc-main">
                     <div className="hc-date">
                       <div className="hc-d">

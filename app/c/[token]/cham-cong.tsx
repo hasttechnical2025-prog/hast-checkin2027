@@ -153,6 +153,7 @@ export default function ChamCong(props: ChamCongProps) {
   // Đồng hồ sống (giờ VN) + ca "đang tới giờ" — set sau mount để tránh lệch hydrate.
   const [clock, setClock] = useState<string | null>(null);
   const [clockDate, setClockDate] = useState('');
+  const [todayYmd, setTodayYmd] = useState(''); // YYYY-MM-DD giờ VN, để deep-link giải trình đúng ngày
   const [nowSec, setNowSec] = useState(0);
   const [curSession, setCurSession] = useState<SessionKey | null>(null);
 
@@ -174,6 +175,7 @@ export default function ChamCong(props: ChamCongProps) {
       const ss = d.getUTCSeconds();
       setClock(`${pad2(hh)}:${pad2(mm)}:${pad2(ss)}`);
       setClockDate(`${DOW_VI[d.getUTCDay()]}, ${pad2(d.getUTCDate())}/${pad2(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`);
+      setTodayYmd(`${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`);
       setNowSec(hh * 3600 + mm * 60 + ss);
       const hhmm = hh * 100 + mm;
       setCurSession(hhmm <= 1000 ? 'morning_in' : hhmm <= 1245 ? 'morning_out' : hhmm <= 1500 ? 'afternoon_in' : 'afternoon_out');
@@ -563,7 +565,7 @@ export default function ChamCong(props: ChamCongProps) {
           <Icon name="alert" size={16} className="cc-banner-ic" />
           <span>Hôm nay có ca xếp loại B/D — bạn có thể giải trình.</span>
           {online && (
-            <Link className="cc-banner-btn" href={`/c/${token}/lich-su`} prefetch>
+            <Link className="cc-banner-btn" href={todayYmd ? `/c/${token}/lich-su?m=${todayYmd.slice(0, 7)}&d=${todayYmd}` : `/c/${token}/lich-su`} prefetch>
               Giải trình
             </Link>
           )}
@@ -652,7 +654,7 @@ export default function ChamCong(props: ChamCongProps) {
             </div>
             {popover.giaiTrinh &&
               (online ? (
-                <Link className="cc-pop-btn" href={`/c/${token}/lich-su`} prefetch onClick={() => setPopover(null)}>
+                <Link className="cc-pop-btn" href={todayYmd ? `/c/${token}/lich-su?m=${todayYmd.slice(0, 7)}&d=${todayYmd}` : `/c/${token}/lich-su`} prefetch onClick={() => setPopover(null)}>
                   <Icon name="doc" size={15} />
                   Giải trình
                 </Link>

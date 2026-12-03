@@ -1283,6 +1283,18 @@ textarea.cc-note {
   display: none;
 }
 
+/* Deep-link từ popover/banner chấm công -> tô sáng dòng ngày được trỏ tới (tự mờ dần). */
+@keyframes ls-hl-fade {
+  0%, 25% { background-color: #fde68a; }
+  100% { background-color: transparent; }
+}
+tr.ls-hl > td {
+  animation: ls-hl-fade 3s ease-out;
+}
+.hc-row.ls-hl {
+  animation: ls-hl-fade 3s ease-out;
+}
+
 @media (max-width: 640px) {
   .hist-pc {
     display: none;
