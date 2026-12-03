@@ -14,7 +14,8 @@ export interface SystemConfig {
   allowHoliday: boolean;
   allowMultiple: boolean;
   requireMobile: boolean;
-  enrollAutoApprove: boolean; // "Chế độ triển khai": tự duyệt thiết bị mới (rollout)
+  enrollAutoApprove: boolean; // "Chế độ triển khai": tự duyệt thiết bị mới (rollout) — ĐÃ tính hết hạn
+  enrollAutoApproveUntil: number | null; // mốc tự tắt (ms) hoặc null
   gpsExpireMs: number;
   companyName: string;
   companyAddress: string;
@@ -29,6 +30,10 @@ export async function getSystemConfig(): Promise<SystemConfig> {
     const v = Number(m.get(k));
     return Number.isFinite(v) ? v : d;
   };
+  // "Chế độ triển khai" TỰ HẾT HẠN: chỉ hiệu lực khi value='true' VÀ còn trong hạn (enroll_auto_approve_until).
+  const enrollUntilMs = Date.parse(m.get('enroll_auto_approve_until') || '');
+  const enrollUntil = Number.isFinite(enrollUntilMs) ? enrollUntilMs : null;
+  const enrollOn = m.get('enroll_auto_approve') === 'true' && enrollUntil !== null && enrollUntil > Date.now();
   return {
     office: {
       name: m.get('office_name') || 'Văn phòng',
@@ -40,7 +45,8 @@ export async function getSystemConfig(): Promise<SystemConfig> {
     allowHoliday: m.get('allow_holiday') === 'true',
     allowMultiple: m.get('allow_multiple') === 'true',
     requireMobile: m.get('require_mobile') === 'true',
-    enrollAutoApprove: m.get('enroll_auto_approve') === 'true',
+    enrollAutoApprove: enrollOn,
+    enrollAutoApproveUntil: enrollUntil,
     gpsExpireMs: num('gps_expire_ms', 60000),
     companyName: m.get('company_name') || 'Chấm Công',
     companyAddress: m.get('company_address') || '',

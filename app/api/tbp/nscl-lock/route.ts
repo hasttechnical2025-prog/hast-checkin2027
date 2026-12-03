@@ -12,6 +12,71 @@ interface Body {
   nam: number;
 }
 
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * Đếm ô ngày làm (đã tới/đã qua) còn TRỐNG điểm NSCL của 1 phòng/tháng — để CHẶN Ký & Khóa.
+ * Loại trừ: T7/CN/lễ, trước ngày vào làm, ngày có nghỉ phép (đã lấp), ô bị chặn B/D chưa duyệt
+ * (đó là vấn đề giải trình, không phải "quên chấm").
+ */
+async function countEmptyNscl(
+  admin: ReturnType<typeof createAdminClient>,
+  dept: string,
+  thang: number,
+  nam: number,
+): Promise<number> {
+  const start = `${nam}-${pad(thang)}-01`;
+  const daysInMonth = new Date(Date.UTC(nam, thang, 0)).getUTCDate();
+  const end = `${nam}-${pad(thang)}-${pad(daysInMonth)}`;
+  const today = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+
+  const { data: empData } = await admin
+    .from('chamcong_employees')
+    .select('id, ngay_vao_lam, mien_cham_cong')
+    .eq('status', 'Đang làm việc')
+    .eq('department', dept);
+  const emps = (empData ?? []) as { id: number; ngay_vao_lam: string | null; mien_cham_cong: boolean | null }[];
+  if (emps.length === 0) return 0;
+  const ids = emps.map((e) => e.id);
+
+  const [recRes, holRes, leaveRes] = await Promise.all([
+    admin
+      .from('chamcong_attendance_records')
+      .select('employee_id, date, grades, approve_status, nscl_score')
+      .in('employee_id', ids)
+      .gte('date', start)
+      .lte('date', end),
+    admin.from('chamcong_holidays').select('date').gte('date', start).lte('date', end),
+    admin.from('chamcong_nghi_phep_dong_bo').select('employee_id, ngay').in('employee_id', ids).gte('ngay', start).lte('ngay', end),
+  ]);
+  const recMap = new Map<string, { grades: string | null; approve_status: string | null; nscl_score: string | null }>(
+    (recRes.data ?? []).map((r) => [`${r.employee_id}_${r.date}`, r as never]),
+  );
+  const holidays = new Set<string>((holRes.data ?? []).map((h) => h.date as string));
+  const leaveSet = new Set<string>((leaveRes.data ?? []).map((l) => `${l.employee_id}_${l.ngay}`));
+
+  let n = 0;
+  for (const e of emps) {
+    for (let d = 1; d <= daysInMonth; d++) {
+      const ymd = `${nam}-${pad(thang)}-${pad(d)}`;
+      if (ymd > today) continue; // ngày tương lai -> chưa cần chấm
+      const dow = new Date(Date.UTC(nam, thang - 1, d)).getUTCDay();
+      if (dow === 0 || dow === 6) continue;
+      if (holidays.has(ymd)) continue;
+      if (e.ngay_vao_lam && ymd < e.ngay_vao_lam) continue;
+      if (leaveSet.has(`${e.id}_${ymd}`)) continue; // nghỉ phép đã lấp ô
+      const rec = recMap.get(`${e.id}_${ymd}`);
+      if ((rec?.nscl_score || '').trim()) continue; // đã chấm
+      const grades = (rec?.grades || 'D,D,D,D').split(',').map((g) => g.trim());
+      const hasBD = grades.some((g) => g === 'B' || g === 'D');
+      const blocked = !e.mien_cham_cong && hasBD && (rec?.approve_status || '') !== 'Đồng ý';
+      if (blocked) continue; // ô bị chặn B/D -> không tính là "quên chấm"
+      n++;
+    }
+  }
+  return n;
+}
+
 /** Ký & Khóa (lock) / Mở khóa (unlock, chỉ admin) bảng điểm NSCL theo phòng + tháng. */
 export async function POST(req: NextRequest) {
   const session = await getStaffSession();
@@ -44,7 +109,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
-  // lock
+  // lock: chặn nếu còn ô ngày làm chưa chấm điểm (nguồn chân lý, không tin mỗi client).
+  const empty = await countEmptyNscl(admin, body.department, body.thang, body.nam);
+  if (empty > 0) {
+    return NextResponse.json(
+      { error: `Còn ${empty} ô ngày làm chưa chấm điểm — hãy chấm đủ rồi mới Ký & Khóa.` },
+      { status: 409 },
+    );
+  }
+
   const { error } = await admin.from('chamcong_nscl_lock').upsert(
     {
       department: body.department,

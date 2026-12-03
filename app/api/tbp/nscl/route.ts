@@ -53,6 +53,7 @@ export async function POST(req: NextRequest) {
   const anyDate = scores[0]?.date || adjusts[0]?.date01 || '';
   const thang = Number(anyDate.slice(5, 7));
   const nam = Number(anyDate.slice(0, 4));
+  const targetYM = anyDate.slice(0, 7); // chốt 1 THÁNG cho cả payload (chống lách khóa bằng trộn tháng)
   const { data: lockRows } = await admin
     .from('chamcong_nscl_lock')
     .select('department')
@@ -110,6 +111,11 @@ export async function POST(req: NextRequest) {
       skipped++;
       continue;
     }
+    if (s.date.slice(0, 7) !== targetYM) {
+      // Khác tháng mục tiêu -> bỏ (lockedDepts chỉ fetch theo targetYM).
+      skipped++;
+      continue;
+    }
     const val = normScore(s.value);
     if (val === null) {
       skipped++;
@@ -142,6 +148,11 @@ export async function POST(req: NextRequest) {
   }
 
   for (const a of adjusts) {
+    if (a.date01 !== `${targetYM}-01`) {
+      // adjust = điểm +/- THÁNG, lưu ở ngày-01; chỉ nhận đúng ngày-01 của tháng mục tiêu.
+      skipped++;
+      continue;
+    }
     const v = (a.value || '').trim();
     const dbVal = v === '' ? null : /^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 15 ? Number(v) : undefined;
     if (dbVal === undefined) {

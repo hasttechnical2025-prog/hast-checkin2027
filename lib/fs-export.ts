@@ -29,6 +29,12 @@ export function expSheetName(): string {
   }
 }
 
+// Excel cấm [ ] : * ? / \ trong tên sheet, tối đa 31 ký tự. Rỗng -> 'BangCong'.
+export function sanitizeSheet(s: string): string {
+  const clean = (s || '').replace(/[[\]:*?/\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 31);
+  return clean || 'BangCong';
+}
+
 function idb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(EXP_DB, 1);
@@ -100,7 +106,7 @@ export async function getLinkedInfo(): Promise<LinkedInfo | null> {
 export async function pickTarget(
   sheetName: string,
 ): Promise<{ name: string; sheet: string } | { unsafe: true; fileName: string; sheets: string[] } | null> {
-  const sheet = (sheetName || 'BangCong').slice(0, 31);
+  const sheet = sanitizeSheet(sheetName);
   let handle: FileHandle;
   try {
     handle = await window.showSaveFilePicker!({

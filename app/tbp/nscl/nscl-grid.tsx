@@ -576,13 +576,17 @@ export default function NsclGrid({
               <p style={{ color: 'var(--warn)', display: 'flex', gap: 6, alignItems: 'flex-start', marginTop: -4 }}>
                 <Icon name="alert" size={15} />
                 <span>
-                  Còn <b>{lockEmptyCount}</b> ô ngày làm <b>chưa chấm điểm</b> — ô trống sẽ bị tính{' '}
-                  <b>thiếu công</b> khi xuất lương. Nên soát lại trước khi khóa.
+                  Còn <b>{lockEmptyCount}</b> ô ngày làm <b>chưa chấm điểm</b> — <b>phải chấm đủ</b> mới Ký &amp;
+                  Khóa được (ô trống = thiếu công khi xuất lương).
                 </span>
               </p>
             )}
             <div className="cc-dlg-btns">
-              <button className="btn" disabled={busy} onClick={() => doLock(confirmLock)}>
+              <button
+                className="btn"
+                disabled={busy || (confirmLock === 'lock' && lockEmptyCount > 0)}
+                onClick={() => doLock(confirmLock)}
+              >
                 {busy ? 'Đang xử lý…' : confirmLock === 'lock' ? 'Ký & Khóa' : 'Mở khóa'}
               </button>
               <button className="btn cc-btn-ghost" disabled={busy} onClick={() => setConfirmLock(null)}>

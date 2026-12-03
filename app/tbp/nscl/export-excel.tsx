@@ -124,7 +124,11 @@ export default function ExportExcel({ year, month }: { year: number; month: numb
               Chọn một file <b>RIÊNG chỉ chứa bảng công</b> (vd <b>bang_cong.xlsx</b>). <b>Không chọn file lương / file nhiều sheet</b> — mỗi lần xuất app ghi đè toàn bộ file đích.
             </p>
             <label className="ls-flabel">Tên sheet trong file đó</label>
-            <input className="field" value={sheet} onChange={(e) => setSheet(e.target.value.slice(0, 31))} />
+            <input
+              className="field"
+              value={sheet}
+              onChange={(e) => setSheet(e.target.value.replace(/[[\]:*?/\\]/g, '').slice(0, 31))}
+            />
             <p className="muted">
               Dùng tên này khi liên kết từ file lương (Power Query: Data → Get Data → From File → From Excel Workbook → chọn file này → mỗi tháng chỉ bấm Refresh).
             </p>

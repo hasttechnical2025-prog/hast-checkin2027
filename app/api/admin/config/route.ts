@@ -10,6 +10,9 @@ interface Body {
   printConfig?: Record<string, string | number>;
 }
 
+// "Chế độ triển khai" tự tắt sau khoảng này kể từ lúc Lưu (chống admin quên tắt).
+const ENROLL_TTL_MS = 30 * 60 * 1000;
+
 /** Admin lưu cấu hình hệ thống (system_config key/value) + cấu hình bản in NSCL. */
 export async function POST(req: NextRequest) {
   const session = await getStaffSession();
@@ -23,7 +26,13 @@ export async function POST(req: NextRequest) {
   const nowIso = new Date().toISOString();
 
   if (b.config && Object.keys(b.config).length > 0) {
-    const rows = Object.entries(b.config).map(([key, value]) => ({ key, value: String(value), updated_at: nowIso }));
+    const cfg = { ...b.config };
+    // Chế độ triển khai: BẬT -> ghi mốc tự tắt (+30'); TẮT -> xóa mốc.
+    if (Object.prototype.hasOwnProperty.call(cfg, 'enroll_auto_approve')) {
+      cfg.enroll_auto_approve_until =
+        cfg.enroll_auto_approve === 'true' ? new Date(Date.now() + ENROLL_TTL_MS).toISOString() : '';
+    }
+    const rows = Object.entries(cfg).map(([key, value]) => ({ key, value: String(value), updated_at: nowIso }));
     const { error } = await admin.from('chamcong_system_config').upsert(rows, { onConflict: 'key' });
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   }

@@ -23,7 +23,15 @@ export default function ConfigAdmin({
   printConfig: Record<string, string | number>;
 }) {
   const router = useRouter();
-  const [c, setC] = useState<Record<string, string>>({ ...config });
+  const [c, setC] = useState<Record<string, string>>(() => {
+    const init = { ...config };
+    // Chế độ triển khai đã hết hạn -> coi như TẮT (khỏi lưu lại vô tình bật lại).
+    const untilMs = Date.parse(init.enroll_auto_approve_until || '');
+    if (init.enroll_auto_approve === 'true' && !(Number.isFinite(untilMs) && untilMs > Date.now())) {
+      init.enroll_auto_approve = 'false';
+    }
+    return init;
+  });
   const [p, setP] = useState<Record<string, string | number>>({ ...DEFAULT_PRINT, ...printConfig });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -110,7 +118,7 @@ export default function ConfigAdmin({
         </label>
         {bool('enroll_auto_approve') && (
           <p className="err" style={{ marginTop: 6 }}>
-            ⚠️ Đang BẬT: mọi thiết bị đăng nhập sẽ tự được duyệt (tạm bỏ chống chấm hộ). CHỈ bật khi đang đăng ký máy cho nhân viên — nhớ <b>TẮT</b> sau khi xong.
+            ⚠️ Đang BẬT: mọi thiết bị đăng nhập sẽ tự được duyệt (tạm bỏ chống chấm hộ). <b>Tự động TẮT sau 30 phút</b> kể từ lúc bấm Lưu (phòng khi quên tắt). CHỈ bật khi đang đăng ký máy cho nhân viên.
           </p>
         )}
       </div>
