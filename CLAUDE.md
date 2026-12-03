@@ -46,22 +46,25 @@ npx tsc --noEmit   # kiểm kiểu (KHÔNG build khi đang dev)
 - **Tháng hiển thị mặc định** (`resolveViewMonth`, `lib/view-month.ts`): TBP/Admin mở màn chưa chọn `?m` → ngày **≤10 lấy tháng trước**, **≥11 lấy tháng hiện tại** (10 ngày đầu còn đang chốt tháng trước). Áp: giải trình · NSCL · Bảng công · Log. Clamp tối đa = tháng hiện tại.
 - **Overlay nghỉ phép** (`chamcong_nghi_phep_dong_bo`): chỉ ĐỌC + overlay (cả ngày → P/Ô theo `leave_symbol_mode`, nửa buổi → 5). Webhook `/api/sync/nghi-phep` MỘT CHIỀU, khóa `ma_nv`.
 - **4 sự kiện Telegram:** xác nhận chấm công (CBNV) · báo TBP có giải trình · báo CBNV kết quả duyệt (TBP) · **bot nhắc nhở (cron)** — 4 mốc giờ VN, T2–T6: **08:00 vào sáng · 12:15 ra sáng · 13:00 vào chiều · 17:15 ra chiều** (`vercel.json` + `app/api/cron/reminder/route.ts`; ca RA chỉ nhắc người đã chấm ca VÀO mà chưa RA). Dùng chung bot `HAST_CHECKIN_BOT` với app cũ; mỗi NV phải **bấm Start bot** 1 lần thì mới nhận được tin.
-- **Xuất Excel NSCL (#35):** giữ y cơ chế ghi đè **1 file đích cố định** qua File System Access (`lib/fs-export.ts`) — KHÔNG thay bằng "tải về" thường (sẽ ra `(1).xlsx` làm đứt link Power Query của file lương). App KHÔNG đụng file lương.
+- **Ký & Khóa NSCL** (`chamcong_nscl_lock` theo phòng+tháng): TBP khóa phòng mình, **mở khóa chỉ Admin**; Admin sửa phòng đã khóa = ký đè. **Chặn Ký & Khóa khi còn ô ngày làm chưa chấm điểm** (client disable nút + server `/api/tbp/nscl-lock` trả 409 — nguồn chân lý). Lưu điểm `/api/tbp/nscl` **chốt 1 tháng** (bỏ ô khác tháng); `nscl_adjust` (điểm +/- tháng) chỉ nhận ở **ngày-01**.
+- **Xuất Excel NSCL (#35):** chỉ KTHC (`view_all`)/Admin; **chặn xuất khi còn phòng chưa Ký & Khóa**. Giữ y cơ chế ghi đè **1 file đích cố định** qua File System Access (`lib/fs-export.ts`) — KHÔNG thay bằng "tải về" thường (sẽ ra `(1).xlsx` làm đứt link Power Query của file lương). App KHÔNG đụng file lương. `isSafeTarget` **fail-closed** (chỉ ghi khi file rỗng / đúng 1 sheet do app tạo; đọc lỗi → từ chối). Tên sheet **lọc ký tự cấm** `[ ] : * ? / \` (`sanitizeSheet`). xlsx ghi chuỗi (string cell) nên **không dính formula injection**.
 
 ## Bảo mật & RLS
 
 - **RLS deny-public:** không có policy INSERT/UPDATE/DELETE cho bảng nào — mọi GHI qua service role. SELECT chỉ cho TBP/Admin đã đăng nhập (theo phòng); CBNV đọc gián tiếp qua server.
-- PIN băm bcrypt (pgcrypto, `search_path = public, extensions`); token thu hồi được.
-- Chống chấm hộ: token-path + bind thiết bị (1 thiết bị active/người, Admin duyệt).
+- PIN băm bcrypt (pgcrypto, `search_path = public, extensions`); token thu hồi được. **Chống dò PIN: khóa tạm 5 lần/15' DÙNG CHUNG** cho cả `chamcong_login_attempt` lẫn `chamcong_change_pin` (migration `0014` — đừng để change_pin bỏ qua khóa). NV mới `must_change_pin` buộc đổi PIN lần đầu.
+- Chống chấm hộ: token-path + bind thiết bị (1 thiết bị active/người, Admin duyệt). **"Chế độ triển khai"** (`enroll_auto_approve`) tự duyệt máy mới nhưng **TỰ TẮT sau 30'** qua mốc `enroll_auto_approve_until` (TTL đọc trong `getSystemConfig`; không cần cron).
+- **Webhook/cron fail-closed bằng secret header**: `/api/sync/nghi-phep` (`SYNC_SECRET`), `/api/cron/reminder` (`CRON_SECRET`) — **thiếu env = CHẶN**, nên phải set đủ trên Vercel (cron thiếu secret sẽ ngừng nhắc).
 
 ## Dữ liệu (prefix `chamcong_`)
 
-`employees` (ma_nv ST001–ST999, token, pin_hash, loai_ca, telegram_chat_id) · `attendance_logs` (log thô) · `attendance_records` (ngày, grades CSV, approve_status, nscl_*) · `shift_config` (ngưỡng A/B/D) · `holidays` · `guide_content` · `system_config` (key/value) · `nscl_print_config` · `nscl_lock` · `device_bind` · `nghi_phep_dong_bo` · `app_roles`.
+`employees` (ma_nv ST001–ST999, token, pin_hash, loai_ca, telegram_chat_id, `must_change_pin`/`pin_fail_count`/`pin_locked_until`, ngay_vao_lam, mien_cham_cong) · `attendance_logs` (log thô) · `attendance_records` (ngày, grades CSV, approve_status, nscl_*) · `shift_config` (ngưỡng A/B/D) · `holidays` · `guide_content` · `system_config` (key/value; gồm `enroll_auto_approve`+`enroll_auto_approve_until`, `require_mobile`, `allow_holiday`, `allow_multiple`, `leave_symbol_mode`, GPS/office…) · `nscl_print_config` · `nscl_lock` · `device_bind` · `nghi_phep_dong_bo` · `app_roles`.
 
 ## Checklist trước go-live
 
 - [ ] Đối chiếu ngưỡng `shift_config` (`0007_seed.sql`) với bảng LIVE hệ thống cũ.
-- [ ] 6 biến môi trường trên Vercel (Prod + Preview); điền `telegram_chat_id` nhân viên.
+- [ ] Chạy migration `0014_change_pin_throttle.sql` trên Supabase (vá dò PIN qua change_pin).
+- [ ] Biến môi trường Vercel (Prod + Preview): Supabase URL/anon/`service_role`, `SYNC_SECRET`, `CRON_SECRET`, Telegram bot token; điền `telegram_chat_id` nhân viên.
 - [ ] `public/letterhead.png` + `public/chuky/<ten_khong_dau>.png` cho mẫu in NSCL.
 - [ ] Verify runtime toàn bộ TBP/Admin (cần đăng nhập) + CBNV trên thiết bị thật (token + GPS).
 - [ ] Sửa app Sổ Công tác POST webhook `/api/sync/nghi-phep` + thêm `ma_nv`.
