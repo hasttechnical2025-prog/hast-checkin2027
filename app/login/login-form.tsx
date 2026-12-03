@@ -37,7 +37,7 @@ export default function LoginForm() {
     setErr(null);
     setBusy(true);
 
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data: signInData, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
       setErr('Sai email hoặc mật khẩu.');
       setBusy(false);
@@ -59,10 +59,9 @@ export default function LoginForm() {
       /* storage bị chặn -> bỏ qua */
     }
 
-    // Lấy vai để điều hướng đúng khu vực.
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    // Lấy vai để điều hướng đúng khu vực. Dùng user TỪ signIn (đã trả sẵn)
+    // thay vì gọi getUser() thêm 1 vòng mạng tới Auth.
+    const user = signInData.user;
     const { data: role } = await supabase
       .from('chamcong_app_roles')
       .select('role')
