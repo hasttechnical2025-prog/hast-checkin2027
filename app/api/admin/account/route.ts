@@ -6,7 +6,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 interface Body {
-  op: 'create' | 'set_role' | 'reset_password' | 'set_email' | 'delete';
+  op: 'create' | 'edit' | 'delete';
   userId?: string;
   email?: string;
   password?: string;
@@ -49,29 +49,30 @@ export async function POST(req: NextRequest) {
 
   if (!b.userId) return NextResponse.json({ error: 'Thiếu userId.' }, { status: 400 });
 
-  if (b.op === 'set_role') {
-    const { error } = await admin.from('chamcong_app_roles').upsert(
+  if (b.op === 'edit') {
+    // 1) Vai + phòng + xem toàn CT (luôn cập nhật).
+    const { error: rErr } = await admin.from('chamcong_app_roles').upsert(
       { user_id: b.userId, role, department: dept, view_all: !!b.viewAll },
       { onConflict: 'user_id' },
     );
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    return NextResponse.json({ ok: true });
-  }
+    if (rErr) return NextResponse.json({ error: rErr.message }, { status: 500 });
 
-  if (b.op === 'reset_password') {
-    if (!b.password || b.password.length < 6) return NextResponse.json({ error: 'Mật khẩu tối thiểu 6 ký tự.' }, { status: 400 });
-    const { error } = await admin.auth.admin.updateUserById(b.userId, { password: b.password });
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    return NextResponse.json({ ok: true });
-  }
-
-  if (b.op === 'set_email') {
-    const email = (b.email || '').trim();
-    // Kiểm định dạng cơ bản — Supabase vẫn kiểm lại phía Auth.
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: 'Email không hợp lệ.' }, { status: 400 });
-    // email_confirm: true -> đổi thẳng, không gửi mail xác nhận (đây là thao tác Admin).
-    const { error } = await admin.auth.admin.updateUserById(b.userId, { email, email_confirm: true });
-    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    // 2) Email + mật khẩu (tùy chọn — client chỉ gửi khi có đổi).
+    const updates: { email?: string; password?: string; email_confirm?: boolean } = {};
+    if (b.email) {
+      const email = b.email.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: 'Email không hợp lệ.' }, { status: 400 });
+      updates.email = email;
+      updates.email_confirm = true; // đổi thẳng, không gửi mail xác nhận (thao tác Admin)
+    }
+    if (b.password) {
+      if (b.password.length < 6) return NextResponse.json({ error: 'Mật khẩu tối thiểu 6 ký tự.' }, { status: 400 });
+      updates.password = b.password;
+    }
+    if (updates.email || updates.password) {
+      const { error } = await admin.auth.admin.updateUserById(b.userId, updates);
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    }
     return NextResponse.json({ ok: true });
   }
 

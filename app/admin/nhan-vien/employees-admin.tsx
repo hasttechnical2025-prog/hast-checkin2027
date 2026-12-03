@@ -323,13 +323,7 @@ export default function EmployeesAdmin({
                 </td>
                 <td className="tbp-act" style={{ flexWrap: 'wrap' }}>
                   <button className="btn-undo" onClick={() => openEdit(e)}>Sửa</button>
-                  <button className="btn-undo" onClick={() => setActionEmp(e)} aria-label="Thêm thao tác" title="QR / PIN / Token">⋯</button>
-                  <button
-                    className={e.status === 'Đang làm việc' ? 'btn-reject-ol' : 'btn-undo'}
-                    onClick={() => toggleStatus(e)}
-                  >
-                    {e.status === 'Đang làm việc' ? 'Nghỉ việc' : 'Kích hoạt'}
-                  </button>
+                  <button className="btn-undo" onClick={() => setActionEmp(e)} aria-label="Thêm thao tác" title="Trạng thái / QR / PIN / Token">⋯</button>
                 </td>
               </tr>
             ))}
@@ -406,6 +400,12 @@ export default function EmployeesAdmin({
             <h3 style={{ marginTop: 0 }}>{actionEmp.name}</h3>
             <p className="muted" style={{ marginTop: -4 }}>{actionEmp.maNv} · {actionEmp.department}</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
+              <button
+                className={actionEmp.status === 'Đang làm việc' ? 'btn-reject-ol' : 'btn-undo'}
+                onClick={() => { const t = actionEmp; setActionEmp(null); toggleStatus(t); }}
+              >
+                <Icon name={actionEmp.status === 'Đang làm việc' ? 'x' : 'check'} size={15} /> {actionEmp.status === 'Đang làm việc' ? 'Nghỉ việc' : 'Kích hoạt'}
+              </button>
               <button className="btn-undo" onClick={() => { const t = actionEmp; setActionEmp(null); setQrEmp(t); }}>
                 <Icon name="phone" size={15} /> QR cá nhân (link token)
               </button>
