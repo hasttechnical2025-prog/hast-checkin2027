@@ -177,9 +177,6 @@ export default function EmployeesAdmin({
   async function printOne(e: Emp) {
     await printCards([e]);
   }
-  async function printAll() {
-    await printCards(shown.filter((e) => e.status === 'Đang làm việc'));
-  }
 
   async function printCards(list: Emp[]) {
     if (list.length === 0) return;
@@ -289,7 +286,6 @@ export default function EmployeesAdmin({
         <span className="muted">{shown.length} nhân viên</span>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
           <button className="btn-undo hide-mobile" onClick={() => setGenericQr(true)}><Icon name="printer" size={15} /> QR chung</button>
-          <button className="btn-undo hide-mobile" onClick={printAll}><Icon name="printer" size={15} /> In tất cả QR</button>
           <button className="btn-pri" onClick={() => { setErr(null); setForm({ ...EMPTY }); }}>+ Thêm nhân viên</button>
         </div>
       </div>
@@ -327,8 +323,7 @@ export default function EmployeesAdmin({
                 </td>
                 <td className="tbp-act" style={{ flexWrap: 'wrap' }}>
                   <button className="btn-undo" onClick={() => openEdit(e)}>Sửa</button>
-                  <button className="btn-undo" onClick={() => setQrEmp(e)}>QR</button>
-                  <button className="btn-undo" onClick={() => setActionEmp(e)} aria-label="Thêm thao tác" title="PIN / Token">⋯</button>
+                  <button className="btn-undo" onClick={() => setActionEmp(e)} aria-label="Thêm thao tác" title="QR / PIN / Token">⋯</button>
                   <button
                     className={e.status === 'Đang làm việc' ? 'btn-reject-ol' : 'btn-undo'}
                     onClick={() => toggleStatus(e)}
@@ -411,6 +406,9 @@ export default function EmployeesAdmin({
             <h3 style={{ marginTop: 0 }}>{actionEmp.name}</h3>
             <p className="muted" style={{ marginTop: -4 }}>{actionEmp.maNv} · {actionEmp.department}</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
+              <button className="btn-undo" onClick={() => { const t = actionEmp; setActionEmp(null); setQrEmp(t); }}>
+                <Icon name="phone" size={15} /> QR cá nhân (link token)
+              </button>
               <button className="btn-undo" onClick={() => { const t = actionEmp; setActionEmp(null); resetPin(t); }}>
                 <Icon name="refresh" size={15} /> Cấp lại PIN
               </button>
