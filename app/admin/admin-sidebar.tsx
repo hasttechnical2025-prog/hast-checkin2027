@@ -33,10 +33,12 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
   },
 ];
 
-// Thanh tab đáy (mobile): chỉ 2 mục hay dùng; còn lại vào qua menu (hamburger).
-const BOTTOM: { href: string; label: string; icon: IconName }[] = [
+// Thanh tab đáy (mobile): các mục hay dùng. Trên mobile topbar/hamburger bị ẩn (CSS),
+// nên đây là ĐƯỜNG DUY NHẤT để điều hướng -> gồm cả Cấu hình (bật/tắt Chế độ triển khai).
+const BOTTOM: { href: string; label: string; icon: IconName; match?: string[] }[] = [
   { href: '/admin/nhan-vien', label: 'Nhân viên', icon: 'user' },
   { href: '/admin/thiet-bi', label: 'Thiết bị', icon: 'phone' },
+  { href: '/admin/cau-hinh', label: 'Cấu hình', icon: 'settings', match: ['/admin/cau-hinh', '/admin/ca', '/admin/ngay-le'] },
 ];
 
 function isActive(path: string, it: NavItem): boolean {
@@ -119,7 +121,7 @@ export default function AdminSidebar() {
           <Link
             key={it.href}
             href={it.href}
-            className={`botnav-item${path.startsWith(it.href) ? ' active' : ''}`}
+            className={`botnav-item${isActive(path, it) ? ' active' : ''}`}
           >
             <Icon name={it.icon} size={20} />
             <span>{it.label}</span>
