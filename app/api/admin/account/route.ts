@@ -6,7 +6,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 interface Body {
-  op: 'create' | 'set_role' | 'reset_password' | 'delete';
+  op: 'create' | 'set_role' | 'reset_password' | 'set_email' | 'delete';
   userId?: string;
   email?: string;
   password?: string;
@@ -62,6 +62,16 @@ export async function POST(req: NextRequest) {
     if (!b.password || b.password.length < 6) return NextResponse.json({ error: 'Mật khẩu tối thiểu 6 ký tự.' }, { status: 400 });
     const { error } = await admin.auth.admin.updateUserById(b.userId, { password: b.password });
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ ok: true });
+  }
+
+  if (b.op === 'set_email') {
+    const email = (b.email || '').trim();
+    // Kiểm định dạng cơ bản — Supabase vẫn kiểm lại phía Auth.
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: 'Email không hợp lệ.' }, { status: 400 });
+    // email_confirm: true -> đổi thẳng, không gửi mail xác nhận (đây là thao tác Admin).
+    const { error } = await admin.auth.admin.updateUserById(b.userId, { email, email_confirm: true });
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
     return NextResponse.json({ ok: true });
   }
 

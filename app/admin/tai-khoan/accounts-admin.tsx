@@ -30,6 +30,8 @@ export default function AccountsAdmin({ accounts, departments }: { accounts: Acc
 
   const [roleEdit, setRoleEdit] = useState<Account | null>(null);
   const [pwdEdit, setPwdEdit] = useState<Account | null>(null);
+  const [emailEdit, setEmailEdit] = useState<Account | null>(null);
+  const [emailVal, setEmailVal] = useState('');
   const [pwd, setPwd] = useState('');
   const [showNewPw, setShowNewPw] = useState(false);
   const [showResetPw, setShowResetPw] = useState(false);
@@ -101,6 +103,23 @@ export default function AccountsAdmin({ accounts, departments }: { accounts: Acc
     }
   }
 
+  async function saveEmail() {
+    if (!emailEdit) return;
+    setErr(null);
+    setBusy(true);
+    try {
+      await post({ op: 'set_email', userId: emailEdit.userId, email: emailVal.trim() });
+      setEmailEdit(null);
+      setEmailVal('');
+      flash('Đã đổi email.');
+      router.refresh();
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function del(a: Account) {
     if (!(await confirm({ message: `Xóa tài khoản ${a.email}? (không hoàn tác)`, danger: true, okText: 'Xóa' }))) return;
     try {
@@ -156,6 +175,7 @@ export default function AccountsAdmin({ accounts, departments }: { accounts: Acc
                 <td>{a.viewAll ? <span className="badge badge-ok"><Icon name="check" size={13} /> Có</span> : <span className="muted">—</span>}</td>
                 <td className="tbp-act" style={{ flexWrap: 'wrap' }}>
                   <button className="btn-undo" onClick={() => setRoleEdit({ ...a, role: a.role || 'TBP' })}>Vai</button>
+                  <button className="btn-undo" onClick={() => { setErr(null); setEmailVal(a.email); setEmailEdit(a); }}>Email</button>
                   <button className="btn-undo" onClick={() => { setPwd(''); setPwdEdit(a); }}>Mật khẩu</button>
                   <button className="btn-reject-ol" onClick={() => del(a)}>Xóa</button>
                 </td>
@@ -234,6 +254,28 @@ export default function AccountsAdmin({ accounts, departments }: { accounts: Acc
             <div className="cc-dlg-btns">
               <button className="btn" disabled={busy} onClick={saveRole}>Lưu</button>
               <button className="btn cc-btn-ghost" disabled={busy} onClick={() => setRoleEdit(null)}>Hủy</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {emailEdit && (
+        <div className="cc-dlg-overlay" onClick={() => !busy && setEmailEdit(null)}>
+          <div className="cc-dlg" style={{ textAlign: 'left', maxWidth: 380 }} onClick={(e) => e.stopPropagation()}>
+            <h3 style={{ marginTop: 0 }}>Đổi email đăng nhập</h3>
+            <p className="muted" style={{ marginTop: -4 }}>Hiện tại: {emailEdit.email}</p>
+            <label>Email mới
+              <input className="field" type="email" value={emailVal} onChange={(e) => setEmailVal(e.target.value)} />
+            </label>
+            <p className="muted" style={{ fontSize: 'var(--fs-t3)', marginTop: 6 }}>
+              Người dùng sẽ đăng nhập bằng email mới ngay. Mật khẩu không đổi.
+            </p>
+            {err && <p className="err">{err}</p>}
+            <div className="cc-dlg-btns">
+              <button className="btn" disabled={busy || !emailVal.trim() || emailVal.trim() === emailEdit.email} onClick={saveEmail}>
+                {busy ? 'Đang lưu…' : 'Đổi email'}
+              </button>
+              <button className="btn cc-btn-ghost" disabled={busy} onClick={() => setEmailEdit(null)}>Hủy</button>
             </div>
           </div>
         </div>
