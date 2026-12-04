@@ -716,6 +716,14 @@ textarea.cc-note {
   min-height: 36px;
   resize: none;
   font-family: inherit;
+  /* Gây chú ý nhẹ (giống kiểu viền ô định vị): viền trái+phải xanh nhạt + nền xanh rất nhạt. */
+  border-left: 4px solid #93b4f5;
+  border-right: 4px solid #93b4f5;
+  background: #f3f7ff;
+}
+textarea.cc-note:focus {
+  border-left-color: var(--accent);
+  border-right-color: var(--accent);
 }
 
 .cc-dlg-overlay {
