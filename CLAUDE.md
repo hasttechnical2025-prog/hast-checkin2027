@@ -63,8 +63,8 @@ npx tsc --noEmit   # kiểm kiểu (KHÔNG build khi đang dev)
 ## Checklist trước go-live
 
 - [ ] Đối chiếu ngưỡng `shift_config` (`0007_seed.sql`) với bảng LIVE hệ thống cũ.
-- [ ] Chạy migration `0014_change_pin_throttle.sql` trên Supabase (vá dò PIN qua change_pin).
-- [ ] Biến môi trường Vercel (Prod + Preview): Supabase URL/anon/`service_role`, `SYNC_SECRET`, `CRON_SECRET`, Telegram bot token; điền `telegram_chat_id` nhân viên.
+- [x] Chạy migration `0014_change_pin_throttle.sql` trên Supabase (vá dò PIN qua change_pin) — **đã chạy 2026-12-04**.
+- [x] Biến môi trường Vercel (Prod + Preview): Supabase URL/anon/`service_role`, `SYNC_SECRET`, `CRON_SECRET`, Telegram bot token — **đủ 6 biến**. ⏳ còn điền `telegram_chat_id` từng NV.
 - [ ] `public/letterhead.png` + `public/chuky/<ten_khong_dau>.png` cho mẫu in NSCL.
 - [ ] Verify runtime toàn bộ TBP/Admin (cần đăng nhập) + CBNV trên thiết bị thật (token + GPS).
 - [ ] Sửa app Sổ Công tác POST webhook `/api/sync/nghi-phep` + thêm `ma_nv`.

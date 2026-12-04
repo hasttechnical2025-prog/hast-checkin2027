@@ -11,13 +11,15 @@ Chạy **song song, độc lập** với app 2026 cũ (`D:\Claude Code\_github\h
 
 ## Trạng thái
 
-> Toàn bộ 7 bước **đã code xong** (code-complete). Việc còn lại là **vận hành/go-live**:
-> chạy migration lên Supabase thật, đối chiếu ngưỡng `shift_config`, cấu hình env trên Vercel,
-> và tiếp tục tinh chỉnh giao diện (design pass CBNV đã làm phần lớn — xem git log).
+> Toàn bộ 7 bước **đã code xong** + đã **triển khai prod** (checkin.hasttech.app). Làm thêm (2026-12):
+> rà soát bảo mật tổng thể — vá **F1** (dò PIN qua `change_pin` = migration `0014` **đã chạy**), **F2** (cron fail-closed),
+> **F3** ("Chế độ triển khai" tự tắt sau 30'); rà **NSCL/Excel** (N1–N5); design pass CBNV/TBP/Admin.
+> **Env Vercel đã đủ 6 biến** (Prod+Preview). Còn lại chủ yếu: **đối chiếu `shift_config` hệ cũ + verify thiết bị thật**.
+> Báo cáo rà soát: [`RA_SOAT_TONG_THE_2026-12-03.md`](RA_SOAT_TONG_THE_2026-12-03.md).
 
 | Bước | Nội dung | Trạng thái |
 |---|---|---|
-| **1** | Supabase mới + schema sạch (`supabase/migrations/` — hiện `0001`→`0011`) | ✅ SQL viết xong — cần chạy lên project thật |
+| **1** | Supabase mới + schema sạch (`supabase/migrations/` — `0001`→`0014`) | ✅ Đã chạy lên project thật (gồm `0014`) |
 | 2 | Khung Next.js 15 (App Router) + `middleware.ts` phân vai TBP/Admin | ✅ Đã làm |
 | 3 | CBNV `/c/[token]` (Hướng C): chấm công GPS, dữ liệu tháng (`/lich-su`), giải trình | ✅ Đã làm |
 | 4 | Định danh: login Mã NV/PIN (`/api/nv-login` + bcrypt RPC) + bind thiết bị (TBP/Admin duyệt) | ✅ Đã làm |
@@ -35,13 +37,13 @@ Ngoài 7 bước trên (xem git log để biết mới nhất). Đã làm:
 - **Nghiệp vụ tháng mặc định:** `lib/view-month.ts` (`resolveViewMonth`) — mở màn (chưa chọn `?m`) ngày **≤10 → tháng trước**, **≥11 → tháng hiện tại** (áp: TBP giải trình, NSCL, Admin Bảng công, Log).
 - **Nền canvas** `/tbp` + `/admin`: teal nhạt `#d8eae6`.
 
-> **⏳ Đang chờ quyết định:** chủ dự án **chưa ưng giao diện khu Admin**, đang cân nhắc hướng (vd theo "chất" trang cũ: header thương hiệu xanh + toolbar Tháng/Năm/Phòng). **Chưa chốt → đừng tự ý đại tu admin UI; hỏi lại trước khi đổi lớn.**
+> **✅ Giao diện đã chốt (2026-12):** khu Admin dùng **sidebar cobalt/accent + toolbar nút 3 cấp** (đã đạt chuẩn → **giữ nguyên**, xem CLAUDE.md); TBP/CBNV đã qua design pass (gộp xanh cobalt, D dịu, gom form Sửa, đồng nhất form Thêm/Sửa). **Đừng tự ý đại tu UI; hỏi trước khi đổi lớn.**
 
 Chi tiết pattern: ONBOARDING.md §4b; quy ước: CLAUDE.md.
 
 ## Bước 1 — chạy migration
 
-Thứ tự **bắt buộc** `0001 → 0011`:
+Thứ tự **bắt buộc** `0001 → 0014`:
 
 | File | Nội dung |
 |---|---|
@@ -56,6 +58,9 @@ Thứ tự **bắt buộc** `0001 → 0011`:
 | `0009_fix_pin_searchpath.sql` | vá `search_path` cho RPC PIN/token (crypt/gen_salt ở schema `extensions`) |
 | `0010_admin_set_day.sql` | RPC Admin sửa công 1 ngày (ghi đè giờ/điểm record) |
 | `0011_moc_phan_ca_sang_in.sql` | đổi mốc **phân ca** "Vào sáng" `≤09:00` → `≤10:00` (chỉ 1 dòng, trigger `CREATE OR REPLACE`) |
+| `0012_them_loai_ca.sql` | thêm loại ca (ngoại lệ) vào `shift_config` |
+| `0013_chong_cham_ho_v2.sql` | siết chống chấm hộ: `must_change_pin` + throttle PIN (`pin_fail_count`/`pin_locked_until`), RPC `login_attempt`+`change_pin`, công tắc `enroll_auto_approve` |
+| `0014_change_pin_throttle.sql` | vá `change_pin` **dùng chung throttle** với login (chống dò PIN né khóa tạm) — **đã chạy 2026-12-04** |
 
 **Cách chạy** (1 trong 2):
 - **Dashboard**: Supabase project mới → SQL Editor → dán & chạy từng file theo thứ tự.
