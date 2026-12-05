@@ -6,6 +6,12 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Icon } from '@/app/_components/icons';
 
+// Nhóm nghìn kiểu VN cho ô nhập số tiền (hiển thị "1.200.000"); state giữ SỐ THUẦN.
+const groupVn = (s: string | undefined) => {
+  const d = String(s ?? '').replace(/\D/g, '');
+  return d ? Number(d).toLocaleString('vi-VN') : '';
+};
+
 const DEFAULT_PRINT = {
   fontName: 11,
   fontData: 11,
@@ -144,13 +150,13 @@ export default function ConfigAdmin({
         <h3 style={{ marginTop: 0 }}>Thuế TNCN — tham số “Lương dự tính”</h3>
         <div className="admin-tax-grid">
           <label>Miễn thuế ăn trưa / tháng
-            <input className="field" type="number" value={c.tax_lunch_exempt ?? ''} onChange={(e) => set('tax_lunch_exempt', e.target.value)} placeholder="1200000" />
+            <input className="field" type="text" inputMode="numeric" value={groupVn(c.tax_lunch_exempt)} onChange={(e) => set('tax_lunch_exempt', e.target.value.replace(/\D/g, ''))} placeholder="1.200.000" />
           </label>
           <label>Giảm trừ bản thân
-            <input className="field" type="number" value={c.tax_self_deduction ?? ''} onChange={(e) => set('tax_self_deduction', e.target.value)} placeholder="15500000" />
+            <input className="field" type="text" inputMode="numeric" value={groupVn(c.tax_self_deduction)} onChange={(e) => set('tax_self_deduction', e.target.value.replace(/\D/g, ''))} placeholder="15.500.000" />
           </label>
           <label>Giảm trừ / người phụ thuộc
-            <input className="field" type="number" value={c.tax_dependent_deduction ?? ''} onChange={(e) => set('tax_dependent_deduction', e.target.value)} placeholder="6200000" />
+            <input className="field" type="text" inputMode="numeric" value={groupVn(c.tax_dependent_deduction)} onChange={(e) => set('tax_dependent_deduction', e.target.value.replace(/\D/g, ''))} placeholder="6.200.000" />
           </label>
         </div>
         <p className="muted" style={{ marginTop: 8 }}>Miễn thuế ăn trưa 1.200.000đ/tháng (NĐ 253/2026/NĐ-CP, từ 1/7/2026). Giảm trừ gia cảnh 15.500.000đ bản thân + 6.200.000đ/người phụ thuộc (NQ 110/2025, từ 1/1/2026). Biểu thuế 5 bậc (Luật 109/2025).</p>
