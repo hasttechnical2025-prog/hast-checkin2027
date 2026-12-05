@@ -35,7 +35,7 @@ export async function buildSalaryInputs(
   const [recRes, holRes, leaveRes] = await Promise.all([
     admin
       .from('chamcong_attendance_records')
-      .select('date, grades, nscl_score')
+      .select('date, nscl_score')
       .eq('employee_id', empId)
       .gte('date', start)
       .lte('date', end),
@@ -43,8 +43,8 @@ export async function buildSalaryInputs(
     admin.from('chamcong_nghi_phep_dong_bo').select('ngay, buoi').eq('employee_id', empId).gte('ngay', start).lte('ngay', end),
   ]);
 
-  const recMap = new Map<string, { grades: string | null; nscl_score: string | null }>(
-    (recRes.data ?? []).map((r) => [r.date as string, { grades: r.grades as string | null, nscl_score: r.nscl_score as string | null }]),
+  const recMap = new Map<string, string | null>(
+    (recRes.data ?? []).map((r) => [r.date as string, r.nscl_score as string | null]),
   );
   const holidays = new Set<string>((holRes.data ?? []).map((h) => h.date as string));
   const leaveMap = new Map<string, string>((leaveRes.data ?? []).map((l) => [l.ngay as string, l.buoi as string]));
@@ -68,42 +68,32 @@ export async function buildSalaryInputs(
       continue;
     }
     const buoi = leaveMap.get(ymd);
-    const rec = recMap.get(ymd);
-    const score = normNscl(rec?.nscl_score ?? null);
-    const grades = (rec?.grades || 'D,D,D,D').split(',').map((g) => g.trim());
-    const worked = grades.some((g) => g === 'A' || g === 'B');
+    const score = normNscl(recMap.get(ymd) ?? null);
     const num = Number(score);
     const hasNum = score !== '' && Number.isFinite(num);
 
-    if (buoi === 'ca_ngay') {
+    // Nghỉ CẢ NGÀY (giải trình phép/ốm) hoặc TBP chấm P/Ô/N -> lương ngày nghỉ, 0 điểm.
+    if (buoi === 'ca_ngay' || score === 'P' || score === 'Ô' || score === 'N') {
       nghiPhepLe += 1;
       continue;
     }
-    if (score === 'P' || score === 'Ô' || score === 'N') {
-      nghiPhepLe += 1;
-      continue;
-    }
-    if (buoi === 'sang' || buoi === 'chieu') {
-      // nửa ngày nghỉ phép; nửa còn lại nếu có làm thì tính
-      nghiPhepLe += 0.5;
-      if (hasNum) {
-        congThucTe += 0.5;
-        diem += num;
-      } else if (worked) {
-        congThucTe += 0.5;
-        diem += 5;
-      }
-      continue;
-    }
+    // TBP đã chấm điểm số -> dùng điểm thật.
     if (hasNum) {
       congThucTe += num > 5 ? 1 : 0.5;
       diem += num;
       if (num <= 5) nghiPhepLe += 0.5;
-    } else if (worked) {
-      congThucTe += 1;
-      diem += 10; // ước tính 10 điểm/ngày công khi TBP chưa chấm
+      continue;
     }
-    // else: vắng (không công, không điểm)
+    // Nghỉ NỬA ngày (phép/ốm sáng hoặc chiều) -> nửa ngày nghỉ + ước tính 5 điểm nửa còn lại.
+    if (buoi === 'sang' || buoi === 'chieu') {
+      nghiPhepLe += 0.5;
+      congThucTe += 0.5;
+      diem += 5;
+      continue;
+    }
+    // MỌI ngày công còn lại — kể cả chưa chấm / full D chưa giải trình -> ƯỚC TÍNH 10 điểm.
+    congThucTe += 1;
+    diem += 10;
   }
 
   return { congChuan, congThucTe, nghiPhepLe, diem, elapsedWorkdays };

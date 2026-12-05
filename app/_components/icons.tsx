@@ -129,6 +129,8 @@ const PATHS: Record<string, ReactNode> = {
   ),
   chevLeft: <path d="M15 6l-6 6 6 6" />,
   chevRight: <path d="M9 6l6 6-6 6" />,
+  chevDown: <path d="M6 9l6 6 6-6" />,
+  chevUp: <path d="M6 15l6-6 6 6" />,
   logout: (
     <>
       <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />

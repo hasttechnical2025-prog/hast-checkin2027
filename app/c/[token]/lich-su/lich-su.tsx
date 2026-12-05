@@ -57,6 +57,7 @@ export default function LichSu({
   const [idx, setIdx] = useState(initialIdx);
   const [view, setView] = useState<MonthData>(data);
   const [pending, setPending] = useState<'prev' | 'next' | null>(null);
+  const [salaryOpen, setSalaryOpen] = useState(false); // thẻ Lương dự tính (thu gọn mặc định)
 
   const [open, setOpen] = useState<DayRow | null>(null);
   const [type, setType] = useState<JType>('phep');
@@ -339,8 +340,6 @@ export default function LichSu({
         </div>
       </div>
 
-      {salaryEnabled && <SalaryCard token={token} year={view.year} month={view.month} />}
-
       <div className="hist-filter">
         <button type="button" className={filter === 'todo' ? 'active' : ''} onClick={() => setFilter('todo')}>
           Cần giải trình{todoCount ? ` (${todoCount})` : ''}
@@ -363,7 +362,7 @@ export default function LichSu({
         </div>
       ) : (
         <>
-          <div className="ls-table-wrap hist-pc">
+          <div className="ls-table-wrap hist-pc" onClick={() => salaryOpen && setSalaryOpen(false)}>
             <table className="ls-table">
             <thead>
               <tr>
@@ -436,7 +435,7 @@ export default function LichSu({
           </table>
           </div>
 
-          <div className="hist-m">
+          <div className="hist-m" onClick={() => salaryOpen && setSalaryOpen(false)}>
             {rows.map((d) => {
               const times = [d.mi, d.mo, d.ai, d.ao];
               const hasTime = times.some(Boolean);
@@ -479,6 +478,16 @@ export default function LichSu({
             })}
           </div>
         </>
+      )}
+
+      {salaryEnabled && (
+        <SalaryCard
+          token={token}
+          year={view.year}
+          month={view.month}
+          open={salaryOpen}
+          onToggle={() => setSalaryOpen((o) => !o)}
+        />
       )}
 
       {open && (

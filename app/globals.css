@@ -732,7 +732,36 @@ textarea.cc-note:focus {
   border: 1px solid var(--border);
   border-radius: 12px;
   background: #fff;
+  overflow: hidden;
+}
+.cc-salary-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   padding: 12px 14px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+}
+.cc-salary-chev {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--accent);
+}
+.cc-salary-body {
+  padding: 0 14px 14px;
+}
+.cc-salary-monthrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
 }
 .cc-salary-head {
   display: flex;
