@@ -98,7 +98,12 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     const n = Number(x);
     return Number.isFinite(n) && n >= 0 ? n : 0;
   };
-  const hdsVal = Number(b.hds);
+  // HDS = hệ số tháng, luôn quanh 0,9–1,0 -> kẹp [0,5; 1,5] chống gõ nhầm (vd 9 thay 0,9 làm lương ×10).
+  const clampHds = (x: unknown) => {
+    const n = Number(x);
+    if (!Number.isFinite(n)) return 1;
+    return Math.min(1.5, Math.max(0.5, n));
+  };
   const row = {
     employee_id: emp.id,
     luong_co_ban: nn(b.luongCoBan),
@@ -107,7 +112,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     ho_tro_dien_thoai: nn(b.hoTroDienThoai),
     don_gia_an_trua: nn(b.donGiaAnTrua),
     so_nguoi_phu_thuoc: Math.round(nn(b.soNguoiPhuThuoc)),
-    hds: Number.isFinite(hdsVal) && hdsVal > 0 ? hdsVal : 1,
+    hds: clampHds(b.hds),
     updated_at: new Date().toISOString(),
   };
 

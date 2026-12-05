@@ -855,6 +855,42 @@ textarea.cc-note:focus {
   font-size: 13px;
   gap: 3px;
 }
+/* HDS = thanh trượt có chặn (0,5–1,5) chống gõ nhầm ×10. */
+.cc-hds-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.cc-hds-btn {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border, #d7dde5);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  font-size: 20px;
+  line-height: 1;
+  color: #2563eb;
+  cursor: pointer;
+  user-select: none;
+}
+.cc-hds-btn:active {
+  background: #eef3ff;
+}
+.cc-hds-range {
+  flex: 1 1 auto;
+  accent-color: #2563eb;
+  height: 24px;
+}
+.cc-hds-val {
+  flex: 0 0 auto;
+  min-width: 44px;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #0f2740;
+}
 
 .cc-dlg-overlay {
   position: fixed;

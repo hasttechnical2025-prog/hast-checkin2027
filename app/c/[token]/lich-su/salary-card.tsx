@@ -12,6 +12,16 @@ const groupInt = (s: string) => {
   return d ? Number(d).toLocaleString('vi-VN') : '';
 };
 
+// HDS = hệ số tháng (quanh 0,9–1,0). Dùng thanh trượt 0,5–1,5 bước 0,05 -> KHÔNG thể gõ nhầm 9 thay 0,9.
+const HDS_MIN = 0.5;
+const HDS_MAX = 1.5;
+const HDS_STEP = 0.05;
+const clampHds = (n: number) => {
+  if (!Number.isFinite(n)) return 1;
+  const stepped = Math.round(n / HDS_STEP) * HDS_STEP;
+  return Number(Math.min(HDS_MAX, Math.max(HDS_MIN, stepped)).toFixed(2));
+};
+
 // Khuyến cáo A — vàng cảnh báo, đủ răn đe.
 const DISCLAIMER = (
   <>
@@ -121,7 +131,8 @@ export default function SalaryCard({
       hoTroDienThoai: num(form.hoTroDienThoai),
       donGiaAnTrua: num(form.donGiaAnTrua),
       soNguoiPhuThuoc: num(form.soNguoiPhuThuoc),
-      hds: num(form.hds) || 1,
+      // HDS là thập phân -> KHÔNG dùng num() (num() bỏ dấu "." sẽ biến 0.9 thành 9). Dùng slider nên luôn hợp lệ.
+      hds: clampHds(Number(String(form.hds ?? '1').replace(',', '.'))),
     };
     try {
       const res = await fetch(`/api/c/${token}/salary`, {
@@ -142,6 +153,9 @@ export default function SalaryCard({
       setSaving(false);
     }
   }
+
+  const hdsNum = clampHds(Number(String(form.hds ?? '1').replace(',', '.')));
+  const setHds = (n: number) => setForm((s) => ({ ...s, hds: String(clampHds(n)) }));
 
   const r =
     data && data.profile.hasData
@@ -224,7 +238,7 @@ export default function SalaryCard({
             <h3 style={{ marginTop: 0 }}>Thông tin lương của tôi</h3>
             <div className="cc-salary-warn" style={{ marginBottom: 10 }}>{DISCLAIMER}</div>
             <div className="cc-salary-form">
-              {FIELDS.map((f) => (
+              {FIELDS.filter((f) => f.key !== 'hds').map((f) => (
                 <label key={f.key}>
                   {f.label} {f.hint && <span className="muted">({f.hint})</span>}
                   <input
@@ -236,6 +250,37 @@ export default function SalaryCard({
                   />
                 </label>
               ))}
+              <label>
+                HDS công ty <span className="muted">(hệ số tháng, 0,5–1,5)</span>
+                <div className="cc-hds-ctrl">
+                  <button
+                    type="button"
+                    className="cc-hds-btn"
+                    aria-label="Giảm HDS"
+                    onClick={() => setHds(hdsNum - HDS_STEP)}
+                  >
+                    −
+                  </button>
+                  <input
+                    type="range"
+                    className="cc-hds-range"
+                    min={HDS_MIN}
+                    max={HDS_MAX}
+                    step={HDS_STEP}
+                    value={hdsNum}
+                    onChange={(e) => setHds(Number(e.target.value))}
+                  />
+                  <button
+                    type="button"
+                    className="cc-hds-btn"
+                    aria-label="Tăng HDS"
+                    onClick={() => setHds(hdsNum + HDS_STEP)}
+                  >
+                    +
+                  </button>
+                  <span className="cc-hds-val">{hdsNum.toLocaleString('vi-VN')}</span>
+                </div>
+              </label>
             </div>
             {err && <p className="cc-salary-err">{err}</p>}
             <div className="cc-dlg-btns">
