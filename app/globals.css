@@ -980,6 +980,10 @@ textarea.cc-note:focus {
   padding: 22px;
   max-width: 340px;
   width: 100%;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   text-align: center;
   box-shadow: 0 20px 48px rgba(14, 23, 38, 0.22);
   animation: cc-dlg-pop 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
