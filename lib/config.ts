@@ -56,8 +56,8 @@ export async function getSystemConfig(): Promise<SystemConfig> {
     companyAddress: m.get('company_address') || '',
     salaryEstimateEnabled: m.get('salary_estimate_enabled') === 'true',
     taxLunchExempt: num('tax_lunch_exempt', 730000),
-    taxSelfDeduction: num('tax_self_deduction', 11000000),
-    taxDependentDeduction: num('tax_dependent_deduction', 4400000),
+    taxSelfDeduction: num('tax_self_deduction', 15500000), // NQ 110/2025/UBTVQH15 (từ 1/1/2026)
+    taxDependentDeduction: num('tax_dependent_deduction', 6200000), // NQ 110/2025/UBTVQH15
   };
 }
 

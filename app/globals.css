@@ -892,6 +892,76 @@ textarea.cc-note:focus {
   color: #0f2740;
 }
 
+/* Khối chú thích thuế TNCN (gập lại) — màu xanh thông tin, khác cảnh báo vàng. */
+.cc-tax-info {
+  margin-top: 10px;
+  border: 1px solid #cfe0ff;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #eef4ff;
+}
+.cc-tax-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: #1d4ed8;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cc-tax-toggle > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cc-tax-body {
+  padding: 2px 10px 10px;
+  border-top: 1px solid #cfe0ff;
+  color: #334155;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.cc-tax-list {
+  margin: 8px 0;
+  padding-left: 16px;
+}
+.cc-tax-list li {
+  margin-bottom: 4px;
+}
+.cc-tax-bracket-label {
+  margin: 6px 0 4px;
+  font-weight: 600;
+  color: #0f2740;
+}
+.cc-tax-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+.cc-tax-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid #dbe7fb;
+}
+.cc-tax-table td:last-child {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cc-tax-table tr:last-child td {
+  border-bottom: 0;
+}
+.cc-tax-note {
+  margin: 6px 0 0;
+  font-size: 10.5px;
+  color: #64748b;
+}
+
 .cc-dlg-overlay {
   position: fixed;
   inset: 0;

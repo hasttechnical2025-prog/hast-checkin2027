@@ -51,17 +51,33 @@ export const EMPTY_PROFILE: SalaryProfile = {
   hds: 1,
 };
 
-// Thuế TNCN tháng — biểu lũy tiến 7 bậc (công thức rút gọn). Nếu luật đổi bậc, sửa ở đây.
+// ====== BIỂU THUẾ TNCN (theo tháng) — NGUỒN CHÂN LÝ DUY NHẤT ======
+// Dùng cho cả hàm tính (pitMonthly) lẫn bảng hiển thị trong app -> không bao giờ lệch.
+// LUẬT ĐỔI BẬC: chỉ sửa PIT_BRACKETS + PIT_LABEL ở đây rồi deploy.
+// Hiện hành: biểu 5 bậc, kỳ tính thuế 2026 (Luật Thuế TNCN 109/2025/QH15 — rút 7 bậc còn 5,
+// bỏ mức 15% và 25%). sub = số trừ rút gọn của lũy tiến từng phần.
+export interface PitBracket {
+  upTo: number | null; // trần TN tính thuế/tháng (đồng); null = bậc cao nhất
+  rate: number; // thuế suất
+  sub: number; // số trừ rút gọn
+}
+export const PIT_BRACKETS: PitBracket[] = [
+  { upTo: 10_000_000, rate: 0.05, sub: 0 },
+  { upTo: 30_000_000, rate: 0.1, sub: 500_000 },
+  { upTo: 60_000_000, rate: 0.2, sub: 3_500_000 },
+  { upTo: 100_000_000, rate: 0.3, sub: 9_500_000 },
+  { upTo: null, rate: 0.35, sub: 14_500_000 },
+];
+export const PIT_LABEL = 'Biểu 5 bậc — kỳ tính thuế 2026 (Luật 109/2025/QH15)';
+
+// Thuế TNCN tháng — lũy tiến từng phần, tính từ PIT_BRACKETS (công thức rút gọn).
 export function pitMonthly(taxable: number): number {
   const t = Math.max(0, taxable);
   if (t <= 0) return 0;
-  if (t <= 5_000_000) return t * 0.05;
-  if (t <= 10_000_000) return t * 0.1 - 250_000;
-  if (t <= 18_000_000) return t * 0.15 - 750_000;
-  if (t <= 32_000_000) return t * 0.2 - 1_650_000;
-  if (t <= 52_000_000) return t * 0.25 - 3_250_000;
-  if (t <= 80_000_000) return t * 0.3 - 5_850_000;
-  return t * 0.35 - 9_850_000;
+  for (const b of PIT_BRACKETS) {
+    if (b.upTo === null || t <= b.upTo) return t * b.rate - b.sub;
+  }
+  return 0; // không tới được (bậc cuối upTo=null đã bắt mọi giá trị)
 }
 
 // Tính lương dự tính tới hôm nay. Khoản theo công dùng công thực tế; khoản cố định

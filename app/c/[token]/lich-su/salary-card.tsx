@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Icon } from '@/app/_components/icons';
-import { computeSalary, type SalaryInputs, type SalaryTax } from '@/lib/salary';
+import { computeSalary, PIT_BRACKETS, PIT_LABEL, type SalaryInputs, type SalaryTax } from '@/lib/salary';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const vnd = (n: number) => Math.round(n).toLocaleString('vi-VN') + 'đ';
@@ -20,6 +20,16 @@ const clampHds = (n: number) => {
   if (!Number.isFinite(n)) return 1;
   const stepped = Math.round(n / HDS_STEP) * HDS_STEP;
   return Number(Math.min(HDS_MAX, Math.max(HDS_MIN, stepped)).toFixed(2));
+};
+
+// Nhãn khoảng thu nhập của từng bậc thuế, render từ PIT_BRACKETS (nguồn chân lý).
+const trieu = (n: number) => (n / 1_000_000).toLocaleString('vi-VN');
+const bracketLabel = (i: number) => {
+  const b = PIT_BRACKETS[i];
+  const prev = i > 0 ? PIT_BRACKETS[i - 1].upTo : 0;
+  if (i === 0 && b.upTo != null) return `Đến ${trieu(b.upTo)} triệu`;
+  if (b.upTo == null) return `Trên ${trieu(prev ?? 0)} triệu`;
+  return `Trên ${trieu(prev ?? 0)} – ${trieu(b.upTo)} triệu`;
 };
 
 // Khuyến cáo A — vàng cảnh báo, đủ răn đe.
@@ -76,6 +86,7 @@ export default function SalaryCard({
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const [taxInfoOpen, setTaxInfoOpen] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -282,6 +293,56 @@ export default function SalaryCard({
                 </div>
               </label>
             </div>
+
+            <div className="cc-tax-info">
+              <button
+                type="button"
+                className="cc-tax-toggle"
+                onClick={() => setTaxInfoOpen((o) => !o)}
+                aria-expanded={taxInfoOpen}
+              >
+                <span>
+                  <Icon name="info" size={14} /> Thuế TNCN được tính thế nào?
+                </span>
+                <Icon name={taxInfoOpen ? 'chevUp' : 'chevDown'} size={16} />
+              </button>
+              {taxInfoOpen && (
+                <div className="cc-tax-body">
+                  <ul className="cc-tax-list">
+                    <li>
+                      Thu nhập chịu thuế = tổng lương − BHXH/BHYT/BHTN (10,5%) − phần ăn trưa được miễn (tối đa{' '}
+                      {vnd(data?.tax.lunchExempt ?? 730000)}/tháng).
+                    </li>
+                    <li>
+                      Trừ giảm trừ gia cảnh: bản thân {vnd(data?.tax.selfDeduction ?? 15500000)} + mỗi người phụ thuộc{' '}
+                      {vnd(data?.tax.dependentDeduction ?? 6200000)}.
+                    </li>
+                    <li>Phần còn lại áp biểu thuế lũy tiến bên dưới.</li>
+                    <li>
+                      App ước tính theo <b>từng tháng</b>; phòng lương có thể tính lũy kế cả năm nên thuế thực tế có thể
+                      lệch đôi chút.
+                    </li>
+                  </ul>
+                  <div className="cc-tax-bracket-label">{PIT_LABEL}</div>
+                  <table className="cc-tax-table">
+                    <tbody>
+                      {PIT_BRACKETS.map((b, i) => (
+                        <tr key={i}>
+                          <td>{bracketLabel(i)}</td>
+                          <td>{Math.round(b.rate * 100)}%</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="cc-tax-note">
+                    * “Lũy tiến từng phần”: mỗi bậc chỉ tính trên phần thu nhập rơi vào bậc đó, không phải cả số nhân một
+                    thuế suất.
+                  </p>
+                  <p className="cc-tax-note">* Biểu thuế có thể thay đổi theo quy định hiện hành.</p>
+                </div>
+              )}
+            </div>
+
             {err && <p className="cc-salary-err">{err}</p>}
             <div className="cc-dlg-btns">
               <button className="btn" disabled={saving} onClick={save}>
