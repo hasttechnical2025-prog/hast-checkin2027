@@ -140,9 +140,9 @@ export default function ConfigAdmin({
         </p>
       </div>
 
-      <div className="card hide-mobile" style={{ marginBottom: 14 }}>
+      <div className="card" style={{ marginBottom: 14 }}>
         <h3 style={{ marginTop: 0 }}>Thuế TNCN — tham số “Lương dự tính”</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+        <div className="admin-tax-grid">
           <label>Miễn thuế ăn trưa / tháng
             <input className="field" type="number" value={c.tax_lunch_exempt ?? ''} onChange={(e) => set('tax_lunch_exempt', e.target.value)} placeholder="1200000" />
           </label>

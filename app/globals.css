@@ -3456,6 +3456,13 @@ table.nscl-grid {
   gap: 10px;
 }
 
+/* Lưới tham số thuế (card "Lương dự tính"): PC 2 cột, mobile 1 cột (xem @media). */
+.admin-tax-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
 /* Chuẩn màu PC cho TBP + Admin: canvas = slate-200 để thẻ/bảng TRẮNG đè lên nổi rõ.
    KHÔNG đụng body chung -> màn CBNV /c giữ nguyên. */
 .tbp-page,
@@ -3823,6 +3830,10 @@ table.nscl-grid {
 
   /* Form thêm/sửa nhân viên -> 1 cột cho dễ nhập; ẩn nút chỉ-cho-PC */
   .emp-form-grid {
+    grid-template-columns: 1fr;
+  }
+  /* Tham số thuế trên mobile -> 1 cột cho thoáng (nhãn dài không bị chật) */
+  .admin-tax-grid {
     grid-template-columns: 1fr;
   }
   .hide-mobile {
