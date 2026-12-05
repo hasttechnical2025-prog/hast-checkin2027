@@ -121,6 +121,26 @@ export default function ConfigAdmin({
             ⚠️ Đang BẬT: mọi thiết bị đăng nhập sẽ tự được duyệt (tạm bỏ chống chấm hộ). <b>Tự động TẮT sau 30 phút</b> kể từ lúc bấm Lưu (phòng khi quên tắt). CHỈ bật khi đang đăng ký máy cho nhân viên.
           </p>
         )}
+        <label style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 8 }}>
+          <input type="checkbox" checked={bool('salary_estimate_enabled')} onChange={(e) => set('salary_estimate_enabled', e.target.checked ? 'true' : 'false')} />
+          Bật chức năng “Lương dự tính” (CBNV tự tính tham khảo)
+        </label>
+      </div>
+
+      <div className="card hide-mobile" style={{ marginBottom: 14 }}>
+        <h3 style={{ marginTop: 0 }}>Thuế TNCN — tham số “Lương dự tính”</h3>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+          <label>Miễn thuế ăn trưa / tháng
+            <input className="field" type="number" value={c.tax_lunch_exempt ?? ''} onChange={(e) => set('tax_lunch_exempt', e.target.value)} placeholder="730000" />
+          </label>
+          <label>Giảm trừ bản thân
+            <input className="field" type="number" value={c.tax_self_deduction ?? ''} onChange={(e) => set('tax_self_deduction', e.target.value)} placeholder="11000000" />
+          </label>
+          <label>Giảm trừ / người phụ thuộc
+            <input className="field" type="number" value={c.tax_dependent_deduction ?? ''} onChange={(e) => set('tax_dependent_deduction', e.target.value)} placeholder="4400000" />
+          </label>
+        </div>
+        <p className="muted" style={{ marginTop: 8 }}>Từ 1/1/2027: miễn thuế phụ cấp ăn trưa có thể nâng lên 1.200.000đ.</p>
       </div>
 
       <div className="card hide-mobile" style={{ marginBottom: 14 }}>

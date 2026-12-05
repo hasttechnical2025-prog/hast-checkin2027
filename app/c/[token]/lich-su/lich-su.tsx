@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link';
 import { Icon } from '@/app/_components/icons';
 import type { MonthData, DayRow } from '@/lib/month';
+import SalaryCard from './salary-card';
 
 type JType = 'phep' | 'om' | 'khac';
 type JBuoi = 'ca_ngay' | 'sang' | 'chieu';
@@ -39,11 +40,13 @@ export default function LichSu({
   employee,
   data,
   maxIdx,
+  salaryEnabled = false,
 }: {
   token: string;
   employee: { name: string; maNv: string };
   data: MonthData;
   maxIdx: number; // tháng hiện tại (year*12+month) — không cho xem quá mốc này
+  salaryEnabled?: boolean;
 }) {
   const initialIdx = data.year * 12 + data.month;
 
@@ -335,6 +338,8 @@ export default function LichSu({
           <div className="l">Không chấm</div>
         </div>
       </div>
+
+      {salaryEnabled && <SalaryCard token={token} year={view.year} month={view.month} />}
 
       <div className="hist-filter">
         <button type="button" className={filter === 'todo' ? 'active' : ''} onClick={() => setFilter('todo')}>

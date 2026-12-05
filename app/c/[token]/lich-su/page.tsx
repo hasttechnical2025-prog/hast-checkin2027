@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { buildMonthData } from '@/lib/month';
 import { vnNow } from '@/lib/attendance';
 import { resolveViewMonth } from '@/lib/view-month';
+import { getSystemConfig } from '@/lib/config';
 import LichSu from './lich-su';
 
 export const dynamic = 'force-dynamic';
@@ -35,6 +36,7 @@ export default async function LichSuPage({
   const { year, month, curIdx } = resolveViewMonth(m, curY, curM, curDay);
 
   const data = await buildMonthData(emp!.id, emp!.ngay_vao_lam ?? null, year, month);
+  const cfg = await getSystemConfig();
 
   // maxIdx = tháng hiện tại (giờ VN) — client dùng để chặn sang tháng tương lai.
   const maxIdx = curIdx;
@@ -45,6 +47,7 @@ export default async function LichSuPage({
       employee={{ name: emp!.name, maNv: emp!.ma_nv }}
       data={data}
       maxIdx={maxIdx}
+      salaryEnabled={cfg.salaryEstimateEnabled}
     />
   );
 }

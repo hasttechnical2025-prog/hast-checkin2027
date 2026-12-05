@@ -726,6 +726,107 @@ textarea.cc-note:focus {
   border-right-color: var(--accent);
 }
 
+/* === Lương dự tính (CBNV) === */
+.cc-salary {
+  margin-top: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fff;
+  padding: 12px 14px;
+}
+.cc-salary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cc-salary-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--accent);
+}
+.cc-salary-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  appearance: none;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  color: var(--accent);
+  cursor: pointer;
+}
+/* Khối khuyến cáo — vàng cảnh báo, viền trái đậm (đủ răn đe) */
+.cc-salary-warn {
+  margin: 10px 0;
+  padding: 9px 11px;
+  background: #fef3cd;
+  border: 1px solid #f6d26a;
+  border-left: 4px solid #e0a800;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: #7a5b00;
+  line-height: 1.45;
+}
+.cc-salary-prog {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.cc-salary-prog span {
+  font-style: italic;
+}
+.cc-salary-rows {
+  display: flex;
+  flex-direction: column;
+}
+.cc-salary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+  padding: 5px 0;
+  border-bottom: 1px dashed var(--border);
+}
+.cc-salary-row.is-strong {
+  font-weight: 700;
+  border-bottom: 1px solid var(--border);
+}
+.cc-salary-net {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ecfdf3;
+  border: 1px solid #abefc6;
+}
+.cc-salary-net b {
+  font-size: 18px;
+  color: #067647;
+}
+.cc-salary-err {
+  color: var(--err);
+  font-size: 13px;
+}
+.cc-salary-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cc-salary-form label {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  gap: 3px;
+}
+
 .cc-dlg-overlay {
   position: fixed;
   inset: 0;

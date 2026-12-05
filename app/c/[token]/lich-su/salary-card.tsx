@@ -1,0 +1,218 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { Icon } from '@/app/_components/icons';
+import { computeSalary, type SalaryInputs, type SalaryTax } from '@/lib/salary';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const vnd = (n: number) => Math.round(n).toLocaleString('vi-VN') + 'đ';
+
+// Khuyến cáo A — hiển thị nổi bật (vàng cảnh báo).
+const DISCLAIMER = (
+  <>
+    ⚠️ Bảng tính <b>tham khảo cá nhân</b>, do chính bạn nhập và tự chịu trách nhiệm.{' '}
+    <b>KHÔNG phải lương chính thức</b> theo quy chế công ty; <b>không dùng làm căn cứ khiếu nại, tranh chấp hay kiện tụng</b>.
+  </>
+);
+
+interface ClientProfile {
+  luongCoBan: number;
+  luongViTri: number;
+  nsclGoc: number;
+  hoTroDienThoai: number;
+  donGiaAnTrua: number;
+  soNguoiPhuThuoc: number;
+  hds: number;
+  hasData: boolean;
+}
+interface ApiData {
+  inputs: SalaryInputs;
+  profile: ClientProfile;
+  tax: SalaryTax;
+}
+
+const FIELDS: { key: keyof ClientProfile; label: string; hint?: string }[] = [
+  { key: 'luongCoBan', label: 'Lương cơ bản (tháng)' },
+  { key: 'luongViTri', label: 'Lương vị trí (tháng)' },
+  { key: 'nsclGoc', label: 'Lương NSCL gốc (tháng)' },
+  { key: 'hoTroDienThoai', label: 'Hỗ trợ điện thoại' },
+  { key: 'donGiaAnTrua', label: 'Đơn giá ăn trưa / ngày' },
+  { key: 'soNguoiPhuThuoc', label: 'Số người phụ thuộc' },
+  { key: 'hds', label: 'HDS công ty', hint: 'mặc định 1.0' },
+];
+
+export default function SalaryCard({ token, year, month }: { token: string; year: number; month: number }) {
+  const [data, setData] = useState<ApiData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setErr(null);
+    try {
+      const res = await fetch(`/api/c/${token}/salary?m=${year}-${pad(month)}`);
+      if (!res.ok) {
+        setErr('Chưa tải được dữ liệu lương.');
+        setData(null);
+        return;
+      }
+      setData((await res.json()) as ApiData);
+    } catch {
+      setErr('Lỗi mạng.');
+      setData(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [token, year, month]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  function openForm() {
+    if (!data) return;
+    const p = data.profile;
+    setForm({
+      luongCoBan: String(p.luongCoBan || ''),
+      luongViTri: String(p.luongViTri || ''),
+      nsclGoc: String(p.nsclGoc || ''),
+      hoTroDienThoai: String(p.hoTroDienThoai || ''),
+      donGiaAnTrua: String(p.donGiaAnTrua || ''),
+      soNguoiPhuThuoc: String(p.soNguoiPhuThuoc || 0),
+      hds: String(p.hds || 1),
+    });
+    setOpen(true);
+  }
+
+  async function save() {
+    setSaving(true);
+    setErr(null);
+    try {
+      const res = await fetch(`/api/c/${token}/salary`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || j?.error) {
+        setErr(j?.error || 'Lưu thất bại.');
+        return;
+      }
+      setData((prev) => (prev ? { ...prev, profile: j.profile as ClientProfile } : prev));
+      setOpen(false);
+    } catch {
+      setErr('Lỗi mạng khi lưu.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const r =
+    data && data.profile.hasData
+      ? computeSalary(
+          {
+            luongCoBan: data.profile.luongCoBan,
+            luongViTri: data.profile.luongViTri,
+            nsclGoc: data.profile.nsclGoc,
+            hoTroDienThoai: data.profile.hoTroDienThoai,
+            donGiaAnTrua: data.profile.donGiaAnTrua,
+            soNguoiPhuThuoc: data.profile.soNguoiPhuThuoc,
+            hds: data.profile.hds,
+          },
+          data.tax,
+          data.inputs,
+        )
+      : null;
+
+  return (
+    <div className="cc-salary">
+      <div className="cc-salary-head">
+        <div className="cc-salary-title">
+          <Icon name="sheet" size={16} /> Lương dự tính · T{pad(month)}/{year}
+        </div>
+        {data && (
+          <button className="cc-salary-edit" onClick={openForm}>
+            <Icon name="pencil" size={14} /> {data.profile.hasData ? 'Sửa' : 'Nhập'} thông tin
+          </button>
+        )}
+      </div>
+
+      <div className="cc-salary-warn">{DISCLAIMER}</div>
+
+      {loading ? (
+        <p className="muted" style={{ textAlign: 'center', padding: '8px 0' }}>Đang tính…</p>
+      ) : err ? (
+        <p className="cc-salary-err">{err}</p>
+      ) : !data?.profile.hasData ? (
+        <p className="muted" style={{ padding: '4px 0' }}>
+          Chưa có thông tin lương. Bấm <b>“Nhập thông tin”</b> để xem lương dự tính của bạn.
+        </p>
+      ) : r ? (
+        <>
+          <div className="cc-salary-prog">
+            Đã làm <b>{r.congThucTe}</b> / {r.congChuan} ngày công {r.ratio < 1 && <span>(lũy tiến tới hôm nay)</span>}
+          </div>
+          <div className="cc-salary-rows">
+            <Row l="Lương cơ bản" v={r.coBan} />
+            <Row l="Lương vị trí" v={r.viTri} />
+            <Row l="Lương NSCL" v={r.nscl} />
+            <Row l="Lương ngày nghỉ phép/lễ" v={r.nghiPhepLe} />
+            <Row l="Hỗ trợ ăn trưa" v={r.anTrua} />
+            <Row l="Hỗ trợ điện thoại" v={r.dienThoai} />
+            <Row l="Tổng lương (gộp)" v={r.gross} strong />
+            <Row l="Trừ BHXH/BHYT/BHTN (10.5%)" v={-r.bh} />
+            <Row l="Thuế TNCN (ước tính)" v={-r.thue} />
+          </div>
+          <div className="cc-salary-net">
+            <span>Còn nhận (dự tính)</span>
+            <b>{vnd(r.net)}</b>
+          </div>
+        </>
+      ) : null}
+
+      {open && (
+        <div className="cc-dlg-overlay">
+          <div className="cc-dlg" style={{ textAlign: 'left', maxWidth: 380 }} onClick={(e) => e.stopPropagation()}>
+            <h3 style={{ marginTop: 0 }}>Thông tin lương của tôi</h3>
+            <div className="cc-salary-warn" style={{ marginBottom: 10 }}>{DISCLAIMER}</div>
+            <div className="cc-salary-form">
+              {FIELDS.map((f) => (
+                <label key={f.key}>
+                  {f.label} {f.hint && <span className="muted">({f.hint})</span>}
+                  <input
+                    className="field"
+                    type="number"
+                    inputMode="decimal"
+                    value={form[f.key] ?? ''}
+                    onChange={(e) => setForm((s) => ({ ...s, [f.key]: e.target.value }))}
+                  />
+                </label>
+              ))}
+            </div>
+            {err && <p className="cc-salary-err">{err}</p>}
+            <div className="cc-dlg-btns">
+              <button className="btn" disabled={saving} onClick={save}>
+                {saving ? 'Đang lưu…' : 'Lưu'}
+              </button>
+              <button className="btn cc-btn-ghost" disabled={saving} onClick={() => setOpen(false)}>
+                Hủy
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Row({ l, v, strong }: { l: string; v: number; strong?: boolean }) {
+  return (
+    <div className={`cc-salary-row${strong ? ' is-strong' : ''}`}>
+      <span>{l}</span>
+      <span>{vnd(v)}</span>
+    </div>
+  );
+}

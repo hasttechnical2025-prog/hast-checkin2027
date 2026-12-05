@@ -19,6 +19,10 @@ export interface SystemConfig {
   gpsExpireMs: number;
   companyName: string;
   companyAddress: string;
+  salaryEstimateEnabled: boolean;  // công tắc "Lương dự tính" (CBNV)
+  taxLunchExempt: number;          // miễn thuế ăn trưa/tháng
+  taxSelfDeduction: number;        // giảm trừ bản thân
+  taxDependentDeduction: number;   // giảm trừ / người phụ thuộc
 }
 
 /** Đọc cấu hình hệ thống từ chamcong_system_config (server, service role). */
@@ -50,6 +54,10 @@ export async function getSystemConfig(): Promise<SystemConfig> {
     gpsExpireMs: num('gps_expire_ms', 60000),
     companyName: m.get('company_name') || 'Chấm Công',
     companyAddress: m.get('company_address') || '',
+    salaryEstimateEnabled: m.get('salary_estimate_enabled') === 'true',
+    taxLunchExempt: num('tax_lunch_exempt', 730000),
+    taxSelfDeduction: num('tax_self_deduction', 11000000),
+    taxDependentDeduction: num('tax_dependent_deduction', 4400000),
   };
 }
 
