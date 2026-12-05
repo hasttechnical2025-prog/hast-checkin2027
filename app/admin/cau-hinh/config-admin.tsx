@@ -125,6 +125,19 @@ export default function ConfigAdmin({
           <input type="checkbox" checked={bool('salary_estimate_enabled')} onChange={(e) => set('salary_estimate_enabled', e.target.checked ? 'true' : 'false')} />
           Bật chức năng “Lương dự tính” (CBNV tự tính tham khảo)
         </label>
+
+        <label style={{ display: 'block', marginTop: 12 }}>Khóa lịch sử trước tháng (YYYY-MM)
+          <input
+            className="field"
+            value={c.history_min_month || ''}
+            onChange={(e) => set('history_min_month', e.target.value.trim())}
+            placeholder="để trống = không giới hạn (đang test)"
+          />
+        </label>
+        <p className="muted" style={{ marginTop: 6 }}>
+          CBNV &amp; TBP không xem/cuộn được các tháng <b>trước</b> mốc này (Admin xem thoải mái). Go-live điền <b>2027-01</b>;
+          để trống khi còn test. Sai định dạng (khác <code>YYYY-MM</code>) sẽ bị bỏ qua = không giới hạn.
+        </p>
       </div>
 
       <div className="card hide-mobile" style={{ marginBottom: 14 }}>

@@ -35,21 +35,24 @@ export default function TbpHeader({
   departments,
   seeAll,
   defaultDept,
+  minMonth = null,
 }: {
   departments: string[];
   seeAll: boolean;
   defaultDept: string;
+  minMonth?: string | null; // mốc SÀN "YYYY-MM" khóa lịch sử (null = không giới hạn / Admin)
 }) {
   const pathname = usePathname();
   const sp = useSearchParams();
   const router = useRouter();
 
   const vn = new Date(Date.now() + 7 * 3600 * 1000);
-  const { year, month, idx, curIdx } = resolveViewMonth(
+  const { year, month, idx, curIdx, minIdx } = resolveViewMonth(
     sp.get('m'),
     vn.getUTCFullYear(),
     vn.getUTCMonth() + 1,
     vn.getUTCDate(),
+    minMonth,
   );
 
   // Param phòng trên URL: null = chưa chọn (dùng mặc định theo vai); 'all' = tất cả; còn lại = tên phòng.
@@ -60,7 +63,7 @@ export default function TbpHeader({
 
   const isNscl = pathname.startsWith('/tbp/nscl');
   const base = isNscl ? '/tbp/nscl' : '/tbp';
-  const prevHref = mkHref(base, idx - 1, deptParam);
+  const prevHref = idx - 1 >= minIdx ? mkHref(base, idx - 1, deptParam) : null;
   const nextHref = idx + 1 <= curIdx ? mkHref(base, idx + 1, deptParam) : null;
 
   const showDept = seeAll && departments.length > 1;
@@ -94,9 +97,15 @@ export default function TbpHeader({
         )}
 
         <div className="ls-nav">
-          <Link href={prevHref} className="ls-navbtn" aria-label="Tháng trước">
-            <NavIcon name="chevLeft" />
-          </Link>
+          {prevHref ? (
+            <Link href={prevHref} className="ls-navbtn" aria-label="Tháng trước">
+              <NavIcon name="chevLeft" />
+            </Link>
+          ) : (
+            <span className="ls-navbtn disabled">
+              <Icon name="chevLeft" size={18} />
+            </span>
+          )}
           <div className="ls-month">
             Tháng {month}/{year}
           </div>

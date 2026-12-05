@@ -21,6 +21,7 @@ export interface SystemConfig {
   companyName: string;
   companyAddress: string;
   salaryEstimateEnabled: boolean;  // công tắc "Lương dự tính" (CBNV)
+  historyMinMonth: string | null;  // mốc SÀN "YYYY-MM" khóa lịch sử CBNV/TBP (go-live); null = không giới hạn
   taxLunchExempt: number;          // miễn thuế ăn trưa/tháng
   taxSelfDeduction: number;        // giảm trừ bản thân
   taxDependentDeduction: number;   // giảm trừ / người phụ thuộc
@@ -56,6 +57,9 @@ export async function getSystemConfig(): Promise<SystemConfig> {
     companyName: m.get('company_name') || 'Chấm Công',
     companyAddress: m.get('company_address') || '',
     salaryEstimateEnabled: m.get('salary_estimate_enabled') === 'true',
+    historyMinMonth: /^\d{4}-\d{2}$/.test(m.get('history_min_month') || '')
+      ? (m.get('history_min_month') as string)
+      : null,
     taxLunchExempt: num('tax_lunch_exempt', DEFAULT_LUNCH_EXEMPT), // NĐ 253/2026/NĐ-CP (từ 1/7/2026)
     taxSelfDeduction: num('tax_self_deduction', DEFAULT_SELF_DEDUCTION), // NQ 110/2025/UBTVQH15 (từ 1/1/2026)
     taxDependentDeduction: num('tax_dependent_deduction', DEFAULT_DEPENDENT_DEDUCTION), // NQ 110/2025/UBTVQH15

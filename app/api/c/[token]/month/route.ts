@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { buildMonthData } from '@/lib/month';
 import { vnNow } from '@/lib/attendance';
+import { getSystemConfig } from '@/lib/config';
+import { monthToIdx } from '@/lib/view-month';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -28,15 +30,23 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
   const now = vnNow();
   const curY = Number(now.dateStr.slice(0, 4));
   const curM = Number(now.dateStr.slice(5, 7));
+  // Mốc SÀN khóa lịch sử (go-live): CBNV không được xem tháng trước mốc này (nguồn chân lý).
+  const cfg = await getSystemConfig();
+  const floorIdx = monthToIdx(cfg.historyMinMonth);
   let year = curY;
   let month = curM;
   if (/^\d{4}-\d{2}$/.test(m)) {
     const y = Number(m.slice(0, 4));
     const mo = Number(m.slice(5, 7));
-    if (mo >= 1 && mo <= 12 && y * 12 + mo <= curY * 12 + curM) {
-      year = y;
-      month = mo;
+    const cand = y * 12 + mo;
+    if (mo < 1 || mo > 12 || cand > curY * 12 + curM) {
+      return NextResponse.json({ error: 'out_of_range' }, { status: 400 });
     }
+    if (floorIdx !== null && cand < floorIdx) {
+      return NextResponse.json({ error: 'locked' }, { status: 403 });
+    }
+    year = y;
+    month = mo;
   }
 
   const data = await buildMonthData(emp.id as number, emp.ngay_vao_lam ?? null, year, month);

@@ -2,6 +2,7 @@ import { getStaffSession } from '@/lib/auth';
 import { buildNsclData } from '@/lib/nscl';
 import { vnNow } from '@/lib/attendance';
 import { resolveViewMonth } from '@/lib/view-month';
+import { getSystemConfig } from '@/lib/config';
 import NsclGrid from './nscl-grid';
 
 export const dynamic = 'force-dynamic';
@@ -17,15 +18,18 @@ export default async function NsclPage({ searchParams }: { searchParams: Promise
   }
 
   const { m, dept } = await searchParams;
+  const isAdmin = staff.role === 'admin';
+  // Khóa lịch sử go-live: TBP bị chặn theo historyMinMonth; Admin xem thoải mái (null).
+  const cfg = await getSystemConfig();
   const now = vnNow();
   const { year, month } = resolveViewMonth(
     m,
     Number(now.dateStr.slice(0, 4)),
     Number(now.dateStr.slice(5, 7)),
     Number(now.dateStr.slice(8, 10)),
+    isAdmin ? null : cfg.historyMinMonth,
   );
 
-  const isAdmin = staff.role === 'admin';
   const seeAll = isAdmin || staff.viewAll;
   const visibleDepts = seeAll ? null : [staff.department as string];
   const editorDept = isAdmin ? null : (staff.department as string | null);

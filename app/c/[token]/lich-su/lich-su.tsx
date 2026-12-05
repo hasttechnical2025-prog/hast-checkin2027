@@ -40,12 +40,14 @@ export default function LichSu({
   employee,
   data,
   maxIdx,
+  minIdx = 0,
   salaryEnabled = false,
 }: {
   token: string;
   employee: { name: string; maNv: string };
   data: MonthData;
   maxIdx: number; // tháng hiện tại (year*12+month) — không cho xem quá mốc này
+  minIdx?: number; // mốc SÀN (year*12+month) — không cho lùi trước; 0 = không giới hạn
   salaryEnabled?: boolean;
 }) {
   const initialIdx = data.year * 12 + data.month;
@@ -90,10 +92,10 @@ export default function LichSu({
   const prefetch = useCallback(
     (center: number) => {
       [center - 1, center + 1].forEach((n) => {
-        if (n <= maxIdx && !cacheRef.current.has(n)) void fetchMonth(n);
+        if (n <= maxIdx && n >= minIdx && !cacheRef.current.has(n)) void fetchMonth(n);
       });
     },
-    [fetchMonth, maxIdx],
+    [fetchMonth, maxIdx, minIdx],
   );
 
   useEffect(() => {
@@ -102,7 +104,7 @@ export default function LichSu({
 
   const go = useCallback(
     async (target: number, dir: 'prev' | 'next') => {
-      if (target > maxIdx) return;
+      if (target > maxIdx || target < minIdx) return;
       const cached = cacheRef.current.get(target);
       if (cached) {
         setView(cached);
@@ -128,11 +130,12 @@ export default function LichSu({
       }
       prefetch(target);
     },
-    [fetchMonth, prefetch, maxIdx, token],
+    [fetchMonth, prefetch, maxIdx, minIdx, token],
   );
 
   const s = view.summary;
   const canNext = idx < maxIdx;
+  const canPrev = idx > minIdx;
 
   // "Cần giải trình" = ngày có công B/D (hoặc đã có lý do) mà CHƯA được Đồng ý.
   const needsJust = (d: DayRow) =>
@@ -286,15 +289,21 @@ export default function LichSu({
       </div>
 
       <div className="ls-nav">
-        <button
-          type="button"
-          className="ls-navbtn"
-          onClick={() => go(idx - 1, 'prev')}
-          disabled={pending !== null}
-          aria-label="Tháng trước"
-        >
-          {pending === 'prev' ? <span className="nav-spinner" aria-hidden /> : <Icon name="chevLeft" size={18} />}
-        </button>
+        {canPrev ? (
+          <button
+            type="button"
+            className="ls-navbtn"
+            onClick={() => go(idx - 1, 'prev')}
+            disabled={pending !== null}
+            aria-label="Tháng trước"
+          >
+            {pending === 'prev' ? <span className="nav-spinner" aria-hidden /> : <Icon name="chevLeft" size={18} />}
+          </button>
+        ) : (
+          <span className="ls-navbtn disabled">
+            <Icon name="chevLeft" size={18} />
+          </span>
+        )}
         <div className="ls-month">
           Tháng {view.month}/{view.year}
         </div>

@@ -4,7 +4,7 @@ import { getStaffSession } from '@/lib/auth';
 import SignOutButton from '@/app/_components/SignOutButton';
 import RememberGuard from '@/app/_components/RememberGuard';
 import { Icon } from '@/app/_components/icons';
-import { getDepartments } from '@/lib/config';
+import { getDepartments, getSystemConfig } from '@/lib/config';
 import StickyTop from './StickyTop';
 import TbpHeader from './tbp-header';
 
@@ -18,6 +18,9 @@ export default async function TbpLayout({ children }: { children: React.ReactNod
   const departments = seeAll ? await getDepartments() : [];
   // Mặc định khi chưa chọn phòng: Admin = tất cả (''); view_all = phòng của chính mình.
   const defaultDept = staff && staff.role !== 'admin' ? staff.department || '' : '';
+  // Khóa lịch sử go-live: TBP bị chặn theo historyMinMonth; Admin xem thoải mái (null).
+  const cfg = await getSystemConfig();
+  const minMonth = staff?.role === 'admin' ? null : cfg.historyMinMonth;
 
   return (
     <main className="tbp-page">
@@ -48,7 +51,7 @@ export default async function TbpLayout({ children }: { children: React.ReactNod
         )}
 
         <Suspense fallback={<div className="tbp-headrow" />}>
-          <TbpHeader departments={departments} seeAll={seeAll} defaultDept={defaultDept} />
+          <TbpHeader departments={departments} seeAll={seeAll} defaultDept={defaultDept} minMonth={minMonth} />
         </Suspense>
       </StickyTop>
 
