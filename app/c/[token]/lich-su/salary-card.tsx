@@ -311,16 +311,17 @@ export default function SalaryCard({
                   <ul className="cc-tax-list">
                     <li>
                       Thu nhập chịu thuế = tổng lương − BHXH/BHYT/BHTN (10,5%) − phần ăn trưa được miễn (tối đa{' '}
-                      {vnd(data?.tax.lunchExempt ?? 730000)}/tháng).
+                      {vnd(data?.tax.lunchExempt ?? 730000)}/tháng theo Thông tư 26/2016/TT-BLĐTBXH, miễn thuế theo Thông
+                      tư 111/2013/TT-BTC).
                     </li>
                     <li>
                       Trừ giảm trừ gia cảnh: bản thân {vnd(data?.tax.selfDeduction ?? 15500000)} + mỗi người phụ thuộc{' '}
-                      {vnd(data?.tax.dependentDeduction ?? 6200000)}.
+                      {vnd(data?.tax.dependentDeduction ?? 6200000)} (Nghị quyết 110/2025/UBTVQH15, áp dụng từ 1/1/2026).
                     </li>
                     <li>Phần còn lại áp biểu thuế lũy tiến bên dưới.</li>
                     <li>
-                      App ước tính theo <b>từng tháng</b>; phòng lương có thể tính lũy kế cả năm nên thuế thực tế có thể
-                      lệch đôi chút.
+                      App ước tính dựa trên số liệu bạn đã nhập; thu nhập khác ngoài bảng lương (thưởng, phụ cấp…) hoặc
+                      cách tính lũy kế cả năm sẽ làm mức thuế thực tế thay đổi.
                     </li>
                   </ul>
                   <div className="cc-tax-bracket-label">{PIT_LABEL}</div>
