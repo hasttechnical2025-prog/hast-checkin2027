@@ -19,7 +19,7 @@ Chạy **song song, độc lập** với app 2026 cũ (`D:\Claude Code\_github\h
 
 | Bước | Nội dung | Trạng thái |
 |---|---|---|
-| **1** | Supabase mới + schema sạch (`supabase/migrations/` — `0001`→`0014`) | ✅ Đã chạy lên project thật (gồm `0014`) |
+| **1** | Supabase mới + schema sạch (`supabase/migrations/` — `0001`→`0017`) | ✅ `0001`→`0015` đã chạy · ⏳ `0016` (giảm trừ 15,5/6,2tr) + `0017` (ăn trưa 1,2tr) **cần chạy tay** |
 | 2 | Khung Next.js 15 (App Router) + `middleware.ts` phân vai TBP/Admin | ✅ Đã làm |
 | 3 | CBNV `/c/[token]` (Hướng C): chấm công GPS, dữ liệu tháng (`/lich-su`), giải trình | ✅ Đã làm |
 | 4 | Định danh: login Mã NV/PIN (`/api/nv-login` + bcrypt RPC) + bind thiết bị (TBP/Admin duyệt) | ✅ Đã làm |
@@ -43,7 +43,7 @@ Chi tiết pattern: ONBOARDING.md §4b; quy ước: CLAUDE.md.
 
 ## Bước 1 — chạy migration
 
-Thứ tự **bắt buộc** `0001 → 0014`:
+Thứ tự **bắt buộc** `0001 → 0017`:
 
 | File | Nội dung |
 |---|---|
@@ -61,6 +61,9 @@ Thứ tự **bắt buộc** `0001 → 0014`:
 | `0012_them_loai_ca.sql` | thêm loại ca (ngoại lệ) vào `shift_config` |
 | `0013_chong_cham_ho_v2.sql` | siết chống chấm hộ: `must_change_pin` + throttle PIN (`pin_fail_count`/`pin_locked_until`), RPC `login_attempt`+`change_pin`, công tắc `enroll_auto_approve` |
 | `0014_change_pin_throttle.sql` | vá `change_pin` **dùng chung throttle** với login (chống dò PIN né khóa tạm) — **đã chạy 2026-12-04** |
+| `0015_salary_profile.sql` | "Lương dự tính": bảng `salary_profile` (CBNV tự nhập, RIÊNG TƯ — RLS không policy, chỉ service-role) + seed `system_config` công tắc + 3 hằng số thuế |
+| `0016_pit_2026.sql` | UPDATE giảm trừ gia cảnh trong DB: bản thân 11tr→**15,5tr**, phụ thuộc 4,4tr→**6,2tr** (NQ 110/2025, từ 1/1/2026). Biểu 5 bậc (Luật 109/2025) nằm trong code `lib/salary.ts` |
+| `0017_lunch_exempt_1200k.sql` | UPDATE miễn thuế ăn trưa trong DB: 730k→**1,2tr/tháng** (NĐ 253/2026/NĐ-CP, từ 1/7/2026) |
 
 **Cách chạy** (1 trong 2):
 - **Dashboard**: Supabase project mới → SQL Editor → dán & chạy từng file theo thứ tự.
