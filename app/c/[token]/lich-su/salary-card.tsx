@@ -235,24 +235,32 @@ export default function SalaryCard({
               <div className="cc-salary-prog">
                 Đã làm <b>{r.congThucTe}</b> / {r.congChuan} ngày công{' '}
                 {r.ratio < 1 && <span>(lũy tiến tới hôm nay)</span>}
-                <button
-                  type="button"
-                  className="cc-salary-i"
-                  onClick={() => setProgNoteOpen((o) => !o)}
-                  aria-label="Cách tính điểm lũy tiến"
-                  aria-expanded={progNoteOpen}
-                >
-                  <Icon name="info" size={14} />
-                </button>
               </div>
-              {progNoteOpen && (
-                <p className="cc-salary-note">
-                  Lương lũy tiến tạm tính theo ngày <b>đủ công</b> (A cả 4 ca) hoặc ngày có B/D <b>đã giải trình</b> (chưa
-                  cần TBP duyệt). Ngày có B/D <b>chưa giải trình tạm tính 0 điểm</b> — hãy giải trình sớm để số liệu sát
-                  thực tế.
-                </p>
-              )}
               <div className="cc-salary-rows">
+                <div className="cc-salary-row">
+                  <span className="cc-salary-row-l">
+                    Điểm NSCL
+                    <button
+                      type="button"
+                      className="cc-salary-i"
+                      onClick={() => setProgNoteOpen((o) => !o)}
+                      aria-label="Cách tính điểm lũy tiến"
+                      aria-expanded={progNoteOpen}
+                    >
+                      <Icon name="info" size={14} />
+                    </button>
+                  </span>
+                  <span>
+                    {r.diem.toLocaleString('vi-VN')} / {r.diemChuan.toLocaleString('vi-VN')}
+                  </span>
+                </div>
+                {progNoteOpen && (
+                  <p className="cc-salary-note">
+                    Lương lũy tiến tạm tính theo ngày <b>đủ công</b> (A cả 4 ca) hoặc ngày có B/D <b>đã giải trình</b>{' '}
+                    (chưa cần TBP duyệt). Ngày có B/D <b>chưa giải trình tạm tính 0 điểm</b> — hãy giải trình sớm để số
+                    liệu sát thực tế.
+                  </p>
+                )}
                 <Row l="Lương cơ bản" v={r.coBan} />
                 <Row l="Lương vị trí" v={r.viTri} />
                 <Row l="Lương NSCL" v={r.nscl} />

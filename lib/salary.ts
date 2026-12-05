@@ -39,6 +39,8 @@ export interface SalaryResult {
   congChuan: number;
   congThucTe: number;
   elapsedWorkdays: number;
+  diem: number; // điểm NSCL lũy tiến tới hôm nay
+  diemChuan: number; // điểm chuẩn cả tháng (10 × công chuẩn)
 }
 
 export const EMPTY_PROFILE: SalaryProfile = {
@@ -131,5 +133,7 @@ export function computeSalary(p: SalaryProfile, tax: SalaryTax, i: SalaryInputs)
     congChuan: CC,
     congThucTe: CTT,
     elapsedWorkdays: i.elapsedWorkdays,
+    diem: i.diem,
+    diemChuan,
   };
 }
