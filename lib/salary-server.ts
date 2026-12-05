@@ -35,7 +35,7 @@ export async function buildSalaryInputs(
   const [recRes, holRes, leaveRes] = await Promise.all([
     admin
       .from('chamcong_attendance_records')
-      .select('date, nscl_score')
+      .select('date, nscl_score, grades, justification_type, justification_buoi, approve_status')
       .eq('employee_id', empId)
       .gte('date', start)
       .lte('date', end),
@@ -43,8 +43,24 @@ export async function buildSalaryInputs(
     admin.from('chamcong_nghi_phep_dong_bo').select('ngay, buoi').eq('employee_id', empId).gte('ngay', start).lte('ngay', end),
   ]);
 
-  const recMap = new Map<string, string | null>(
-    (recRes.data ?? []).map((r) => [r.date as string, r.nscl_score as string | null]),
+  interface RecLite {
+    score: string | null;
+    grades: string | null;
+    jtype: string | null;
+    jbuoi: string | null;
+    approve: string | null;
+  }
+  const recMap = new Map<string, RecLite>(
+    (recRes.data ?? []).map((r) => [
+      r.date as string,
+      {
+        score: r.nscl_score as string | null,
+        grades: r.grades as string | null,
+        jtype: r.justification_type as string | null,
+        jbuoi: r.justification_buoi as string | null,
+        approve: r.approve_status as string | null,
+      },
+    ]),
   );
   const holidays = new Set<string>((holRes.data ?? []).map((h) => h.date as string));
   const leaveMap = new Map<string, string>((leaveRes.data ?? []).map((l) => [l.ngay as string, l.buoi as string]));
@@ -67,33 +83,61 @@ export async function buildSalaryInputs(
       nghiPhepLe += 1;
       continue;
     }
-    const buoi = leaveMap.get(ymd);
-    const score = normNscl(recMap.get(ymd) ?? null);
+    const rec = recMap.get(ymd) ?? null;
+    const buoi = leaveMap.get(ymd); // nghỉ phép ĐỒNG BỘ từ Sổ Công Tác
+    const score = normNscl(rec?.score ?? null);
     const num = Number(score);
     const hasNum = score !== '' && Number.isFinite(num);
 
-    // Nghỉ CẢ NGÀY (giải trình phép/ốm) hoặc TBP chấm P/Ô/N -> lương ngày nghỉ, 0 điểm.
+    // Nghỉ CẢ NGÀY (đồng bộ phép/ốm) hoặc TBP chấm P/Ô/N -> lương ngày nghỉ, 0 điểm.
     if (buoi === 'ca_ngay' || score === 'P' || score === 'Ô' || score === 'N') {
       nghiPhepLe += 1;
       continue;
     }
-    // TBP đã chấm điểm số -> dùng điểm thật.
+    // TBP đã chấm điểm số -> dùng ĐIỂM THẬT (nguồn chân lý khi đã chấm).
     if (hasNum) {
       congThucTe += num > 5 ? 1 : 0.5;
       diem += num;
       if (num <= 5) nghiPhepLe += 0.5;
       continue;
     }
-    // Nghỉ NỬA ngày (phép/ốm sáng hoặc chiều) -> nửa ngày nghỉ + ước tính 5 điểm nửa còn lại.
+    // Nghỉ NỬA ngày (phép/ốm đồng bộ) -> nửa ngày nghỉ + 5 điểm nửa còn lại.
     if (buoi === 'sang' || buoi === 'chieu') {
       nghiPhepLe += 0.5;
       congThucTe += 0.5;
       diem += 5;
       continue;
     }
-    // MỌI ngày công còn lại — kể cả chưa chấm / full D chưa giải trình -> ƯỚC TÍNH 10 điểm.
+
+    // Chưa chấm điểm + không đồng bộ nghỉ -> xét grades + GIẢI TRÌNH của CBNV.
+    // (Mục tiêu: nhắc CBNV giải trình sớm — B/D chưa giải trình thì tạm 0 điểm.)
+    const grades = (rec?.grades || '').split(',').map((g) => g.trim().toUpperCase());
+    const isAAAA = grades.length === 4 && grades.every((g) => g === 'A');
+    if (isAAAA) {
+      congThucTe += 1;
+      diem += 10; // đủ công A cả 4 ca -> 10, khỏi cần giải trình
+      continue;
+    }
+    // Ngày có B/D: chỉ được điểm khi ĐÃ giải trình (chưa cần TBP duyệt; trừ khi bị Từ chối).
+    const jtype = (rec?.jtype || '').trim();
+    const hasJustif = jtype !== '' && rec?.approve !== 'Từ chối';
+    if (hasJustif) {
+      const isLeave = jtype === 'phep' || jtype === 'om';
+      if (isLeave && (rec?.jbuoi === 'sang' || rec?.jbuoi === 'chieu')) {
+        nghiPhepLe += 0.5; // phép/ốm nửa buổi -> 5 điểm nửa còn lại
+        congThucTe += 0.5;
+        diem += 5;
+      } else if (isLeave) {
+        nghiPhepLe += 1; // phép/ốm cả ngày -> lương ngày nghỉ, 0 điểm
+      } else {
+        congThucTe += 1; // giải trình lý do khác (đi làm/được chấp nhận) -> 10
+        diem += 10;
+      }
+      continue;
+    }
+    // B/D CHƯA giải trình (hoặc bị TỪ CHỐI) -> tạm 0 điểm NSCL.
+    // Vẫn tính ngày công (giữ lương cơ bản/vị trí như cũ) — chỉ điểm NSCL = 0.
     congThucTe += 1;
-    diem += 10;
   }
 
   return { congChuan, congThucTe, nghiPhepLe, diem, elapsedWorkdays };
