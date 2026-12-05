@@ -97,7 +97,8 @@ export default function SalaryCard({
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
-  const [taxInfoOpen, setTaxInfoOpen] = useState(false);
+  const [taxModalOpen, setTaxModalOpen] = useState(false); // khối "Thuế TNCN được tính thế nào?" (modal)
+  const [bhxhNoteOpen, setBhxhNoteOpen] = useState(false); // chú thích luật BHXH (xổ dưới dòng)
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -242,8 +243,20 @@ export default function SalaryCard({
                 <Row l="Hỗ trợ ăn trưa" v={r.anTrua} />
                 <Row l="Hỗ trợ điện thoại" v={r.dienThoai} />
                 <Row l="Tổng lương (gộp)" v={r.gross} strong />
-                <Row l="Trừ BHXH/BHYT/BHTN (10.5%)" v={-r.bh} />
-                <Row l="Thuế TNCN (ước tính)" v={-r.thue} />
+                <Row
+                  l="Trừ BHXH/BHYT/BHTN (10.5%)"
+                  v={-r.bh}
+                  onInfo={() => setBhxhNoteOpen((o) => !o)}
+                  infoOpen={bhxhNoteOpen}
+                />
+                {bhxhNoteOpen && (
+                  <p className="cc-salary-note">
+                    Theo Luật Bảo hiểm xã hội 2024 (hiệu lực từ 01/7/2025), người lao động thuộc diện đóng BHXH bắt buộc
+                    không phải đóng BHXH tháng đó nếu không làm việc và không hưởng tiền lương từ 14 ngày làm việc trở lên
+                    trong tháng.
+                  </p>
+                )}
+                <Row l="Thuế TNCN (ước tính)" v={-r.thue} onInfo={() => setTaxModalOpen(true)} />
               </div>
               <div className="cc-salary-net">
                 <span>Còn nhận (dự tính)</span>
@@ -305,55 +318,6 @@ export default function SalaryCard({
               </label>
             </div>
 
-            <div className="cc-tax-info">
-              <button
-                type="button"
-                className="cc-tax-toggle"
-                onClick={() => setTaxInfoOpen((o) => !o)}
-                aria-expanded={taxInfoOpen}
-              >
-                <span>
-                  <Icon name="info" size={14} /> Thuế TNCN được tính thế nào?
-                </span>
-                <Icon name={taxInfoOpen ? 'chevUp' : 'chevDown'} size={16} />
-              </button>
-              {taxInfoOpen && (
-                <div className="cc-tax-body">
-                  <ul className="cc-tax-list">
-                    <li>
-                      Thu nhập chịu thuế = tổng lương − BHXH/BHYT/BHTN (10,5%) − phần ăn trưa được miễn (tối đa{' '}
-                      {vnd(data?.tax.lunchExempt ?? DEFAULT_LUNCH_EXEMPT)}/tháng theo {LAW_LUNCH}).
-                    </li>
-                    <li>
-                      Trừ giảm trừ gia cảnh: bản thân {vnd(data?.tax.selfDeduction ?? DEFAULT_SELF_DEDUCTION)} + mỗi người
-                      phụ thuộc {vnd(data?.tax.dependentDeduction ?? DEFAULT_DEPENDENT_DEDUCTION)} ({LAW_DEDUCT}).
-                    </li>
-                    <li>Phần còn lại áp biểu thuế lũy tiến bên dưới.</li>
-                    <li>
-                      App ước tính dựa trên số liệu bạn đã nhập; thu nhập khác ngoài bảng lương (thưởng, phụ cấp…) hoặc
-                      cách tính lũy kế cả năm sẽ làm mức thuế thực tế thay đổi.
-                    </li>
-                  </ul>
-                  <div className="cc-tax-bracket-label">{PIT_LABEL}</div>
-                  <table className="cc-tax-table">
-                    <tbody>
-                      {PIT_BRACKETS.map((b, i) => (
-                        <tr key={i}>
-                          <td>{bracketLabel(i)}</td>
-                          <td>{Math.round(b.rate * 100)}%</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  <p className="cc-tax-note">
-                    * “Lũy tiến từng phần”: mỗi bậc chỉ tính trên phần thu nhập rơi vào bậc đó, không phải cả số nhân một
-                    thuế suất.
-                  </p>
-                  <p className="cc-tax-note">* Biểu thuế có thể thay đổi theo quy định hiện hành.</p>
-                </div>
-              )}
-            </div>
-
             {err && <p className="cc-salary-err">{err}</p>}
             <div className="cc-dlg-btns">
               <button className="btn" disabled={saving} onClick={save}>
@@ -366,14 +330,87 @@ export default function SalaryCard({
           </div>
         </div>
       )}
+
+      {taxModalOpen && (
+        <div className="cc-dlg-overlay" onClick={() => setTaxModalOpen(false)}>
+          <div className="cc-dlg" style={{ textAlign: 'left', maxWidth: 380 }} onClick={(e) => e.stopPropagation()}>
+            <h3 style={{ marginTop: 0, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Icon name="info" size={16} /> Thuế TNCN được tính thế nào?
+            </h3>
+            <div className="cc-tax-body" style={{ border: 0, padding: 0 }}>
+              <ul className="cc-tax-list">
+                <li>
+                  Thu nhập chịu thuế = tổng lương − BHXH/BHYT/BHTN (10,5%) − phần ăn trưa được miễn (tối đa{' '}
+                  {vnd(data?.tax.lunchExempt ?? DEFAULT_LUNCH_EXEMPT)}/tháng theo {LAW_LUNCH}).
+                </li>
+                <li>
+                  Trừ giảm trừ gia cảnh: bản thân {vnd(data?.tax.selfDeduction ?? DEFAULT_SELF_DEDUCTION)} + mỗi người phụ
+                  thuộc {vnd(data?.tax.dependentDeduction ?? DEFAULT_DEPENDENT_DEDUCTION)} ({LAW_DEDUCT}).
+                </li>
+                <li>Phần còn lại áp biểu thuế lũy tiến bên dưới.</li>
+                <li>
+                  App ước tính dựa trên số liệu bạn đã nhập; thu nhập khác ngoài bảng lương (thưởng, phụ cấp…) hoặc cách
+                  tính lũy kế cả năm sẽ làm mức thuế thực tế thay đổi.
+                </li>
+              </ul>
+              <div className="cc-tax-bracket-label">{PIT_LABEL}</div>
+              <table className="cc-tax-table">
+                <tbody>
+                  {PIT_BRACKETS.map((b, i) => (
+                    <tr key={i}>
+                      <td>{bracketLabel(i)}</td>
+                      <td>{Math.round(b.rate * 100)}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="cc-tax-note">
+                * “Lũy tiến từng phần”: mỗi bậc chỉ tính trên phần thu nhập rơi vào bậc đó, không phải cả số nhân một thuế
+                suất.
+              </p>
+              <p className="cc-tax-note">* Biểu thuế có thể thay đổi theo quy định hiện hành.</p>
+            </div>
+            <div className="cc-dlg-btns">
+              <button className="btn cc-btn-ghost" onClick={() => setTaxModalOpen(false)}>
+                Đóng
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
-function Row({ l, v, strong }: { l: string; v: number; strong?: boolean }) {
+function Row({
+  l,
+  v,
+  strong,
+  onInfo,
+  infoOpen,
+}: {
+  l: string;
+  v: number;
+  strong?: boolean;
+  onInfo?: () => void;
+  infoOpen?: boolean;
+}) {
   return (
     <div className={`cc-salary-row${strong ? ' is-strong' : ''}`}>
-      <span>{l}</span>
+      <span className="cc-salary-row-l">
+        {l}
+        {onInfo && (
+          <button
+            type="button"
+            className="cc-salary-i"
+            onClick={onInfo}
+            aria-label="Giải thích"
+            aria-expanded={infoOpen}
+          >
+            <Icon name="info" size={14} />
+          </button>
+        )}
+      </span>
       <span>{vnd(v)}</span>
     </div>
   );
