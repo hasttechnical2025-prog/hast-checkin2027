@@ -1,5 +1,6 @@
 import { unstable_cache } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { DEFAULT_LUNCH_EXEMPT, DEFAULT_SELF_DEDUCTION, DEFAULT_DEPENDENT_DEDUCTION } from '@/lib/salary';
 
 export interface OfficeConfig {
   name: string;
@@ -55,9 +56,9 @@ export async function getSystemConfig(): Promise<SystemConfig> {
     companyName: m.get('company_name') || 'Chấm Công',
     companyAddress: m.get('company_address') || '',
     salaryEstimateEnabled: m.get('salary_estimate_enabled') === 'true',
-    taxLunchExempt: num('tax_lunch_exempt', 730000),
-    taxSelfDeduction: num('tax_self_deduction', 15500000), // NQ 110/2025/UBTVQH15 (từ 1/1/2026)
-    taxDependentDeduction: num('tax_dependent_deduction', 6200000), // NQ 110/2025/UBTVQH15
+    taxLunchExempt: num('tax_lunch_exempt', DEFAULT_LUNCH_EXEMPT), // NĐ 253/2026/NĐ-CP (từ 1/7/2026)
+    taxSelfDeduction: num('tax_self_deduction', DEFAULT_SELF_DEDUCTION), // NQ 110/2025/UBTVQH15 (từ 1/1/2026)
+    taxDependentDeduction: num('tax_dependent_deduction', DEFAULT_DEPENDENT_DEDUCTION), // NQ 110/2025/UBTVQH15
   };
 }
 

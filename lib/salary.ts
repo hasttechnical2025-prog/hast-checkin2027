@@ -70,6 +70,15 @@ export const PIT_BRACKETS: PitBracket[] = [
 ];
 export const PIT_LABEL = 'Biểu 5 bậc — kỳ tính thuế 2026 (Luật 109/2025/QH15)';
 
+// ====== NHÃN CĂN CỨ PHÁP LÝ (chỉ là chữ hiển thị) — GOM 1 CHỖ ======
+// LUẬT ĐỔI: sửa đúng các hằng dưới đây rồi deploy; số tiền mặc định đổi ở DEFAULT_* + config DB.
+export const LAW_LUNCH = 'Nghị định 253/2026/NĐ-CP (từ 1/7/2026)'; // trần miễn thuế ăn trưa/giữa ca
+export const LAW_DEDUCT = 'Nghị quyết 110/2025/UBTVQH15 (từ 1/1/2026)'; // giảm trừ gia cảnh
+// Mức miễn ăn trưa hiện hành (fallback khi DB chưa có config).
+export const DEFAULT_LUNCH_EXEMPT = 1_200_000;
+export const DEFAULT_SELF_DEDUCTION = 15_500_000;
+export const DEFAULT_DEPENDENT_DEDUCTION = 6_200_000;
+
 // Thuế TNCN tháng — lũy tiến từng phần, tính từ PIT_BRACKETS (công thức rút gọn).
 export function pitMonthly(taxable: number): number {
   const t = Math.max(0, taxable);

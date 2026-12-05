@@ -131,7 +131,7 @@ export default function ConfigAdmin({
         <h3 style={{ marginTop: 0 }}>Thuế TNCN — tham số “Lương dự tính”</h3>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           <label>Miễn thuế ăn trưa / tháng
-            <input className="field" type="number" value={c.tax_lunch_exempt ?? ''} onChange={(e) => set('tax_lunch_exempt', e.target.value)} placeholder="730000" />
+            <input className="field" type="number" value={c.tax_lunch_exempt ?? ''} onChange={(e) => set('tax_lunch_exempt', e.target.value)} placeholder="1200000" />
           </label>
           <label>Giảm trừ bản thân
             <input className="field" type="number" value={c.tax_self_deduction ?? ''} onChange={(e) => set('tax_self_deduction', e.target.value)} placeholder="15500000" />
@@ -140,7 +140,7 @@ export default function ConfigAdmin({
             <input className="field" type="number" value={c.tax_dependent_deduction ?? ''} onChange={(e) => set('tax_dependent_deduction', e.target.value)} placeholder="6200000" />
           </label>
         </div>
-        <p className="muted" style={{ marginTop: 8 }}>Giảm trừ gia cảnh 15.500.000đ bản thân + 6.200.000đ/người phụ thuộc (NQ 110/2025, từ 1/1/2026). Biểu thuế 5 bậc (Luật 109/2025). Từ 1/1/2027: miễn thuế ăn trưa có thể nâng lên 1.200.000đ.</p>
+        <p className="muted" style={{ marginTop: 8 }}>Miễn thuế ăn trưa 1.200.000đ/tháng (NĐ 253/2026/NĐ-CP, từ 1/7/2026). Giảm trừ gia cảnh 15.500.000đ bản thân + 6.200.000đ/người phụ thuộc (NQ 110/2025, từ 1/1/2026). Biểu thuế 5 bậc (Luật 109/2025).</p>
       </div>
 
       <div className="card hide-mobile" style={{ marginBottom: 14 }}>

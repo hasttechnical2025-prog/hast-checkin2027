@@ -2,7 +2,18 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Icon } from '@/app/_components/icons';
-import { computeSalary, PIT_BRACKETS, PIT_LABEL, type SalaryInputs, type SalaryTax } from '@/lib/salary';
+import {
+  computeSalary,
+  PIT_BRACKETS,
+  PIT_LABEL,
+  LAW_LUNCH,
+  LAW_DEDUCT,
+  DEFAULT_LUNCH_EXEMPT,
+  DEFAULT_SELF_DEDUCTION,
+  DEFAULT_DEPENDENT_DEDUCTION,
+  type SalaryInputs,
+  type SalaryTax,
+} from '@/lib/salary';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const vnd = (n: number) => Math.round(n).toLocaleString('vi-VN') + 'đ';
@@ -311,12 +322,11 @@ export default function SalaryCard({
                   <ul className="cc-tax-list">
                     <li>
                       Thu nhập chịu thuế = tổng lương − BHXH/BHYT/BHTN (10,5%) − phần ăn trưa được miễn (tối đa{' '}
-                      {vnd(data?.tax.lunchExempt ?? 730000)}/tháng theo Thông tư 26/2016/TT-BLĐTBXH, miễn thuế theo Thông
-                      tư 111/2013/TT-BTC).
+                      {vnd(data?.tax.lunchExempt ?? DEFAULT_LUNCH_EXEMPT)}/tháng theo {LAW_LUNCH}).
                     </li>
                     <li>
-                      Trừ giảm trừ gia cảnh: bản thân {vnd(data?.tax.selfDeduction ?? 15500000)} + mỗi người phụ thuộc{' '}
-                      {vnd(data?.tax.dependentDeduction ?? 6200000)} (Nghị quyết 110/2025/UBTVQH15, áp dụng từ 1/1/2026).
+                      Trừ giảm trừ gia cảnh: bản thân {vnd(data?.tax.selfDeduction ?? DEFAULT_SELF_DEDUCTION)} + mỗi người
+                      phụ thuộc {vnd(data?.tax.dependentDeduction ?? DEFAULT_DEPENDENT_DEDUCTION)} ({LAW_DEDUCT}).
                     </li>
                     <li>Phần còn lại áp biểu thuế lũy tiến bên dưới.</li>
                     <li>
