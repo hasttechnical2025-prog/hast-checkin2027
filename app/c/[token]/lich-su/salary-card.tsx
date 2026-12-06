@@ -99,7 +99,7 @@ export default function SalaryCard({
   const [saving, setSaving] = useState(false);
   const [taxModalOpen, setTaxModalOpen] = useState(false); // khối "Thuế TNCN được tính thế nào?" (modal)
   const [bhxhNoteOpen, setBhxhNoteOpen] = useState(false); // chú thích luật BHXH (xổ dưới dòng)
-  const [progNoteOpen, setProgNoteOpen] = useState(false); // chú thích cách tính điểm lũy tiến (xổ dưới dòng ngày công)
+  const [progNoteOpen, setProgNoteOpen] = useState(true); // chú thích cách tính điểm lũy tiến — MẶC ĐỊNH XỔ để CBNV đọc ngay (bấm (i) để thu lại)
 
   const load = useCallback(async () => {
     setLoading(true);
