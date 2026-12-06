@@ -46,8 +46,8 @@ const bracketLabel = (i: number) => {
 // Khuyến cáo A — vàng cảnh báo, đủ răn đe.
 const DISCLAIMER = (
   <>
-    ⚠️ Bảng tính <b>tham khảo cá nhân</b>, do chính bạn nhập và tự chịu trách nhiệm.{' '}
-    <b>KHÔNG phải lương chính thức</b> theo quy chế công ty; <b>không dùng làm căn cứ khiếu nại, tranh chấp hay kiện tụng</b>.
+    ⚠️ Số liệu <b>tạm tính, chỉ để tham khảo</b>, tổng hợp từ dữ liệu do chính bạn kê khai.{' '}
+    <b>Không phải bảng lương chính thức</b> của Công ty, không có giá trị pháp lý và không dùng làm căn cứ khiếu nại, tranh chấp.
   </>
 );
 
