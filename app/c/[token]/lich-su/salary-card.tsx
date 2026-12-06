@@ -123,6 +123,12 @@ export default function SalaryCard({
     if (open) load();
   }, [open, load]);
 
+  // Mỗi lần MỞ lại card -> xổ lại ghi chú điểm (thân card unmount khi thu gọn,
+  // nhưng state ở cha vẫn sống; reset để CBNV luôn đọc ghi chú khi mở lại).
+  useEffect(() => {
+    if (open) setProgNoteOpen(true);
+  }, [open]);
+
   function openForm() {
     if (!data) return;
     const p = data.profile;
