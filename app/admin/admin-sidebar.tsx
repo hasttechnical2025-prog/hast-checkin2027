@@ -26,7 +26,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
   {
     label: 'Thiết lập',
     items: [
-      { href: '/admin/cau-hinh', label: 'Cấu hình', icon: 'settings', match: ['/admin/cau-hinh', '/admin/ca', '/admin/ngay-le'] },
+      { href: '/admin/cau-hinh', label: 'Cấu hình', icon: 'settings', match: ['/admin/cau-hinh', '/admin/ca', '/admin/ngay-le', '/admin/su-co'] },
       { href: '/admin/huong-dan', label: 'Hướng dẫn CBNV', icon: 'info' },
       { href: '/admin/tai-khoan', label: 'Tài khoản & quyền', icon: 'lock' },
     ],
@@ -38,7 +38,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
 const BOTTOM: { href: string; label: string; icon: IconName; match?: string[] }[] = [
   { href: '/admin/nhan-vien', label: 'Nhân viên', icon: 'user' },
   { href: '/admin/thiet-bi', label: 'Thiết bị', icon: 'phone' },
-  { href: '/admin/cau-hinh', label: 'Cấu hình', icon: 'settings', match: ['/admin/cau-hinh', '/admin/ca', '/admin/ngay-le'] },
+  { href: '/admin/cau-hinh', label: 'Cấu hình', icon: 'settings', match: ['/admin/cau-hinh', '/admin/ca', '/admin/ngay-le', '/admin/su-co'] },
 ];
 
 function isActive(path: string, it: NavItem): boolean {

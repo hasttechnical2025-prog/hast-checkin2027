@@ -19,7 +19,7 @@ Chạy **song song, độc lập** với app 2026 cũ (`D:\Claude Code\_github\h
 
 | Bước | Nội dung | Trạng thái |
 |---|---|---|
-| **1** | Supabase mới + schema sạch (`supabase/migrations/` — `0001`→`0018`) | ✅ `0001`→`0015` đã chạy · ⏳ `0016` (giảm trừ 15,5/6,2tr) + `0017` (ăn trưa 1,2tr) + `0018` (khóa lịch sử) **cần chạy tay** |
+| **1** | Supabase mới + schema sạch (`supabase/migrations/` — `0001`→`0019`) | ✅ `0001`→`0015` đã chạy · ⏳ `0016` (giảm trừ 15,5/6,2tr) + `0017` (ăn trưa 1,2tr) + `0018` (khóa lịch sử) + `0019` (ngày sự cố) **cần chạy tay** |
 | 2 | Khung Next.js 15 (App Router) + `middleware.ts` phân vai TBP/Admin | ✅ Đã làm |
 | 3 | CBNV `/c/[token]` (Hướng C): chấm công GPS, dữ liệu tháng (`/lich-su`), giải trình | ✅ Đã làm |
 | 4 | Định danh: login Mã NV/PIN (`/api/nv-login` + bcrypt RPC) + bind thiết bị (TBP/Admin duyệt) | ✅ Đã làm |
@@ -43,7 +43,7 @@ Chi tiết pattern: ONBOARDING.md §4b; quy ước: CLAUDE.md.
 
 ## Bước 1 — chạy migration
 
-Thứ tự **bắt buộc** `0001 → 0018`:
+Thứ tự **bắt buộc** `0001 → 0019`:
 
 | File | Nội dung |
 |---|---|
@@ -65,6 +65,7 @@ Thứ tự **bắt buộc** `0001 → 0018`:
 | `0016_pit_2026.sql` | UPDATE giảm trừ gia cảnh trong DB: bản thân 11tr→**15,5tr**, phụ thuộc 4,4tr→**6,2tr** (NQ 110/2025, từ 1/1/2026). Biểu 5 bậc (Luật 109/2025) nằm trong code `lib/salary.ts` |
 | `0017_lunch_exempt_1200k.sql` | UPDATE miễn thuế ăn trưa trong DB: 730k→**1,2tr/tháng** (NĐ 253/2026/NĐ-CP, từ 1/7/2026) |
 | `0018_history_min_month.sql` | seed `history_min_month` = '' (khóa lịch sử go-live). Go-live đổi `2027-01` ở Admin → CBNV+TBP không xem tháng trước mốc (Admin thoải mái) |
+| `0019_system_downtime.sql` | bảng `system_downtime` (ngày sự cố hệ thống, RLS không policy) + cột `attendance_records.auto_downtime`. Admin khai ngày lỗi → tự điền giải trình "App lỗi" (chờ TBP duyệt) cho CBNV chưa chấm |
 
 **Cách chạy** (1 trong 2):
 - **Dashboard**: Supabase project mới → SQL Editor → dán & chạy từng file theo thứ tự.

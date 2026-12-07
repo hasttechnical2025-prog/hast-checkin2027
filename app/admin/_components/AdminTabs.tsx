@@ -14,11 +14,12 @@ export const DATA_TABS: AdminTab[] = [
   { href: '/admin/log', label: 'Log chấm công' },
 ];
 
-// Mobile chỉ cần "Chung" (Công tắc). Ca làm / Ngày lễ là bảng -> ẩn trên mobile.
+// Mobile chỉ cần "Chung" (Công tắc). Ca làm / Ngày lễ / Ngày sự cố là bảng -> ẩn trên mobile.
 export const CONFIG_TABS: AdminTab[] = [
   { href: '/admin/cau-hinh', label: 'Chung' },
   { href: '/admin/ca', label: 'Ca làm', hideMobile: true },
   { href: '/admin/ngay-le', label: 'Ngày lễ', hideMobile: true },
+  { href: '/admin/su-co', label: 'Ngày sự cố', hideMobile: true },
 ];
 
 export default function AdminTabs({

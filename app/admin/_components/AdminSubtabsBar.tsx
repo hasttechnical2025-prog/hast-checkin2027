@@ -3,7 +3,7 @@
 import { usePathname, useSearchParams } from 'next/navigation';
 import AdminTabs, { CONFIG_TABS, DATA_TABS } from './AdminTabs';
 
-const CFG = new Set(['/admin/cau-hinh', '/admin/ca', '/admin/ngay-le']);
+const CFG = new Set(['/admin/cau-hinh', '/admin/ca', '/admin/ngay-le', '/admin/su-co']);
 const DATA = new Set(['/admin/bang-cong', '/admin/log']);
 
 /**
