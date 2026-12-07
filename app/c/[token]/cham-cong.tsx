@@ -750,8 +750,11 @@ export default function ChamCong(props: ChamCongProps) {
       {/* 8) Dữ liệu tháng — cần Internet (trang này fetch dữ liệu). Offline -> disable + báo lý do. */}
       {online ? (
         <Link className="cc-monthlink" href={`/c/${token}/lich-su`} prefetch>
-          <Icon name="chart" size={16} />
-          Dữ liệu tháng &amp; giải trình
+          <span className="cc-monthlink-l">
+            <Icon name="chart" size={16} />
+            Dữ liệu tháng &amp; giải trình
+          </span>
+          <Icon name="chevRight" size={18} />
         </Link>
       ) : (
         <button
@@ -765,8 +768,11 @@ export default function ChamCong(props: ChamCongProps) {
             })
           }
         >
-          <Icon name="chart" size={16} />
-          Dữ liệu tháng &amp; giải trình
+          <span className="cc-monthlink-l">
+            <Icon name="chart" size={16} />
+            Dữ liệu tháng &amp; giải trình
+          </span>
+          <Icon name="chevRight" size={18} />
         </button>
       )}
 

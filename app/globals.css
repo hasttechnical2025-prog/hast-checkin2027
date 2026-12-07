@@ -1063,27 +1063,54 @@ textarea.cc-note:focus {
 .cc-monthlink {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 8px;
-  text-align: center;
   margin-top: 0;
-  padding: 11px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
+  padding: 13px 14px;
+  border: 1px solid #cfe0ff;
+  border-radius: 12px;
+  background: linear-gradient(#ffffff, #f4f8ff);
   color: var(--accent);
   font-weight: 600;
-  font-size: 13px;
+  font-size: 13.5px;
   text-decoration: none;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 2px 10px rgba(37, 99, 235, 0.09);
+  transition: transform 0.06s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+/* nhóm icon + chữ bên trái; chevron ở phải báo "đi tới trang khác" */
+.cc-monthlink-l {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.cc-monthlink > svg:last-child {
+  opacity: 0.55;
+}
+.cc-monthlink:hover {
+  background: #eef3ff;
+  box-shadow: 0 2px 4px rgba(16, 24, 40, 0.08), 0 4px 14px rgba(37, 99, 235, 0.13);
+}
+.cc-monthlink:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
 }
 /* Offline: liên kết dữ liệu tháng bị khóa (bấm -> báo cần Internet) */
 .cc-monthlink-off {
   color: var(--muted);
   background: #f3f4f6;
+  border-color: var(--border);
+  box-shadow: none;
   cursor: not-allowed;
   width: 100%;
   appearance: none;
   font-family: inherit;
+}
+.cc-monthlink-off:hover {
+  background: #f3f4f6;
+  box-shadow: none;
+}
+.cc-monthlink-off:active {
+  transform: none;
 }
 .cc-monthlink-off .cc-ic,
 .cc-monthlink-off svg {
