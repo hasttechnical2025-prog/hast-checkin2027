@@ -1061,9 +1061,10 @@ textarea.cc-note:focus {
 }
 
 .cc-monthlink {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 8px;
   margin-top: 0;
   padding: 13px 14px;
@@ -1077,13 +1078,17 @@ textarea.cc-note:focus {
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 2px 10px rgba(37, 99, 235, 0.09);
   transition: transform 0.06s ease, box-shadow 0.12s ease, background 0.12s ease;
 }
-/* nhóm icon + chữ bên trái; chevron ở phải báo "đi tới trang khác" */
+/* icon + chữ căn giữa; chevron neo phải báo "đi tới trang khác" */
 .cc-monthlink-l {
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
 .cc-monthlink > svg:last-child {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
   opacity: 0.55;
 }
 .cc-monthlink:hover {
