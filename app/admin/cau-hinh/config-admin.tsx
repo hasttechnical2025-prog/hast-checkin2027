@@ -149,11 +149,10 @@ export default function ConfigAdmin({
             max={28}
             value={c.view_cutoff_day ?? ''}
             onChange={(e) => set('view_cutoff_day', e.target.value)}
-            placeholder="10"
-            style={{ display: 'block', maxWidth: 120 }}
+            placeholder="để trống = ngày 10"
+            style={{ display: 'block', maxWidth: 220 }}
           />
         </label>
-        <p className="muted" style={{ marginTop: 6 }}>để trống = ngày 10</p>
       </div>
 
       <div className="card" style={{ marginBottom: 14 }}>
