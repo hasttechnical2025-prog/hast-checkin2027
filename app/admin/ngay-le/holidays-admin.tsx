@@ -73,7 +73,7 @@ export default function HolidaysAdmin({ initial }: { initial: Holiday[] }) {
             Tên ngày lễ
             <input className="field" value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="VD: Tết Dương lịch" />
           </label>
-          <button className="btn" disabled={busy} onClick={add} style={{ height: 42 }}>
+          <button className="btn" disabled={busy} onClick={add} style={{ height: 38 }}>
             {busy ? '…' : 'Thêm'}
           </button>
         </div>
