@@ -132,7 +132,7 @@ export default function ConfigAdmin({
           Bật chức năng “Lương dự tính” (CBNV tự tính tham khảo)
         </label>
 
-        <label style={{ display: 'block', marginTop: 12 }}>Khóa lịch sử trước tháng (YYYY-MM)
+        <label style={{ display: 'block', marginTop: 12 }}>Khóa lịch sử trước (YYYY-MM)
           <input
             className="field"
             value={c.history_min_month || ''}
@@ -140,12 +140,8 @@ export default function ConfigAdmin({
             placeholder="để trống = không giới hạn (đang test)"
           />
         </label>
-        <p className="muted" style={{ marginTop: 6 }}>
-          CBNV &amp; TBP không xem/cuộn được các tháng <b>trước</b> mốc này (Admin xem thoải mái). Go-live điền <b>2027-01</b>;
-          để trống khi còn test. Sai định dạng (khác <code>YYYY-MM</code>) sẽ bị bỏ qua = không giới hạn.
-        </p>
 
-        <label style={{ display: 'block', marginTop: 12 }}>Ngày chuyển sang tháng mới (mặc định)
+        <label style={{ display: 'block', marginTop: 12 }}>Ngày chuyển dữ liệu
           <input
             className="field"
             type="number"
@@ -157,10 +153,6 @@ export default function ConfigAdmin({
             style={{ maxWidth: 120 }}
           />
         </label>
-        <p className="muted" style={{ marginTop: 6 }}>
-          Mở màn (chưa chọn tháng): ngày <b>≤ số này</b> → mặc định hiện <b>tháng trước</b> (còn đang chốt); từ <b>ngày sau đó</b> → tháng hiện tại.
-          Chỉ đổi tháng mở mặc định — <b>không</b> ảnh hưởng dữ liệu/điểm/lương; vẫn bấm ‹ › xem tháng khác. Mặc định <b>10</b>; hợp lệ 1–28 (hạ thấp dễ khiến quên chốt tháng cũ).
-        </p>
       </div>
 
       <div className="card" style={{ marginBottom: 14 }}>
