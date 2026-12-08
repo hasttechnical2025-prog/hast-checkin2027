@@ -36,11 +36,13 @@ export default function TbpHeader({
   seeAll,
   defaultDept,
   minMonth = null,
+  cutoffDay = 10,
 }: {
   departments: string[];
   seeAll: boolean;
   defaultDept: string;
   minMonth?: string | null; // mốc SÀN "YYYY-MM" khóa lịch sử (null = không giới hạn / Admin)
+  cutoffDay?: number; // ngày cutoff tháng mặc định (khớp server)
 }) {
   const pathname = usePathname();
   const sp = useSearchParams();
@@ -53,6 +55,7 @@ export default function TbpHeader({
     vn.getUTCMonth() + 1,
     vn.getUTCDate(),
     minMonth,
+    cutoffDay,
   );
 
   // Param phòng trên URL: null = chưa chọn (dùng mặc định theo vai); 'all' = tất cả; còn lại = tên phòng.

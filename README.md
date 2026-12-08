@@ -34,7 +34,7 @@ Ngoài 7 bước trên (xem git log để biết mới nhất). Đã làm:
 - **Đăng nhập TBP/Admin:** redesign login + **"Ghi nhớ đăng nhập"** — `RememberGuard` dùng **heartbeat `localStorage['cc_seen']`** (mở tab mới KHÔNG bị đăng xuất oan).
 - **Khu TBP:** khung chung `app/tbp/layout.tsx` + `tbp-header.tsx` (tab + chọn Tháng/Phòng, giữ `?m`/`?dept`), `loading.tsx`, **sticky** cả khối đầu trang (`StickyTop`), chuẩn hoá nghiệp vụ duyệt (chưa lý do → khoá 2 nút; bắt lý do từ chối; xác nhận Ký&Khóa), tách cột Ngày/Thứ, nút "Đồng ý/Từ chối tất cả" hiện mờ nhất quán PC/mobile.
 - **Khu Admin:** sidebar gom **3 nhóm** + sub-tab theo route (`AdminTabs`); **Bảng công tháng** (`admin/bang-cong`, ma trận NV×ngày, bấm ô sửa công inline) **thay "Sửa công ngày"**; khuôn dashboard: KPI cards, chip pill, nút 3 cấp, menu "⋯" (PIN/Token), bỏ emoji/`alert()`.
-- **Nghiệp vụ tháng mặc định:** `lib/view-month.ts` (`resolveViewMonth`) — mở màn (chưa chọn `?m`) ngày **≤10 → tháng trước**, **≥11 → tháng hiện tại** (áp: TBP giải trình, NSCL, Admin Bảng công, Log).
+- **Nghiệp vụ tháng mặc định:** `lib/view-month.ts` (`resolveViewMonth`) — mở màn (chưa chọn `?m`) ngày **≤ cutoff → tháng trước**, **> cutoff → tháng hiện tại**; cutoff = `view_cutoff_day` (Admin → Cấu hình, mặc định **10**, clamp 1–28). Áp: CBNV lịch sử + lương, TBP giải trình, NSCL, Admin Bảng công, Log.
 - **Nền canvas** `/tbp` + `/admin`: teal nhạt `#d8eae6`.
 
 > **✅ Giao diện đã chốt (2026-12):** khu Admin dùng **sidebar cobalt/accent + toolbar nút 3 cấp** (đã đạt chuẩn → **giữ nguyên**, xem CLAUDE.md); TBP/CBNV đã qua design pass (gộp xanh cobalt, D dịu, gom form Sửa, đồng nhất form Thêm/Sửa). **Đừng tự ý đại tu UI; hỏi trước khi đổi lớn.**

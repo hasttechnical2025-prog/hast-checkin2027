@@ -144,6 +144,23 @@ export default function ConfigAdmin({
           CBNV &amp; TBP không xem/cuộn được các tháng <b>trước</b> mốc này (Admin xem thoải mái). Go-live điền <b>2027-01</b>;
           để trống khi còn test. Sai định dạng (khác <code>YYYY-MM</code>) sẽ bị bỏ qua = không giới hạn.
         </p>
+
+        <label style={{ display: 'block', marginTop: 12 }}>Ngày chuyển sang tháng mới (mặc định)
+          <input
+            className="field"
+            type="number"
+            min={1}
+            max={28}
+            value={c.view_cutoff_day ?? ''}
+            onChange={(e) => set('view_cutoff_day', e.target.value)}
+            placeholder="10"
+            style={{ maxWidth: 120 }}
+          />
+        </label>
+        <p className="muted" style={{ marginTop: 6 }}>
+          Mở màn (chưa chọn tháng): ngày <b>≤ số này</b> → mặc định hiện <b>tháng trước</b> (còn đang chốt); từ <b>ngày sau đó</b> → tháng hiện tại.
+          Chỉ đổi tháng mở mặc định — <b>không</b> ảnh hưởng dữ liệu/điểm/lương; vẫn bấm ‹ › xem tháng khác. Mặc định <b>10</b>; hợp lệ 1–28 (hạ thấp dễ khiến quên chốt tháng cũ).
+        </p>
       </div>
 
       <div className="card" style={{ marginBottom: 14 }}>

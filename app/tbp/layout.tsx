@@ -51,7 +51,7 @@ export default async function TbpLayout({ children }: { children: React.ReactNod
         )}
 
         <Suspense fallback={<div className="tbp-headrow" />}>
-          <TbpHeader departments={departments} seeAll={seeAll} defaultDept={defaultDept} minMonth={minMonth} />
+          <TbpHeader departments={departments} seeAll={seeAll} defaultDept={defaultDept} minMonth={minMonth} cutoffDay={cfg.viewCutoffDay} />
         </Suspense>
       </StickyTop>
 

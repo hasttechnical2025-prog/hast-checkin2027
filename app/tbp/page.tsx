@@ -28,6 +28,7 @@ export default async function TbpPage({ searchParams }: { searchParams: Promise<
     Number(now.dateStr.slice(5, 7)),
     Number(now.dateStr.slice(8, 10)),
     isAdmin ? null : cfg.historyMinMonth,
+    cfg.viewCutoffDay,
   );
 
   const seeAll = isAdmin || staff.viewAll;

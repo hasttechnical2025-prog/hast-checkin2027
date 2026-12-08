@@ -1,5 +1,6 @@
 import { vnNow } from '@/lib/attendance';
 import { resolveViewMonth } from '@/lib/view-month';
+import { getSystemConfig } from '@/lib/config';
 import { buildMonthMatrix } from '@/lib/bangcong';
 import BangCongAdmin from './bang-cong-admin';
 
@@ -13,12 +14,15 @@ export default async function BangCongPage({
   searchParams: Promise<{ m?: string }>;
 }) {
   const { m } = await searchParams;
+  const cfg = await getSystemConfig();
   const now = vnNow();
   const { year, month, idx, curIdx } = resolveViewMonth(
     m,
     Number(now.dateStr.slice(0, 4)),
     Number(now.dateStr.slice(5, 7)),
     Number(now.dateStr.slice(8, 10)),
+    undefined, // Admin: không khóa lịch sử
+    cfg.viewCutoffDay,
   );
 
   // Admin xem toàn công ty; lọc theo phòng làm ở client (dropdown có đủ phòng).

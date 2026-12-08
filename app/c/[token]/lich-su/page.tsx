@@ -35,7 +35,7 @@ export default async function LichSuPage({
   const curM = Number(now.dateStr.slice(5, 7));
   const curDay = Number(now.dateStr.slice(8, 10));
   // CBNV luôn bị khóa theo historyMinMonth (không có ngoại lệ Admin ở khu CBNV).
-  const { year, month, curIdx, minIdx } = resolveViewMonth(m, curY, curM, curDay, cfg.historyMinMonth);
+  const { year, month, curIdx, minIdx } = resolveViewMonth(m, curY, curM, curDay, cfg.historyMinMonth, cfg.viewCutoffDay);
 
   const data = await buildMonthData(emp!.id, emp!.ngay_vao_lam ?? null, year, month);
 

@@ -62,6 +62,8 @@ export async function GET(req: NextRequest, ctx: Ctx) {
     Number(now.dateStr.slice(0, 4)),
     Number(now.dateStr.slice(5, 7)),
     Number(now.dateStr.slice(8, 10)),
+    undefined,
+    cfg.viewCutoffDay,
   );
 
   const inputs = await buildSalaryInputs(admin, emp.id, emp.ngayVaoLam, year, month);
