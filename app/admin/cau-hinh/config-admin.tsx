@@ -137,7 +137,7 @@ export default function ConfigAdmin({
             className="field"
             value={c.history_min_month || ''}
             onChange={(e) => set('history_min_month', e.target.value.trim())}
-            placeholder="để trống = không giới hạn (đang test)"
+            placeholder="để trống = không giới hạn"
           />
         </label>
 
@@ -150,9 +150,10 @@ export default function ConfigAdmin({
             value={c.view_cutoff_day ?? ''}
             onChange={(e) => set('view_cutoff_day', e.target.value)}
             placeholder="10"
-            style={{ maxWidth: 120 }}
+            style={{ display: 'block', maxWidth: 120 }}
           />
         </label>
+        <p className="muted" style={{ marginTop: 6 }}>để trống = ngày 10</p>
       </div>
 
       <div className="card" style={{ marginBottom: 14 }}>
