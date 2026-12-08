@@ -93,7 +93,7 @@ export default function DowntimeAdmin({ initial }: { initial: Downtime[] }) {
               placeholder="VD: Supabase bảo trì / đứt cáp"
             />
           </label>
-          <button className="btn" disabled={busy} onClick={add} style={{ height: 38 }}>
+          <button className="btn" disabled={busy} onClick={add}>
             {busy ? '…' : 'Khai'}
           </button>
         </div>

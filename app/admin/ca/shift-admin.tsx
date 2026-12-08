@@ -300,7 +300,7 @@ export default function ShiftAdmin({ initial }: { initial: ShiftRow[] }) {
               if (e.key === 'Enter') addType();
             }}
           />
-          <button className="btn" disabled={typeBusy || !newName.trim()} onClick={addType} style={{ height: 38 }}>
+          <button className="btn" disabled={typeBusy || !newName.trim()} onClick={addType}>
             {typeBusy ? 'Đang thêm…' : '+ Thêm loại ca'}
           </button>
           {typeMsg && (

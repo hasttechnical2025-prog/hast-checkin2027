@@ -115,6 +115,8 @@ a {
 
 .field {
   width: 100%;
+  height: 34px; /* chuẩn hóa MỌI control 1 dòng = 34px, đồng bộ với .btn (nút cạnh ô nhập khớp chiều cao) */
+  line-height: normal; /* input/select/span .field cao bằng nhau (không dính line-height 1.55 của body) */
   padding: 8px 10px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -123,6 +125,11 @@ a {
   background: #fff;
   font-family: inherit;
   margin-top: 4px;
+}
+/* textarea nhiều dòng: bỏ chiều cao cố định, giữ giãn dòng dễ đọc */
+textarea.field {
+  height: auto;
+  line-height: 1.55;
 }
 .field:focus {
   outline: none;
