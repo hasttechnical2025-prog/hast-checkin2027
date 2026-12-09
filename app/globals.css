@@ -1316,6 +1316,13 @@ textarea.cc-note:focus {
 .cc-ring-warn .cc-ring-cta, .cc-ring-warn .cc-ring-ic { color: var(--accent); }
 .cc-ring-err .cc-ring-cta { color: var(--err); }
 
+/* Dòng ngữ cảnh ca trong vòng (dời từ thẻ đồng hồ): màu theo trạng thái, đậm hơn để đọc được công A/B.
+   Đặt SAU các rule .cc-ring-ok/warn ở trên để không bị chúng ghi đè về --accent. */
+.cc-ring-ctx { font-weight: 700; margin-top: 2px; }
+.cc-ring-ok .cc-ring-ctx.ok, .cc-ring-warn .cc-ring-ctx.ok { color: var(--ok); }
+.cc-ring-ok .cc-ring-ctx.warn, .cc-ring-warn .cc-ring-ctx.warn { color: var(--warn); }
+.cc-ring-ok .cc-ring-ctx.muted, .cc-ring-warn .cc-ring-ctx.muted { color: var(--muted); }
+
 /* icon trong dòng vị trí */
 .cc-loc-title { display: flex; align-items: center; gap: 7px; }
 .cc-loc-ic { flex: none; }

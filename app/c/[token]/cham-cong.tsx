@@ -552,8 +552,15 @@ export default function ChamCong(props: ChamCongProps) {
       </>
     );
   else if (loc.type === 'err') ringCenter = <span className="cc-ring-cta small">Không thể chấm</span>;
-  // Bỏ dòng "N/4 ca · <ca>" — vòng đã tự lấp dần theo ca đã chấm (ring segments), và pill trên cùng đã nói ca hiện tại.
-  else ringCenter = <span className="cc-ring-cta">CHẠM ĐỂ CHẤM</span>;
+  // Dưới CTA là dòng ngữ cảnh ca "Giờ … (công …)" (dời từ thẻ đồng hồ xuống đây), màu theo ctx.cls
+  // (xanh = A trong giờ · vàng = B/D hoặc ngoài giờ). Vòng vẫn tự lấp dần theo ca đã chấm (ring segments).
+  else
+    ringCenter = (
+      <>
+        <span className="cc-ring-cta">CHẠM ĐỂ CHẤM</span>
+        {ctx && <span className={`cc-ring-sub cc-ring-ctx ${ctx.cls}`}>{ctx.text}</span>}
+      </>
+    );
 
   const R = 92;
   const C = 2 * Math.PI * R;
@@ -589,12 +596,7 @@ export default function ChamCong(props: ChamCongProps) {
       <div className="cc-clock">
         <div className="cc-clock-time">{clock ?? '--:--:--'}</div>
         <div className="cc-clock-date">{clockDate || ' '}</div>
-        {ctx && (
-          <div className={`cc-clock-ctx ${ctx.cls}`}>
-            <Icon name="clock" size={13} />
-            {ctx.text}
-          </div>
-        )}
+        {/* Dòng ngữ cảnh ca "Giờ … (công …)" đã dời xuống trong vòng chấm (dưới CTA). */}
       </div>
 
       {/* 3) Họ tên + phòng ban */}
