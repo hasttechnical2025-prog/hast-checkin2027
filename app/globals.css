@@ -1420,11 +1420,14 @@ textarea.cc-note:focus {
   min-width: 130px;
   text-align: center;
 }
+.ls-cards-wrap {
+  position: relative; /* neo popover tooltip của 4 ô */
+  margin-bottom: 14px;
+}
 .ls-cards {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
-  margin-bottom: 14px;
 }
 .ls-card {
   position: relative;

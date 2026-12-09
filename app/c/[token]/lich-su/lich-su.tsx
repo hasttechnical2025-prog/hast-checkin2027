@@ -82,7 +82,9 @@ export default function LichSu({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [filter, setFilter] = useState<'todo' | 'all'>('todo');
-  const [info, setInfo] = useState<{ title: string; text: string } | null>(null); // tooltip 4 ô thẻ tổng
+  const [info, setInfo] = useState<{ idx: number; title: string; text: string } | null>(null); // tooltip 4 ô (popover)
+  const infoRef = useRef<HTMLDivElement | null>(null);
+  const cardsRef = useRef<HTMLDivElement | null>(null);
   const [hlYmd, setHlYmd] = useState<string | null>(null); // ngày được deep-link tới (tô sáng)
 
   // Tải dữ liệu 1 tháng từ Route Handler JSON (có cache, force=bỏ qua cache để làm mới).
@@ -151,6 +153,19 @@ export default function LichSu({
   const s = view.summary;
   const canNext = idx < maxIdx;
   const canPrev = idx > minIdx;
+
+  // Chạm ra ngoài popover + ngoài dải 4 ô -> đóng tooltip.
+  useEffect(() => {
+    if (!info) return;
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (infoRef.current && !infoRef.current.contains(t) && cardsRef.current && !cardsRef.current.contains(t)) {
+        setInfo(null);
+      }
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [info]);
 
   // "Cần giải trình" = ngày có công B/D (hoặc đã có lý do) mà CHƯA được Đồng ý.
   const needsJust = (d: DayRow) =>
@@ -339,33 +354,49 @@ export default function LichSu({
         )}
       </div>
 
-      <div className="ls-cards">
-        <button type="button" className="ls-card" onClick={() => setInfo({ title: 'Công chuẩn', text: CARD_TIPS.chuan })}>
-          <Icon name="info" size={12} className="ls-card-i" />
-          <div className="v">{s.congChuan}</div>
-          <div className="l">Công chuẩn</div>
-        </button>
-        <button type="button" className="ls-card" onClick={() => setInfo({ title: 'Công thực', text: CARD_TIPS.thuc })}>
-          <Icon name="info" size={12} className="ls-card-i" />
-          <div className="v" style={{ color: 'var(--ok)' }}>
-            {fmtCong(s.congThucTe)}
+      <div className="ls-cards-wrap" ref={cardsRef}>
+        <div className="ls-cards">
+          <button type="button" className="ls-card" onClick={() => setInfo(info?.idx === 0 ? null : { idx: 0, title: 'Công chuẩn', text: CARD_TIPS.chuan })}>
+            <Icon name="info" size={12} className="ls-card-i" />
+            <div className="v">{s.congChuan}</div>
+            <div className="l">Công chuẩn</div>
+          </button>
+          <button type="button" className="ls-card" onClick={() => setInfo(info?.idx === 1 ? null : { idx: 1, title: 'Công thực', text: CARD_TIPS.thuc })}>
+            <Icon name="info" size={12} className="ls-card-i" />
+            <div className="v" style={{ color: 'var(--ok)' }}>
+              {fmtCong(s.congThucTe)}
+            </div>
+            <div className="l">Công thực</div>
+          </button>
+          <button type="button" className="ls-card" onClick={() => setInfo(info?.idx === 2 ? null : { idx: 2, title: 'Công B,D', text: CARD_TIPS.bd })}>
+            <Icon name="info" size={12} className="ls-card-i" />
+            <div className="v" style={{ color: 'var(--warn)' }}>
+              {s.congBD}
+            </div>
+            <div className="l">Công B,D</div>
+          </button>
+          <button type="button" className="ls-card" onClick={() => setInfo(info?.idx === 3 ? null : { idx: 3, title: 'Không chấm', text: CARD_TIPS.kc })}>
+            <Icon name="info" size={12} className="ls-card-i" />
+            <div className="v" style={{ color: 'var(--err)' }}>
+              {s.khongCham}
+            </div>
+            <div className="l">Không chấm</div>
+          </button>
+        </div>
+
+        {/* Popover giải thích, mũi tên trỏ đúng ô vừa chạm (4 cột -> tâm cột = (idx*2+1)*12.5%). */}
+        {info && (
+          <div className="cc-pop ls-pop" ref={infoRef}>
+            <div
+              className="cc-pop-arrow"
+              style={{ left: `${(info.idx * 2 + 1) * 12.5}%`, transform: 'translateX(-50%) rotate(45deg)' }}
+            />
+            <div className="cc-pop-body">
+              <div className="cc-pop-title">{info.title}</div>
+              <div className="cc-pop-text">{info.text}</div>
+            </div>
           </div>
-          <div className="l">Công thực</div>
-        </button>
-        <button type="button" className="ls-card" onClick={() => setInfo({ title: 'Công B,D', text: CARD_TIPS.bd })}>
-          <Icon name="info" size={12} className="ls-card-i" />
-          <div className="v" style={{ color: 'var(--warn)' }}>
-            {s.congBD}
-          </div>
-          <div className="l">Công B,D</div>
-        </button>
-        <button type="button" className="ls-card" onClick={() => setInfo({ title: 'Không chấm', text: CARD_TIPS.kc })}>
-          <Icon name="info" size={12} className="ls-card-i" />
-          <div className="v" style={{ color: 'var(--err)' }}>
-            {s.khongCham}
-          </div>
-          <div className="l">Không chấm</div>
-        </button>
+        )}
       </div>
 
       <div className="hist-filter">
@@ -583,20 +614,6 @@ export default function LichSu({
         </div>
       )}
 
-      {/* Tooltip 4 ô thẻ tổng — chạm 1 ô để hiện giải thích (mobile không hover được). */}
-      {info && (
-        <div className="cc-dlg-overlay" onClick={() => setInfo(null)}>
-          <div className="cc-dlg" style={{ maxWidth: 340, textAlign: 'left' }} onClick={(e) => e.stopPropagation()}>
-            <h3 style={{ marginTop: 0 }}>{info.title}</h3>
-            <p className="muted" style={{ marginTop: 4 }}>{info.text}</p>
-            <div className="cc-dlg-btns">
-              <button className="btn" onClick={() => setInfo(null)}>
-                Đã hiểu
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </main>
   );
 }
