@@ -64,6 +64,11 @@ const SESSIONS: { key: SessionKey; label: string; io: 'in' | 'out' }[] = [
 // Ra chiều chưa chấm & đã quá mốc này (18:00) -> coi là bỏ ca, hiện D. Trước đó để trống (còn chấm được).
 const OUT_MISS_SEC = 18 * 3600;
 
+// Pill ngữ cảnh (cosmetic, KHÔNG đụng logic chấm): chỉ tô XANH khi đang trong khung giờ chuẩn
+// 07:30–18:00. Ngoài khung -> vàng "ngoài giờ" (vẫn chấm được nhưng lưu ý).
+const GREEN_START = 7 * 3600 + 30 * 60; // 07:30
+const GREEN_END = 18 * 3600; // 18:00
+
 const GRADE_CLASS: Record<string, string> = { A: 'grade-a', B: 'grade-b', D: 'grade-d' };
 const GRADE_MEAN: Record<string, string> = { A: 'đúng giờ', B: 'trễ nhẹ', D: 'không đạt' };
 const DOW_VI = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -164,7 +169,6 @@ export default function ChamCong(props: ChamCongProps) {
   const stripRef = useRef<HTMLDivElement | null>(null);
   const bannerRef = useRef<HTMLDivElement | null>(null);
 
-  const filled = SESSIONS.filter((s) => today[s.key]).length;
   const gradeArr = (today.grades ?? '').split(',').map((g) => g.trim());
 
   useEffect(() => {
@@ -243,7 +247,7 @@ export default function ChamCong(props: ChamCongProps) {
           setLocState({
             type: 'warn',
             title: 'Ngoài phạm vi công ty',
-            lines: [`Cách ${dist} m · vẫn ghi nhận. Lưu ý`],
+            lines: [`Cách ${dist} m · vẫn ghi nhận · lưu ý`],
           });
         }
       },
@@ -517,8 +521,11 @@ export default function ChamCong(props: ChamCongProps) {
         ctx = { cls: 'muted', text: `Đã chấm ${curLabel}` };
       } else {
         const g = predictGrade(curSession, nowSec, shiftConfig[curSession]);
+        // Xanh = trong khung 07:30–18:00 VÀ chấm giờ này được công A. Vàng = công B/D (lưu ý) HOẶC ngoài khung giờ
+        // (vẫn chấm được, ngoài giờ chuẩn). Không dùng xám cho ngày làm việc để khỏi hiểu nhầm "không chấm được".
+        const inHours = nowSec >= GREEN_START && nowSec < GREEN_END;
         ctx = {
-          cls: g === 'A' ? 'ok' : g === 'B' ? 'warn' : g === 'D' ? 'err' : 'muted',
+          cls: g === 'A' && inHours ? 'ok' : g ? 'warn' : 'muted',
           text: g ? `Giờ ${curLabel} (công ${g})` : `Giờ ${curLabel}`,
         };
       }
@@ -545,13 +552,8 @@ export default function ChamCong(props: ChamCongProps) {
       </>
     );
   else if (loc.type === 'err') ringCenter = <span className="cc-ring-cta small">Không thể chấm</span>;
-  else
-    ringCenter = (
-      <>
-        <span className="cc-ring-cta">CHẠM ĐỂ CHẤM</span>
-        <span className="cc-ring-sub">{filled}/4 ca{curLabel ? ` · ${curLabel}` : ''}</span>
-      </>
-    );
+  // Bỏ dòng "N/4 ca · <ca>" — vòng đã tự lấp dần theo ca đã chấm (ring segments), và pill trên cùng đã nói ca hiện tại.
+  else ringCenter = <span className="cc-ring-cta">CHẠM ĐỂ CHẤM</span>;
 
   const R = 92;
   const C = 2 * Math.PI * R;
@@ -633,7 +635,9 @@ export default function ChamCong(props: ChamCongProps) {
                 {g && GRADE_CLASS[g] ? (
                   <span className={`cc-chip-grade ${GRADE_CLASS[g]}`}>{g}</span>
                 ) : missed ? (
-                  <span className="cc-chip-grade grade-d">D</span>
+                  // Ngày chưa qua (màn hình chấm = hôm nay): ca quá giờ chưa chấm hiện D XÁM trung tính,
+                  // không đỏ "kết tội". Lịch sử (ngày đã chốt) vẫn giữ D đỏ.
+                  <span className="cc-chip-grade grade-miss">D</span>
                 ) : (
                   <span className="cc-chip-grade cc-chip-grade-empty" aria-hidden="true" />
                 )}

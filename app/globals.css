@@ -668,6 +668,11 @@ textarea.field {
   color: var(--err);
   background: #fdeaea;
 }
+/* Ca quá giờ chưa chấm trên màn hình HÔM NAY: D xám trung tính (không đỏ "kết tội"). Lịch sử vẫn giữ D đỏ. */
+.cc-chip-grade.grade-miss {
+  color: var(--muted);
+  background: var(--surface-2, #eef2f8);
+}
 /* Giữ chỗ cho ca chưa chấm để 4 ô cao bằng nhau */
 .cc-chip-grade-empty {
   background: transparent;
@@ -1305,8 +1310,10 @@ textarea.cc-note:focus {
   max-width: 130px;
   text-align: center;
 }
-.cc-ring-ok .cc-ring-cta, .cc-ring-ok .cc-ring-ic { color: var(--ok); }
-.cc-ring-warn .cc-ring-cta, .cc-ring-warn .cc-ring-ic { color: var(--warn); }
+/* "CHẠM ĐỂ CHẤM" = nút hành động chính -> luôn XANH thương hiệu (--accent), kể cả khi GPS ngoài phạm vi (warn):
+   trạng thái GPS đã tô ở thẻ điều kiện bên dưới nên không nhuộm cả CTA. Chỉ 'Không thể chấm' (err) mới đỏ. */
+.cc-ring-ok .cc-ring-cta, .cc-ring-ok .cc-ring-ic,
+.cc-ring-warn .cc-ring-cta, .cc-ring-warn .cc-ring-ic { color: var(--accent); }
 .cc-ring-err .cc-ring-cta { color: var(--err); }
 
 /* icon trong dòng vị trí */
