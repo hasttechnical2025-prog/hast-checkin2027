@@ -1427,11 +1427,27 @@ textarea.cc-note:focus {
   margin-bottom: 14px;
 }
 .ls-card {
+  position: relative;
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px 4px;
   text-align: center;
   background: var(--surface);
+}
+/* Thẻ tổng giờ bấm được để xem giải thích (tooltip chạm-để-hiện). */
+button.ls-card {
+  font: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  cursor: pointer;
+}
+.ls-card-i {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  color: var(--muted);
+  opacity: 0.5;
 }
 .ls-card .v {
   font-size: 22px;

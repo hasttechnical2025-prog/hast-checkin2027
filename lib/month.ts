@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { vnNow } from '@/lib/attendance';
+import { buildSalaryInputs } from '@/lib/salary-server';
 
 // Port logic dữ liệu tháng của app cũ (history.js) sang server. GIỮ hành vi:
 //  - record ảo 'D,D,D,D' cho ngày làm việc đã qua chưa chấm
@@ -113,7 +114,6 @@ export async function buildMonthData(
     if (dow !== 0 && dow !== 6 && !(ngayVaoLam && ymd < ngayVaoLam)) congChuan++;
   }
 
-  let congThucTe = 0;
   let congBD = 0;
   let khongCham = 0;
   const days: DayRow[] = [];
@@ -153,14 +153,15 @@ export async function buildMonthData(
     const allOk = ga.every((g) => g === 'A');
     const hasAbsent = ga.every((g) => g === 'D');
 
-    if (isTodayOrBefore && !isHoliday && !isWeekend) {
-      if (isFullLeave) {
-        /* nghỉ phép cả ngày: không tính vào thực/B,D/không chấm */
-      } else {
-        if (!isVirtual) congThucTe++;
-        if (!isVirtual && !allOk) congBD++;
-        if (isVirtual) khongCham++;
-      }
+    if (isTodayOrBefore && !isHoliday && !isWeekend && !isFullLeave) {
+      // Có ít nhất 1 lần chấm = 1 trong 4 mốc giờ có giá trị.
+      const hasPunch = !!(r.morning_in || r.morning_out || r.afternoon_in || r.afternoon_out);
+      // Đã giải trình hợp lệ = có loại giải trình và KHÔNG bị từ chối (bị từ chối = coi như chưa giải trình).
+      const justified = (r.justification_type || '').trim() !== '' && (r.approve_status || '') !== 'Từ chối';
+      // Công B,D (cần xử lý): có chấm một phần + dính B/D + chưa giải trình (hoặc bị từ chối).
+      if (hasPunch && !allOk && !justified) congBD++;
+      // Không chấm: không phát sinh chấm công nào + chưa giải trình (gồm cả ngày record ảo D,D,D,D).
+      else if (!hasPunch && !justified) khongCham++;
     }
 
     const reason = (r.justification || '').replace(/\|+$/, '').trim();
@@ -192,6 +193,11 @@ export async function buildMonthData(
       locked: approve === 'Đồng ý',
     });
   }
+
+  // "Công thực" = điểm NSCL ÷ 10 (1 ngày đủ công = 10 điểm). DÙNG CHUNG engine với "Lương dự tính"
+  // (salary-server) -> thẻ tổng không bao giờ lệch lương; ngày lỗi giờ chưa giải trình = 0 điểm -> không cộng.
+  const sal = await buildSalaryInputs(admin, employeeId, ngayVaoLam, year, month);
+  const congThucTe = sal.diem / 10;
 
   return { year, month, summary: { congChuan, congThucTe, congBD, khongCham }, days };
 }

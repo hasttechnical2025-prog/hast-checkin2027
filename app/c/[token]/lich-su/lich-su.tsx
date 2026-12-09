@@ -24,6 +24,20 @@ const pad = (n: number) => String(n).padStart(2, '0');
 // idx = year*12 + month  <->  "YYYY-MM"
 const toM = (i: number) => `${Math.floor((i - 1) / 12)}-${pad(((i - 1) % 12) + 1)}`;
 
+// "Công thực" = điểm/10 nên là số lẻ -> hiển thị tối đa 1 chữ số thập phân, dấu phẩy kiểu VN (3,5 · 10).
+const fmtCong = (n: number) => {
+  const r = Math.round(n * 10) / 10;
+  return (Number.isInteger(r) ? String(r) : r.toFixed(1)).replace('.', ',');
+};
+
+// Giải thích 4 ô thẻ tổng (chạm để xem — mobile không có hover).
+const CARD_TIPS = {
+  chuan: 'Tổng ngày công chuẩn của tháng (Thứ 2–Thứ 6, không tính T7/CN).',
+  thuc: 'Số công thực tế được ghi nhận tới hôm nay, không bao gồm ngày công B, D chưa giải trình.',
+  bd: 'Số ngày có ít nhất một lần chấm công và có công B, D và chưa giải trình (hoặc giải trình bị từ chối). Hãy bấm “Giải trình” để được tính đủ công.',
+  kc: 'Số ngày làm việc không phát sinh chấm công và chưa giải trình.',
+} as const;
+
 const hm = (t: string) => {
   if (!t) return '';
   const s = String(t).trim();
@@ -68,6 +82,7 @@ export default function LichSu({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [filter, setFilter] = useState<'todo' | 'all'>('todo');
+  const [info, setInfo] = useState<{ title: string; text: string } | null>(null); // tooltip 4 ô thẻ tổng
   const [hlYmd, setHlYmd] = useState<string | null>(null); // ngày được deep-link tới (tô sáng)
 
   // Tải dữ liệu 1 tháng từ Route Handler JSON (có cache, force=bỏ qua cache để làm mới).
@@ -325,28 +340,32 @@ export default function LichSu({
       </div>
 
       <div className="ls-cards">
-        <div className="ls-card">
+        <button type="button" className="ls-card" onClick={() => setInfo({ title: 'Công chuẩn', text: CARD_TIPS.chuan })}>
+          <Icon name="info" size={12} className="ls-card-i" />
           <div className="v">{s.congChuan}</div>
           <div className="l">Công chuẩn</div>
-        </div>
-        <div className="ls-card">
+        </button>
+        <button type="button" className="ls-card" onClick={() => setInfo({ title: 'Công thực', text: CARD_TIPS.thuc })}>
+          <Icon name="info" size={12} className="ls-card-i" />
           <div className="v" style={{ color: 'var(--ok)' }}>
-            {s.congThucTe}
+            {fmtCong(s.congThucTe)}
           </div>
           <div className="l">Công thực</div>
-        </div>
-        <div className="ls-card">
+        </button>
+        <button type="button" className="ls-card" onClick={() => setInfo({ title: 'Công B,D', text: CARD_TIPS.bd })}>
+          <Icon name="info" size={12} className="ls-card-i" />
           <div className="v" style={{ color: 'var(--warn)' }}>
             {s.congBD}
           </div>
           <div className="l">Công B,D</div>
-        </div>
-        <div className="ls-card">
+        </button>
+        <button type="button" className="ls-card" onClick={() => setInfo({ title: 'Không chấm', text: CARD_TIPS.kc })}>
+          <Icon name="info" size={12} className="ls-card-i" />
           <div className="v" style={{ color: 'var(--err)' }}>
             {s.khongCham}
           </div>
           <div className="l">Không chấm</div>
-        </div>
+        </button>
       </div>
 
       <div className="hist-filter">
@@ -558,6 +577,21 @@ export default function LichSu({
               </button>
               <button className="btn cc-btn-ghost" onClick={() => setOpen(null)} disabled={busy}>
                 Hủy
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tooltip 4 ô thẻ tổng — chạm 1 ô để hiện giải thích (mobile không hover được). */}
+      {info && (
+        <div className="cc-dlg-overlay" onClick={() => setInfo(null)}>
+          <div className="cc-dlg" style={{ maxWidth: 340, textAlign: 'left' }} onClick={(e) => e.stopPropagation()}>
+            <h3 style={{ marginTop: 0 }}>{info.title}</h3>
+            <p className="muted" style={{ marginTop: 4 }}>{info.text}</p>
+            <div className="cc-dlg-btns">
+              <button className="btn" onClick={() => setInfo(null)}>
+                Đã hiểu
               </button>
             </div>
           </div>
