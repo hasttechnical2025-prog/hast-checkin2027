@@ -1401,9 +1401,10 @@ input.cc-note.is-warn:focus {
   align-items: center;
   gap: 10px;
 }
-/* Gộp sắc xanh: trong khu TBP, accent = cobalt logo (#3a3f99) -> MỘT tông xanh duy nhất
-   (mũi tên tháng, link, nút chính… đồng bộ header + tab). KHÔNG đụng --accent toàn cục/CBNV. */
-.tbp-page {
+/* Gộp sắc xanh: trong khu TBP + Admin, accent = cobalt logo (#3a3f99) -> MỘT tông xanh duy nhất
+   (nút chính "+ Thêm nhân viên", gạch chân sub-tab, mũi tên tháng, link…). KHÔNG đụng CBNV /c. */
+.tbp-page,
+.admin-shell {
   --accent: #3a3f99;
   --accent-hover: #2f3480;
   --accent-weak: #ecedf8;
@@ -2449,7 +2450,7 @@ tr.ls-hl > td {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: #d8eae6; /* bằng canvas -> header hòa vào nền (đục để che hàng cuộn dưới) */
+  background: #eef1f8; /* bằng canvas Sương Indigo -> header hòa vào nền (đục để che hàng cuộn dưới) */
   display: flow-root; /* chứa margin con -> đo chiều cao chính xác */
   /* Full-bleed: nền teal phủ sát mép trang -> che bóng/mép bảng khi cuộn (hết "viền 2 bên"). */
   margin: 0 -28px;
@@ -3106,7 +3107,7 @@ tr.ls-hl > td {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: #d8eae6;
+  background: #eef1f8;
 }
 .admin-subtab {
   appearance: none;
@@ -3731,7 +3732,7 @@ table.nscl-grid {
    KHÔNG đụng body chung -> màn CBNV /c giữ nguyên. */
 .tbp-page,
 .admin-shell {
-  background: #d8eae6; /* teal nhạt (đậm hơn chút) — nền app (canvas): có màu, không lẫn trạng thái */
+  background: #eef1f8; /* Sương Indigo — cùng họ cobalt #3a3f99, nổi thẻ trắng & dịu mắt */
 }
 
 /* Đổ bóng + viền bề mặt (khớp Sổ Công tác) -> bảng/thẻ nổi trên nền, hết "trùng màu" */
@@ -3864,7 +3865,7 @@ table.nscl-grid {
   cursor: pointer;
   text-decoration: underline;
 }
-/* Tăng tương phản chữ phụ trên nền xanh #d8eae6 (#7) */
+/* Tăng tương phản chữ phụ trên nền Sương Indigo #eef1f8 (#7) */
 .admin-content .tbp-bar .muted,
 .tbp-page .tbp-bar .muted {
   color: #475569;
