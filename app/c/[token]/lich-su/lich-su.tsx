@@ -167,13 +167,14 @@ export default function LichSu({
     return () => document.removeEventListener('pointerdown', onDown);
   }, [info]);
 
-  // "Cần giải trình" = ngày có công B/D (hoặc đã có lý do) mà CHƯA được Đồng ý.
+  // "Cần giải trình" = ngày có công B/D mà CHƯA gửi giải trình hoặc BỊ TỪ CHỐI
+  // (khớp tổng Công B,D + Không chấm trên 4 thẻ tổng; ngày đang Chờ duyệt xem ở tab Cả tháng).
   const needsJust = (d: DayRow) =>
     !d.isWeekend &&
     !d.isHoliday &&
     !d.isLeave &&
-    d.approve !== 'Đồng ý' &&
-    (d.grades.some((g) => g === 'B' || g === 'D') || !!d.reason);
+    d.grades.some((g) => g === 'B' || g === 'D') &&
+    (!(d.jtype || d.reason) || d.approve === 'Từ chối');
   const todoCount = view.days.filter(needsJust).length;
   const rows = filter === 'todo' ? view.days.filter(needsJust) : view.days;
 
@@ -265,6 +266,20 @@ export default function LichSu({
         ●
       </span>
     );
+  };
+
+  // Nhãn trạng thái Duyệt nhỏ cạnh lý do (thẻ mobile) để CBNV đọc rõ Chờ duyệt / Từ chối.
+  const renderDuyetTag = (d: DayRow): ReactNode => {
+    if (d.isLeave || d.isWeekend || d.isHoliday || !d.reason) return null;
+    if (d.approve === 'Đồng ý') return null; // nút lý do đã hiện ổ khóa xanh
+    if (d.approve === 'Từ chối') {
+      return (
+        <span className="hc-st-tag no" title={d.approveNote || 'Bị từ chối'}>
+          Từ chối
+        </span>
+      );
+    }
+    return <span className="hc-st-tag wait">Chờ duyệt</span>;
   };
 
   function openModal(day: DayRow) {
@@ -495,46 +510,69 @@ export default function LichSu({
           </div>
 
           <div className="hist-m" onClick={() => salaryOpen && setSalaryOpen(false)}>
-            {rows.map((d) => {
-              const times = [d.mi, d.mo, d.ai, d.ao];
-              const hasTime = times.some(Boolean);
-              const rsn = renderReason(d);
-              return (
-                <div key={d.ymd} data-ymd={d.ymd} className={`hc-row${hlYmd === d.ymd ? ' ls-hl' : ''}`}>
-                  <div className="hc-main">
-                    <div className="hc-date">
-                      <div className="hc-d">
-                        <span className="hc-dd">{d.date.slice(0, 2)}</span>
-                        <span className="hc-mo">{d.date.slice(2, 5)}</span>
-                      </div>
-                      <div className="hc-dow">{d.dowLabel}</div>
-                    </div>
-                    <div className="hc-grid">
-                      {hasTime && (
-                        <div className="hc-times">
-                          {times.map((t, i) => (
-                            <span key={i} className={d.grades[i] === 'B' ? 'is-b' : ''}>
-                              {hm(t) || '·'}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                      <div className="hc-grades">
-                        {d.isFullLeave ? (
-                          <span className="ls-p">P</span>
-                        ) : d.isWeekend || d.isHoliday ? (
-                          <span className="hc-off">—</span>
-                        ) : (
-                          d.grades.map((g, i) => <Grade key={i} g={g} />)
-                        )}
-                      </div>
-                    </div>
-                    <div className="hc-status">{renderDuyetDot(d)}</div>
-                  </div>
-                  {rsn && <div className="hc-reason">{rsn}</div>}
+            <div className="hc-head" aria-hidden="true">
+              <div className="hc-date">Ngày</div>
+              <div className="hc-grid">
+                <div className="hc-head-cols">
+                  <span>Vào S</span>
+                  <span>Ra S</span>
+                  <span>Vào C</span>
+                  <span>Ra C</span>
                 </div>
-              );
-            })}
+              </div>
+              <div className="hc-status" />
+            </div>
+            <div className="hc-body">
+              {rows.map((d) => {
+                const times = [d.mi, d.mo, d.ai, d.ao];
+                const showTimes = !d.isFullLeave && !d.isWeekend && !d.isHoliday;
+                const rsn = renderReason(d);
+                const stTag = renderDuyetTag(d);
+                return (
+                  <div key={d.ymd} data-ymd={d.ymd} className={`hc-row${hlYmd === d.ymd ? ' ls-hl' : ''}`}>
+                    <div className="hc-main">
+                      <div className="hc-date">
+                        <div className="hc-d">
+                          <span className="hc-dd">{d.date.slice(0, 2)}</span>
+                          <span className="hc-mo">{d.date.slice(2, 5)}</span>
+                        </div>
+                        <div className="hc-dow">{d.dowLabel}</div>
+                      </div>
+                      <div className="hc-grid">
+                        {showTimes && (
+                          <div className="hc-times">
+                            {times.map((t, i) => {
+                              const v = hm(t);
+                              return (
+                                <span key={i} className={v ? (d.grades[i] === 'B' ? 'is-b' : '') : 'is-empty'}>
+                                  {v || '-'}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        )}
+                        <div className="hc-grades">
+                          {d.isFullLeave ? (
+                            <span className="ls-p">P</span>
+                          ) : d.isWeekend || d.isHoliday ? (
+                            <span className="hc-off">—</span>
+                          ) : (
+                            d.grades.map((g, i) => <Grade key={i} g={g} />)
+                          )}
+                        </div>
+                      </div>
+                      <div className="hc-status">{renderDuyetDot(d)}</div>
+                    </div>
+                    {rsn && (
+                      <div className="hc-reason">
+                        {rsn}
+                        {stTag}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </>
       )}

@@ -500,18 +500,7 @@ export default function ChamCong(props: ChamCongProps) {
   const ready = canCheck && !locating;
   const curLabel = curSession ? SESSIONS.find((s) => s.key === curSession)?.label ?? '' : '';
 
-  // Màu vòng theo lý do chặn ƯU TIÊN: ngày nghỉ > mất mạng > chưa định vị > trạng thái GPS.
-  const ringState = holiday.isHoliday ? 'idle' : !online ? 'err' : !gps ? 'idle' : loc.type;
-
-  // Thẻ điều kiện DUY NHẤT (gộp Internet + Vị trí vào 1 chỗ cho gọn, không tràn khung).
-  // Ưu tiên: mất mạng > trạng thái GPS. Mất mạng -> thẻ đỏ + nút "Thử lại"; còn lại -> GPS.
-  const offline = !holiday.isHoliday && !online;
-  const condType = offline ? 'err' : loc.type;
-  const condIcon: IconName = offline ? 'wifiOff' : loc.type === 'err' ? 'alert' : 'pin';
-  const condTitle = offline ? 'Mất kết nối Internet' : loc.title;
-  const condLines = offline ? ['Bật Wi-Fi hoặc 4G để gửi chấm công.'] : loc.lines;
-
-  // Dải ngữ cảnh dưới đồng hồ.
+  // Dải ngữ cảnh ca (hiện trong vòng chấm + dùng để đồng bộ màu vòng / nhấn nổi ô Ghi chú).
   let ctx: { cls: string; text: string } | null = null;
   if (clock) {
     if (holiday.isHoliday) {
@@ -531,6 +520,30 @@ export default function ChamCong(props: ChamCongProps) {
       }
     }
   }
+
+  // Cảnh báo (ngoài phạm vi hoặc sắp chấm công B/D / ngoài giờ) -> đổi màu hào quang vòng + nhấn nổi ô Ghi chú.
+  const warnCue = !holiday.isHoliday && (loc.type === 'warn' || ctx?.cls === 'warn');
+
+  // Màu vòng theo lý do chặn ƯU TIÊN: ngày nghỉ > mất mạng > chưa định vị > lỗi GPS > cảnh báo (GPS/công B) > OK.
+  const ringState = holiday.isHoliday
+    ? 'idle'
+    : !online
+      ? 'err'
+      : !gps
+        ? 'idle'
+        : loc.type === 'err'
+          ? 'err'
+          : warnCue
+            ? 'warn'
+            : 'ok';
+
+  // Thẻ điều kiện DUY NHẤT (gộp Internet + Vị trí vào 1 chỗ cho gọn, không tràn khung).
+  // Ưu tiên: mất mạng > trạng thái GPS. Mất mạng -> thẻ đỏ + nút "Thử lại"; còn lại -> GPS.
+  const offline = !holiday.isHoliday && !online;
+  const condType = offline ? 'err' : loc.type;
+  const condIcon: IconName = offline ? 'wifiOff' : loc.type === 'err' ? 'alert' : 'pin';
+  const condTitle = offline ? 'Mất kết nối Internet' : loc.title;
+  const condLines = offline ? ['Bật Wi-Fi hoặc 4G để gửi chấm công.'] : loc.lines;
 
   // Nội dung tâm vòng.
   let ringCenter: React.ReactNode;
@@ -581,12 +594,12 @@ export default function ChamCong(props: ChamCongProps) {
         </div>
       )}
 
-      {/* 1) Logo công ty + nút cài đặt */}
+      {/* 1) Logo công ty + nút trợ giúp */}
       <header className="cc-top">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo.png" alt={props.companyName} className="cc-top-logo" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-        <button type="button" className="cc-gear" onClick={() => setSheetOpen(true)} aria-label="Cài đặt">
-          <Icon name="settings" size={19} />
+        <button type="button" className="cc-gear" onClick={() => setSheetOpen(true)} aria-label="Trợ giúp">
+          <Icon name="help" size={20} />
         </button>
       </header>
 
@@ -674,14 +687,18 @@ export default function ChamCong(props: ChamCongProps) {
         )}
       </div>
 
-      {/* 5) Ghi chú */}
+      {/* 5) Ghi chú (1 dòng gọn; tự nhấn nổi khi sắp chấm công B/D hoặc ngoài phạm vi) */}
       {!holiday.isHoliday && (
-        <textarea
-          className="field cc-note"
-          placeholder="Ghi chú (tuỳ chọn): đi muộn, công tác, lý do…"
+        <input
+          type="text"
+          className={`field cc-note${warnCue ? ' is-warn' : ''}`}
+          placeholder={
+            warnCue
+              ? 'Ghi chú (nên nhập): lý do đi muộn, công tác, ngoài phạm vi…'
+              : 'Ghi chú (tuỳ chọn): đi muộn, công tác, lý do…'
+          }
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          rows={1}
         />
       )}
 
@@ -829,7 +846,7 @@ export default function ChamCong(props: ChamCongProps) {
         <div className="cc-sheet-overlay" onClick={() => setSheetOpen(false)}>
           <div className="cc-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="cc-sheet-handle" />
-            <h3 style={{ marginTop: 0 }}>About</h3>
+            <h3 style={{ marginTop: 0 }}>Trợ giúp</h3>
 
             <div className="cc-sheet-sec">
               <div className="cc-sheet-k">Nhân viên</div>
@@ -866,7 +883,9 @@ export default function ChamCong(props: ChamCongProps) {
             <div className="cc-sheet-sec">
               <div className="cc-sheet-k">Cài vào Màn hình chính</div>
               <p className="muted">
-                iPhone: bấm <b>Chia sẻ</b> ⬆️ → <b>Thêm vào MH chính</b>. Android: menu <b>⋮</b> → <b>Cài ứng dụng</b>.
+                iPhone: bấm <b>Chia sẻ</b>{' '}
+                <Icon name="share" size={14} style={{ verticalAlign: '-2px', color: 'var(--accent)' }} /> →{' '}
+                <b>Thêm vào MH chính</b>. Android: menu <b>⋮</b> → <b>Cài ứng dụng</b>.
               </p>
             </div>
 
@@ -875,11 +894,11 @@ export default function ChamCong(props: ChamCongProps) {
               <div className="muted">{APP_VERSION}</div>
               <button
                 type="button"
-                className="btn cc-btn-ghost"
+                className="btn cc-btn-ghost cc-reload-btn"
                 style={{ marginTop: 8 }}
                 onClick={() => window.location.reload()}
               >
-                🔄 Tải lại ứng dụng
+                <Icon name="refresh" size={15} /> Tải lại ứng dụng
               </button>
             </div>
 

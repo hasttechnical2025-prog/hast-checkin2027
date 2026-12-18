@@ -16,7 +16,13 @@ import {
 } from '@/lib/salary';
 
 const pad = (n: number) => String(n).padStart(2, '0');
-const vnd = (n: number) => Math.round(n).toLocaleString('vi-VN') + 'đ';
+// `|| 0` chuẩn hóa -0 -> 0 để không bao giờ hiện "-0đ".
+const vnd = (n: number) => (Math.round(n) || 0).toLocaleString('vi-VN') + 'đ';
+// Số ngày công: tối đa 1 chữ số thập phân, dấu phẩy kiểu VN (13,5 · 23).
+const fmtCong = (n: number) => {
+  const r = Math.round(n * 10) / 10;
+  return (Number.isInteger(r) ? String(r) : r.toFixed(1)).replace('.', ',');
+};
 // Nhóm ngăn nghìn (#.###) cho ô nhập tiền.
 const groupInt = (s: string) => {
   const d = (s || '').replace(/\D/g, '');
@@ -43,11 +49,14 @@ const bracketLabel = (i: number) => {
   return `Trên ${trieu(prev ?? 0)} – ${trieu(b.upTo)} triệu`;
 };
 
-// Khuyến cáo A — vàng cảnh báo, đủ răn đe.
+// Khuyến cáo A — vàng cảnh báo, đủ răn đe (dùng SVG icon đồng bộ, không emoji).
 const DISCLAIMER = (
   <>
-    ⚠️ Số liệu <b>tạm tính, chỉ để tham khảo</b>, tổng hợp từ dữ liệu do chính bạn kê khai.{' '}
-    <b>Không phải bảng lương chính thức</b> của Công ty, không có giá trị pháp lý và không dùng làm căn cứ khiếu nại, tranh chấp.
+    <Icon name="alert" size={15} className="cc-salary-warn-ic" />
+    <span>
+      Số liệu <b>tạm tính, chỉ để tham khảo</b> từ dữ liệu bạn tự kê khai.{' '}
+      <b>Không phải bảng lương chính thức</b> và không có giá trị pháp lý, khiếu nại.
+    </span>
   </>
 );
 
@@ -75,7 +84,7 @@ const FIELDS: { key: keyof ClientProfile; label: string; kind: Kind; hint?: stri
   { key: 'hoTroDienThoai', label: 'Hỗ trợ điện thoại', kind: 'money' },
   { key: 'donGiaAnTrua', label: 'Đơn giá ăn trưa / ngày', kind: 'money' },
   { key: 'soNguoiPhuThuoc', label: 'Số người phụ thuộc', kind: 'int' },
-  { key: 'hds', label: 'HDS công ty', kind: 'decimal', hint: 'mặc định 1.0' },
+  { key: 'hds', label: 'HDS công ty', kind: 'decimal', hint: 'mặc định 1,0' },
 ];
 
 export default function SalaryCard({
@@ -239,7 +248,7 @@ export default function SalaryCard({
           ) : r ? (
             <>
               <div className="cc-salary-prog">
-                Đã làm <b>{r.congThucTe}</b> / {r.congChuan} ngày công{' '}
+                Công tính lương: <b>{fmtCong(r.congThucTe)}</b> / {r.congChuan}{' '}
                 {r.ratio < 1 && <span>(lũy tiến tới hôm nay)</span>}
               </div>
               <div className="cc-salary-rows">
@@ -275,7 +284,7 @@ export default function SalaryCard({
                 <Row l="Hỗ trợ điện thoại" v={r.dienThoai} />
                 <Row l="Tổng lương (gộp)" v={r.gross} strong />
                 <Row
-                  l="Trừ BHXH/BHYT/BHTN (10.5%)"
+                  l="Trừ BHXH/BHYT/BHTN (10,5%)"
                   v={-r.bh}
                   onInfo={() => setBhxhNoteOpen((o) => !o)}
                   infoOpen={bhxhNoteOpen}
