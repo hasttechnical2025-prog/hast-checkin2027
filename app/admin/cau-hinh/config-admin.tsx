@@ -132,27 +132,30 @@ export default function ConfigAdmin({
           Bật chức năng “Lương dự tính” (CBNV tự tính tham khảo)
         </label>
 
-        <label style={{ display: 'block', marginTop: 12 }}>Khóa lịch sử trước (YYYY-MM)
-          <input
-            className="field"
-            value={c.history_min_month || ''}
-            onChange={(e) => set('history_min_month', e.target.value.trim())}
-            placeholder="để trống = không giới hạn"
-          />
-        </label>
+        <div className="cfg-2col" style={{ marginTop: 12 }}>
+          <label>Khóa lịch sử trước (YYYY-MM)
+            <input
+              className="field"
+              value={c.history_min_month || ''}
+              onChange={(e) => set('history_min_month', e.target.value.trim())}
+              placeholder="để trống = không giới hạn"
+              style={{ maxWidth: 240 }}
+            />
+          </label>
 
-        <label style={{ display: 'block', marginTop: 12 }}>Ngày chuyển dữ liệu
-          <input
-            className="field"
-            type="number"
-            min={1}
-            max={28}
-            value={c.view_cutoff_day ?? ''}
-            onChange={(e) => set('view_cutoff_day', e.target.value)}
-            placeholder="để trống = ngày 10"
-            style={{ display: 'block', maxWidth: 220 }}
-          />
-        </label>
+          <label>Ngày chuyển dữ liệu
+            <input
+              className="field"
+              type="number"
+              min={1}
+              max={28}
+              value={c.view_cutoff_day ?? ''}
+              onChange={(e) => set('view_cutoff_day', e.target.value)}
+              placeholder="để trống = ngày 10"
+              style={{ maxWidth: 220 }}
+            />
+          </label>
+        </div>
       </div>
 
       <div className="card" style={{ marginBottom: 14 }}>
@@ -184,13 +187,22 @@ export default function ConfigAdmin({
             <input className="field" type="number" value={p.rowHeight} onChange={(e) => setP2('rowHeight', Number(e.target.value))} />
           </label>
           <label>Màu Thứ 7
-            <input className="field" type="color" value={String(p.colorSat)} onChange={(e) => setP2('colorSat', e.target.value)} />
+            <div className="cfg-color-row">
+              <input className="cfg-color" type="color" value={String(p.colorSat)} onChange={(e) => setP2('colorSat', e.target.value)} />
+              <span className="cfg-color-hex">{String(p.colorSat).toUpperCase()}</span>
+            </div>
           </label>
           <label>Màu Chủ nhật
-            <input className="field" type="color" value={String(p.colorSun)} onChange={(e) => setP2('colorSun', e.target.value)} />
+            <div className="cfg-color-row">
+              <input className="cfg-color" type="color" value={String(p.colorSun)} onChange={(e) => setP2('colorSun', e.target.value)} />
+              <span className="cfg-color-hex">{String(p.colorSun).toUpperCase()}</span>
+            </div>
           </label>
           <label>Màu ngày lễ
-            <input className="field" type="color" value={String(p.colorHoliday)} onChange={(e) => setP2('colorHoliday', e.target.value)} />
+            <div className="cfg-color-row">
+              <input className="cfg-color" type="color" value={String(p.colorHoliday)} onChange={(e) => setP2('colorHoliday', e.target.value)} />
+              <span className="cfg-color-hex">{String(p.colorHoliday).toUpperCase()}</span>
+            </div>
           </label>
         </div>
       </div>

@@ -418,6 +418,11 @@ export default function NsclGrid({
             <ExportExcel year={data.year} month={data.month} />
           </span>
         )}
+        {canLock && !lockDept && (
+          <span className="nscl-lock-hint">
+            <Icon name="info" size={14} /> Chọn từng phòng ở góc trên để Ký &amp; Khóa
+          </span>
+        )}
         {toast && <span className="muted">{toast}</span>}
       </div>
 
@@ -549,9 +554,26 @@ export default function NsclGrid({
         )}
       </div>
 
-      <p className="muted" style={{ marginTop: 8 }}>
-        Ô sọc đỏ = có công B/D nhưng giải trình chưa Đồng ý (khóa chấm). P=phép, Ô=ốm, N=nghỉ lễ, 5=nửa ngày phép.
-      </p>
+      <div className="nscl-legend">
+        <span className="nscl-leg-item">
+          <i className="nscl-sw sw-block" /> B/D chưa duyệt (khóa chấm)
+        </span>
+        <span className="nscl-leg-item">
+          <i className="nscl-sw sw-future" /> Chưa tới ngày
+        </span>
+        <span className="nscl-leg-item">
+          <i className="nscl-sw sw-p">P</i> Nghỉ phép
+        </span>
+        <span className="nscl-leg-item">
+          <i className="nscl-sw sw-om">Ô</i> Nghỉ ốm
+        </span>
+        <span className="nscl-leg-item">
+          <i className="nscl-sw sw-n">N</i> Nghỉ lễ
+        </span>
+        <span className="nscl-leg-item">
+          <i className="nscl-sw sw-low">5</i> Nửa ngày phép
+        </span>
+      </div>
 
       {confirmLock && (
         <div className="cc-dlg-overlay" onClick={() => !busy && setConfirmLock(null)}>

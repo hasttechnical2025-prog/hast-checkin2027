@@ -69,7 +69,7 @@ export default function AdminSidebar() {
 
       <aside className={`admin-sidebar${open ? ' open' : ''}`}>
         <div className="admin-brand">
-          <div className="admin-brand-mark" aria-hidden="true">STH</div>
+          <div className="admin-brand-mark" aria-hidden="true">HSTC</div>
           <div className="admin-brand-txt">
             Chấm Công HSTC
             <span>Quản trị</span>

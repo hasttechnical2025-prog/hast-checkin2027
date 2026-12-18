@@ -300,8 +300,8 @@ export default function EmployeesAdmin({
           <thead>
             <tr>
               <th>Mã</th>
-              <th>Họ tên</th>
-              <th>Phòng</th>
+              <th style={{ textAlign: 'left' }}>Họ tên</th>
+              <th style={{ textAlign: 'left' }}>Phòng</th>
               <th>Chức danh</th>
               <th>Ca</th>
               <th>Trạng thái</th>

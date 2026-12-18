@@ -2969,7 +2969,7 @@ tr.ls-hl > td {
 .admin-sidebar {
   width: 216px;
   flex: none;
-  background: #2563eb; /* xanh accent = nút "Thêm nhân viên" — panel thương hiệu */
+  background: #3a3f99; /* xanh cobalt thương hiệu HSTC (đồng bộ header TBP + logo) */
   border-right: none;
   padding: 16px 12px;
   position: sticky;
@@ -2986,36 +2986,36 @@ tr.ls-hl > td {
   line-height: 1.25;
 }
 .admin-brand-mark {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   flex: none;
   border-radius: 9px;
   background: #fff;
-  color: #2563eb;
+  color: #3a3f99;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12.5px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 .admin-brand-txt {
   display: flex;
   flex-direction: column;
   font-size: 14px;
-  font-weight: 400;
+  font-weight: 600;
   color: #fff;
 }
 .admin-brand-txt span {
-  font-size: 10.5px;
-  font-weight: 300;
-  color: rgba(255, 255, 255, 0.58);
+  font-size: 11px;
+  font-weight: 400;
+  color: #d6d9f8;
   margin-top: 2px;
 }
 .admin-side-nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   flex: 1;
   overflow-y: auto; /* danh sách cuộn -> nút Đăng xuất (dưới) luôn hiện */
   min-height: 0;
@@ -3028,47 +3028,42 @@ tr.ls-hl > td {
   padding: 8px 10px;
   border-radius: 8px;
   font-size: 13px;
-  font-weight: 300;
-  color: rgba(255, 255, 255, 0.8);
+  font-weight: 500;
+  color: #eef0ff;
   text-decoration: none;
+  transition: background 0.12s ease, color 0.12s ease;
 }
 .admin-side-item:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.14);
   color: #fff;
 }
 .admin-side-item.active {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-  font-weight: 400;
-  padding-left: 14px;
+  background: #fff;
+  color: #2f3480;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
 }
-.admin-side-item.active::before {
-  content: '';
-  position: absolute;
-  left: 3px;
-  top: 7px;
-  bottom: 7px;
-  width: 3px;
-  border-radius: 2px;
-  background: #97a4ff;
+.admin-side-item.active .ic {
+  color: #3a3f99;
+  opacity: 1;
 }
 .admin-side-item .ic {
   display: inline-flex;
-  opacity: 0.92;
+  opacity: 0.95;
 }
 .admin-side-signout {
   margin-top: 10px;
 }
-/* Đăng xuất trên panel cobalt -> ghost sáng (ghi đè .btn-undo nền trắng mặc định) */
+/* Đăng xuất trên panel cobalt -> ghost sáng rõ nét */
 .admin-side-signout .btn-undo {
-  background: transparent;
-  color: rgba(255, 255, 255, 0.85);
-  border-color: rgba(255, 255, 255, 0.3);
-  font-weight: 300;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.36);
+  font-weight: 500;
 }
 .admin-side-signout .btn-undo:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.55);
 }
 /* Nhóm mục sidebar (nhãn nhỏ in hoa) */
 .admin-side-group {
@@ -3079,20 +3074,20 @@ tr.ls-hl > td {
 .admin-side-group + .admin-side-group {
   margin-top: 18px;
 }
-/* Nhãn nhóm = tiêu đề mảnh, nhạt, giãn chữ -> KHÁC hẳn mục (có icon, chữ to) */
+/* Nhãn nhóm sáng rõ trên nền cobalt (đảm bảo tương phản dễ đọc) */
 .admin-side-grouplabel {
   font-size: 10px;
-  font-weight: 400;
-  letter-spacing: 0.13em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.44);
+  color: #c7cbf5;
   padding: 10px 10px 5px;
 }
-/* Khu khác (Duyệt/NSCL — giao diện riêng, mở tab mới): tách bằng đường kẻ */
+/* Khu khác (Duyệt/NSCL — giao diện riêng): tách bằng đường kẻ */
 .admin-side-other {
   margin-top: 12px;
   padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
 }
 .admin-side-ext {
   margin-left: auto;
@@ -3304,6 +3299,73 @@ table.nscl-grid {
 .nscl-grid td.nv-block {
   background: repeating-linear-gradient(45deg, #fbe5e3, #fbe5e3 4px, #f7d2cf 4px, #f7d2cf 8px);
   cursor: not-allowed;
+}
+/* Ngày tương lai (> hôm nay): nền nhạt trung tính, không tô sọc đỏ báo lỗi (#2) */
+.nscl-grid td.nv-future {
+  background: #f8fafc;
+}
+.nscl-lock-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #334155;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 5px 10px;
+}
+.nscl-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: #334155;
+}
+.nscl-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.nscl-sw {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid #cbd5e1;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+}
+.nscl-sw.sw-block {
+  background: repeating-linear-gradient(45deg, #fbe5e3, #fbe5e3 3px, #f7d2cf 3px, #f7d2cf 6px);
+  border-color: #f2b8b5;
+}
+.nscl-sw.sw-future {
+  background: #f8fafc;
+}
+.nscl-sw.sw-p {
+  background: #e3f3e8;
+  color: var(--ok);
+  border-color: #bfe3cd;
+}
+.nscl-sw.sw-om {
+  background: #fbe5e3;
+  color: var(--err);
+  border-color: #f2c7c4;
+}
+.nscl-sw.sw-n {
+  background: #eceff3;
+  color: #475569;
+}
+.nscl-sw.sw-low {
+  background: #fbefdb;
+  color: var(--warn);
+  border-color: #f0cf95;
 }
 /* Rê chuột -> sáng CẢ hàng để dễ dò ngang (thay cho zebra). Cột tên sticky cũng sáng theo. */
 .nscl-grid tbody tr:hover td,
@@ -3638,16 +3700,12 @@ table.nscl-grid {
   align-items: center;
   justify-content: center;
 }
-/* Tiêu đề cột bảng admin DÍNH khi cuộn */
+/* Tiêu đề cột bảng admin DÍNH ở mép trên container .ls-table-wrap (#4: luôn top:0,
+   KHÔNG đặt top:37px vì .ls-table-wrap là scroll container riêng -> đẩy thead đè dòng 1). */
 .admin-content .ls-table thead th {
   position: sticky;
   top: 0;
   z-index: 1;
-}
-/* Trang CÓ thanh sub-tab dính (Bảng công|Log, Chung|Ca|Lễ) -> header bảng dính
-   NGAY DƯỚI thanh tab, không chồng lên nhau. */
-.admin-content:has(.admin-subtabs) .ls-table thead th {
-  top: 37px;
 }
 /* Dòng nhắc "dùng máy tính" + thanh tab đáy: ẩn trên desktop */
 .admin-pc-hint {
@@ -3723,6 +3781,93 @@ table.nscl-grid {
   font-weight: 600;
   margin-top: 3px;
   line-height: 1.1;
+}
+/* KPI dạng nút lọc nhanh (Duyệt thiết bị #8) */
+.ac-kpi-btn {
+  appearance: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.08s ease;
+}
+.ac-kpi-btn:hover {
+  border-color: #94a3b8;
+}
+.ac-kpi-btn.is-active {
+  border-color: #3a3f99;
+  box-shadow: 0 0 0 2px rgba(58, 63, 153, 0.2), 0 6px 14px -6px rgba(2, 6, 23, 0.12);
+}
+/* Pill lọc trạng thái trên /tbp (#1) */
+.tbp-stat-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  font-family: inherit;
+  cursor: pointer;
+  transition: box-shadow 0.12s ease, filter 0.12s ease;
+}
+.tbp-stat-btn:hover {
+  filter: brightness(0.96);
+}
+.tbp-stat-btn.is-active {
+  box-shadow: 0 0 0 2px #3a3f99;
+}
+.badge-muted {
+  background: #e2e8f0;
+  color: #334155;
+}
+/* Cấu hình: 2 ô ngắn ngang hàng + ô chọn màu gọn kèm mã hex (#5) */
+.cfg-2col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 260px));
+  gap: 12px;
+}
+.cfg-color-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.cfg-color {
+  width: 44px;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: #fff;
+  cursor: pointer;
+}
+.cfg-color-hex {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  color: #475569;
+}
+/* Mã thiết bị rút gọn + nút link inline trên /admin/thiet-bi (#8) */
+.dev-id-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+}
+.btn-link-inline {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+/* Tăng tương phản chữ phụ trên nền xanh #d8eae6 (#7) */
+.admin-content .tbp-bar .muted,
+.tbp-page .tbp-bar .muted {
+  color: #475569;
 }
 /* Nút phá (outline đỏ) cho thao tác bảng — nhẹ hơn nút tô đặc */
 .btn-reject-ol {
@@ -3855,16 +4000,17 @@ table.nscl-grid {
 .tbp-page .ls-table td.tbp-act .btn-reject:hover {
   background: #f8d7d4;
 }
-/* "Hủy" (thu hồi) = cùng cỡ chip nhưng TRUNG TÍNH (xám), không xanh/đỏ. */
+/* "Hủy" (thu hồi) = cùng cỡ chip nhưng TRUNG TÍNH rõ nét (#7), không mờ giống disabled. */
 .tbp-page .ls-table td.tbp-act .btn-undo {
   font-size: 11.5px;
-  font-weight: 400;
-  background: #eef1f5;
-  color: var(--muted);
-  border: 1px solid var(--border);
+  font-weight: 500;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
 }
 .tbp-page .ls-table td.tbp-act .btn-undo:hover {
-  background: #e4e8ee;
+  background: #e2e8f0;
+  color: #0f172a;
 }
 .tbp-page .ls-table td.tbp-act .btn-approve svg,
 .tbp-page .ls-table td.tbp-act .btn-reject svg,
@@ -3881,14 +4027,16 @@ table.nscl-grid {
   font-size: 11.5px;
   font-weight: 400;
 }
-/* Trung tính: Vai · Mật khẩu · Sửa · QR · ⋯ */
+/* Trung tính: Vai · Mật khẩu · Sửa · QR · ⋯ — tăng tương phản cho dễ nhận biết bấm được (#7) */
 .admin-content .ls-table td .btn-undo {
-  background: #eef1f5;
-  color: var(--muted);
-  border: 1px solid var(--border);
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  font-weight: 500;
 }
 .admin-content .ls-table td .btn-undo:hover {
-  background: #e4e8ee;
+  background: #e2e8f0;
+  color: #0f172a;
 }
 /* Danger: Xóa · Nghỉ việc · Từ chối thiết bị */
 .admin-content .ls-table td .btn-reject-ol {

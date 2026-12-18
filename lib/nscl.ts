@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin';
+import { vnNow } from '@/lib/attendance';
 import { fetchEmployeesForMonth, isAfterResign } from '@/lib/employee-scope';
 
 // Dữ liệu bảng điểm NSCL (port main.giaitrinh.js renderNsclTable + block + totals).
@@ -154,6 +155,7 @@ export async function buildNsclData(
     return a.name.localeCompare(b.name, 'vi');
   });
 
+  const todayStr = vnNow().dateStr;
   let totDiem = 0;
   let totPhep = 0;
   let totOm = 0;
@@ -170,6 +172,7 @@ export async function buildNsclData(
     for (const day of days) {
       const { ymd, cls } = day;
       const outOfTenure = (!!emp.ngay_vao_lam && ymd < emp.ngay_vao_lam) || isAfterResign(emp, ymd);
+      const isFuture = ymd > todayStr;
       const rec = recMap.get(`${emp.id}_${ymd}`);
       const leave = leaveMap.get(`${emp.id}_${ymd}`);
 
@@ -199,13 +202,14 @@ export async function buildNsclData(
       }
 
       // Chặn ô: B/D mà giải trình chưa Đồng ý (leave coi như Đồng ý).
+      // Ngày TƯƠNG LAI (> hôm nay) chưa xảy ra -> KHÔNG tô sọc đỏ báo lỗi B/D (#2).
       // NGOẠI LỆ: nhân viên miễn chấm công -> không cần giải trình, TBP chấm NSCL trực tiếp.
       const grades = (rec?.grades || 'D,D,D,D').split(',').map((g) => g.trim());
       const hasBD = grades.some((g) => g === 'B' || g === 'D');
       const approve = leave ? 'Đồng ý' : rec?.approve_status || '';
       let block = false;
       let blockReason = '';
-      if (canEdit && cls === '' && !outOfTenure && !emp.mien_cham_cong && hasBD && approve !== 'Đồng ý') {
+      if (canEdit && cls === '' && !outOfTenure && !isFuture && !emp.mien_cham_cong && hasBD && approve !== 'Đồng ý') {
         block = true;
         blockReason = approve === 'Chờ' ? 'giải trình chờ duyệt' : approve === 'Từ chối' ? 'giải trình bị từ chối' : 'chưa giải trình';
       }
@@ -213,9 +217,11 @@ export async function buildNsclData(
       let valClass = '';
       if (cls === '' && val !== '' && val !== '10') {
         valClass = val === 'P' ? 'nv-p' : val === 'Ô' ? 'nv-om' : val === 'N' ? 'nv-n' : 'nv-low';
+      } else if (cls === '' && !outOfTenure && isFuture && val === '') {
+        valClass = 'nv-future';
       }
 
-      const editable = canEdit && cls === '' && !outOfTenure && !block;
+      const editable = canEdit && cls === '' && !outOfTenure && !isFuture && !block;
       cells.push({ d: day.d, ymd, val, cls, editable, block, blockReason, valClass });
     }
 

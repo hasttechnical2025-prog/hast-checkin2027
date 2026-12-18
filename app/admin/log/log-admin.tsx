@@ -130,11 +130,11 @@ export default function LogAdmin({
             <thead>
               <tr>
                 <th>Thời gian (VN)</th>
-                <th>Nhân viên</th>
+                <th style={{ textAlign: 'left' }}>Nhân viên</th>
                 <th>VP gần nhất</th>
                 <th>K.cách</th>
                 <th>Trạng thái</th>
-                <th>Ghi chú</th>
+                <th style={{ textAlign: 'left' }}>Ghi chú</th>
                 <th>Vị trí</th>
                 <th>Thao tác</th>
               </tr>

@@ -10,6 +10,8 @@ function Grade({ g }: { g: string }) {
   return <span className={`grade ${cls}`}>{g}</span>;
 }
 
+type GtFilter = 'all' | 'need' | 'missing' | 'ok' | 'no';
+
 export default function TbpGiaiTrinh({
   items,
   dept,
@@ -20,19 +22,38 @@ export default function TbpGiaiTrinh({
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<GtFilter>('all');
   const [reject, setReject] = useState<{ employeeId: number; date: string; name: string; d: string } | null>(null);
   const [rejectNote, setRejectNote] = useState('');
   const [batch, setBatch] = useState<{ action: 'Đồng ý' | 'Từ chối'; list: GtItem[] } | null>(null);
   const [batchNote, setBatchNote] = useState('');
 
-  const shown = dept ? items.filter((i) => i.dept === dept) : items;
+  const byDept = dept ? items.filter((i) => i.dept === dept) : items;
   // ĐANG CHỜ = '' (ngày ảo) HOẶC 'Chờ' (record thật, DB mặc định 'Chờ'). Chỉ Đồng ý/Từ chối mới là ĐÃ QUYẾT.
   const isDecided = (a: string) => a === 'Đồng ý' || a === 'Từ chối';
-  const pending = shown.filter((i) => !isDecided(i.approve)).length;
-  const approved = shown.filter((i) => i.approve === 'Đồng ý').length;
-  const rejected = shown.filter((i) => i.approve === 'Từ chối').length;
-  // Chỉ mục ĐÃ CÓ LÝ DO + đang chờ mới duyệt/từ chối được -> mới hiện thanh hành động
-  const canBatch = shown.some((i) => i.canApprove && !isDecided(i.approve) && i.hasReason);
+  const isNeedReview = (i: GtItem) => !isDecided(i.approve) && i.hasReason;
+  const isMissingReason = (i: GtItem) => !isDecided(i.approve) && !i.hasReason;
+
+  const needReview = byDept.filter(isNeedReview).length;
+  const missingReason = byDept.filter(isMissingReason).length;
+  const approved = byDept.filter((i) => i.approve === 'Đồng ý').length;
+  const rejected = byDept.filter((i) => i.approve === 'Từ chối').length;
+  // Chỉ mục ĐÃ CÓ LÝ DO + đang chờ mới duyệt/từ chối được
+  const batchEligible = byDept.filter((i) => i.canApprove && !isDecided(i.approve) && i.hasReason);
+  const canBatch = batchEligible.length > 0;
+
+  // Đưa các dòng CẦN DUYỆT (đã gửi lý do) lên ĐẦU danh sách để TBP thấy ngay không phải cuộn tìm.
+  const rankOf = (i: GtItem) =>
+    isNeedReview(i) ? 0 : i.approve === 'Từ chối' ? 1 : isMissingReason(i) ? 2 : 3;
+  const filtered = byDept.filter((i) => {
+    if (statusFilter === 'need') return isNeedReview(i);
+    if (statusFilter === 'missing') return isMissingReason(i);
+    if (statusFilter === 'ok') return i.approve === 'Đồng ý';
+    if (statusFilter === 'no') return i.approve === 'Từ chối';
+    return true;
+  });
+  const shown = [...filtered].sort((a, b) => rankOf(a) - rankOf(b));
+  const toggleFilter = (f: GtFilter) => setStatusFilter((cur) => (cur === f ? 'all' : f));
 
   function flash(msg: string) {
     setToast(msg);
@@ -65,19 +86,47 @@ export default function TbpGiaiTrinh({
 
   function openBatch(action: 'Đồng ý' | 'Từ chối') {
     // Cả Đồng ý lẫn Từ chối chỉ áp dụng cho mục ĐÃ CÓ LÝ DO (chưa có lý do thì không có gì để xét).
-    const list = shown.filter((i) => i.canApprove && !isDecided(i.approve) && i.hasReason);
-    if (list.length === 0) return;
+    if (batchEligible.length === 0) return;
     setBatchNote('');
-    setBatch({ action, list });
+    setBatch({ action, list: batchEligible });
   }
 
   return (
     <>
       <div className="tbp-bar">
-        <div className="tbp-stats">
-          <span className="badge badge-wait"><Icon name="clock" size={13} /> Chờ {pending}</span>
-          <span className="badge badge-ok"><Icon name="check" size={13} /> Đồng ý {approved}</span>
-          <span className="badge badge-no"><Icon name="x" size={13} /> Từ chối {rejected}</span>
+        <div className="tbp-stats" role="group" aria-label="Lọc theo trạng thái">
+          <button
+            type="button"
+            className={`badge badge-wait tbp-stat-btn${statusFilter === 'need' ? ' is-active' : ''}`}
+            onClick={() => toggleFilter('need')}
+            title="Lọc các giải trình đã gửi lý do đang chờ duyệt"
+          >
+            <Icon name="clock" size={13} /> Cần duyệt {needReview}
+          </button>
+          <button
+            type="button"
+            className={`badge badge-muted tbp-stat-btn${statusFilter === 'missing' ? ' is-active' : ''}`}
+            onClick={() => toggleFilter('missing')}
+            title="Lọc các ngày CBNV chưa gửi giải trình"
+          >
+            Chưa giải trình {missingReason}
+          </button>
+          <button
+            type="button"
+            className={`badge badge-ok tbp-stat-btn${statusFilter === 'ok' ? ' is-active' : ''}`}
+            onClick={() => toggleFilter('ok')}
+            title="Lọc các giải trình đã đồng ý"
+          >
+            <Icon name="check" size={13} /> Đồng ý {approved}
+          </button>
+          <button
+            type="button"
+            className={`badge badge-no tbp-stat-btn${statusFilter === 'no' ? ' is-active' : ''}`}
+            onClick={() => toggleFilter('no')}
+            title="Lọc các giải trình đã từ chối"
+          >
+            <Icon name="x" size={13} /> Từ chối {rejected}
+          </button>
         </div>
         <div className="tbp-batch">
           <button
@@ -86,7 +135,7 @@ export default function TbpGiaiTrinh({
             title={canBatch ? undefined : 'Chưa có giải trình (đã gửi lý do) để duyệt'}
             onClick={() => openBatch('Đồng ý')}
           >
-            <Icon name="checks" size={15} /> Đồng ý tất cả
+            <Icon name="checks" size={15} /> Đồng ý tất cả{canBatch ? ` (${batchEligible.length})` : ''}
           </button>
           <button
             className="btn-reject btn-reject-soft"
@@ -94,7 +143,7 @@ export default function TbpGiaiTrinh({
             title={canBatch ? undefined : 'Chưa có giải trình (đã gửi lý do) để từ chối'}
             onClick={() => openBatch('Từ chối')}
           >
-            <Icon name="x" size={15} /> Từ chối tất cả
+            <Icon name="x" size={15} /> Từ chối tất cả{canBatch ? ` (${batchEligible.length})` : ''}
           </button>
         </div>
         {toast && <span className="muted">{toast}</span>}

@@ -7,6 +7,8 @@ import { Icon } from '@/app/_components/icons';
 
 export interface DeviceItem {
   id: string;
+  deviceId: string;
+  maNv: string;
   name: string;
   dept: string;
   label: string;
@@ -18,18 +20,34 @@ export interface DeviceItem {
 
 function shortUA(ua: string): string {
   if (!ua) return 'Thiết bị không rõ';
-  if (/iphone/i.test(ua)) return 'iPhone (Safari/Chrome)';
-  if (/ipad/i.test(ua)) return 'iPad';
-  if (/android/i.test(ua)) return 'Android';
-  if (/windows/i.test(ua)) return 'Windows PC';
-  if (/mac os/i.test(ua)) return 'Mac';
-  return ua.slice(0, 40);
+  let os = '';
+  if (/iphone/i.test(ua)) os = 'iPhone';
+  else if (/ipad/i.test(ua)) os = 'iPad';
+  else if (/android/i.test(ua)) os = 'Android';
+  else if (/windows/i.test(ua)) os = 'Windows PC';
+  else if (/mac os/i.test(ua)) os = 'Mac';
+  else os = ua.slice(0, 32);
+
+  let br = '';
+  if (/zalo/i.test(ua)) br = 'Zalo';
+  else if (/edg|edga|edgios/i.test(ua)) br = 'Edge';
+  else if (/coc_coc/i.test(ua)) br = 'Cốc Cốc';
+  else if (/samsungbrowser/i.test(ua)) br = 'Samsung';
+  else if (/crios|chrome/i.test(ua)) br = 'Chrome';
+  else if (/fxios|firefox/i.test(ua)) br = 'Firefox';
+  else if (/safari/i.test(ua)) br = 'Safari';
+
+  return br ? `${os} · ${br}` : os;
 }
+
+type DevFilter = 'all' | 'wait' | 'active' | 'reject';
 
 export default function DevicePanel({ items }: { items: DeviceItem[] }) {
   const router = useRouter();
   const confirm = useConfirm();
   const [busy, setBusy] = useState<string | null>(null);
+  const [q, setQ] = useState('');
+  const [filter, setFilter] = useState<DevFilter>('all');
 
   async function act(id: string, action: 'approve' | 'reject') {
     setBusy(id);
@@ -63,48 +81,98 @@ export default function DevicePanel({ items }: { items: DeviceItem[] }) {
   const kDung = items.filter((i) => i.active).length;
   const kTuChoi = items.filter((i) => i.status === 'Từ chối').length;
 
+  const ql = q.trim().toLowerCase();
+  const shown = items.filter((i) => {
+    if (filter === 'wait' && i.status !== 'Chờ') return false;
+    if (filter === 'active' && !i.active) return false;
+    if (filter === 'reject' && i.status !== 'Từ chối') return false;
+    if (ql && !i.name.toLowerCase().includes(ql) && !i.maNv.toLowerCase().includes(ql) && !i.dept.toLowerCase().includes(ql)) {
+      return false;
+    }
+    return true;
+  });
+  const toggleFilter = (f: DevFilter) => setFilter((cur) => (cur === f ? 'all' : f));
+
   return (
     <>
       <div className="ac-kpis">
-        <div className="ac-kpi">
+        <button
+          type="button"
+          className={`ac-kpi ac-kpi-btn${filter === 'wait' ? ' is-active' : ''}`}
+          onClick={() => toggleFilter('wait')}
+        >
           <div className="ac-kpi-l"><Icon name="clock" size={15} /> Chờ duyệt</div>
           <div className="ac-kpi-v">{kCho}</div>
-        </div>
-        <div className="ac-kpi">
+        </button>
+        <button
+          type="button"
+          className={`ac-kpi ac-kpi-btn${filter === 'active' ? ' is-active' : ''}`}
+          onClick={() => toggleFilter('active')}
+        >
           <div className="ac-kpi-l"><Icon name="check" size={15} /> Đang dùng</div>
           <div className="ac-kpi-v">{kDung}</div>
-        </div>
-        <div className="ac-kpi">
+        </button>
+        <button
+          type="button"
+          className={`ac-kpi ac-kpi-btn${filter === 'reject' ? ' is-active' : ''}`}
+          onClick={() => toggleFilter('reject')}
+        >
           <div className="ac-kpi-l"><Icon name="x" size={15} /> Đã từ chối</div>
           <div className="ac-kpi-v">{kTuChoi}</div>
-        </div>
+        </button>
+      </div>
+
+      <div className="tbp-bar">
+        <input
+          className="tbp-select"
+          placeholder="Tìm tên / mã NV / phòng…"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          style={{ minWidth: 210 }}
+        />
+        <span className="muted">
+          {shown.length} / {items.length} thiết bị
+          {filter !== 'all' && (
+            <>
+              {' · '}
+              <button type="button" className="btn-link-inline" onClick={() => setFilter('all')}>
+                Xem tất cả
+              </button>
+            </>
+          )}
+        </span>
       </div>
 
       <div className="ls-table-wrap">
-      {items.length === 0 ? (
+      {shown.length === 0 ? (
         <p className="muted" style={{ textAlign: 'center', padding: 20 }}>
-          Chưa có thiết bị nào.
+          {items.length === 0 ? 'Chưa có thiết bị nào.' : 'Không có thiết bị phù hợp bộ lọc.'}
         </p>
       ) : (
         <table className="ls-table m-cards">
           <thead>
             <tr>
-              <th>Nhân viên</th>
-              <th>Thiết bị</th>
+              <th style={{ textAlign: 'left' }}>Nhân viên</th>
+              <th style={{ textAlign: 'left' }}>Thiết bị</th>
               <th>Đăng ký</th>
               <th>Trạng thái</th>
               <th>Thao tác</th>
             </tr>
           </thead>
           <tbody>
-            {items.map((i) => (
+            {shown.map((i) => (
               <tr key={i.id} className={i.status === 'Chờ' ? 'r-partial' : ''}>
                 <td className="m-cards-name" data-label="Nhân viên" style={{ textAlign: 'left' }}>
                   {i.name}
-                  <div className="muted">{i.dept}</div>
+                  <div className="muted">{i.maNv ? `${i.maNv} · ${i.dept}` : i.dept}</div>
                 </td>
                 <td data-label="Thiết bị" style={{ textAlign: 'left' }}>
-                  {shortUA(i.label)}
+                  <span>{shortUA(i.label)}</span>
+                  {i.deviceId && (
+                    <span className="dev-id-tag" title={`Mã thiết bị: ${i.deviceId}`}>
+                      #{i.deviceId.slice(0, 6)}
+                    </span>
+                  )}
                   {i.active && (
                     <span className="badge badge-ok" style={{ marginLeft: 6 }}>
                       đang dùng
