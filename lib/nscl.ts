@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin';
+import { fetchEmployeesForMonth, isAfterResign } from '@/lib/employee-scope';
 
 // Dữ liệu bảng điểm NSCL (port main.giaitrinh.js renderNsclTable + block + totals).
 // Ô ngày: số 1..15 | P (phép) | Ô (ốm) | N (nghỉ lễ). T7/CN/Lễ/chưa vào làm -> khóa.
@@ -26,6 +27,7 @@ export interface NsclRow {
   name: string;
   dept: string;
   role: string;
+  resigned?: boolean;
   canEdit: boolean;
   cells: NsclCell[];
   adjust: string;
@@ -68,14 +70,6 @@ const DEFAULT_PRINT: NsclPrintCfg = {
   colorHoliday: '#D9D9D9',
 };
 
-interface EmpRow {
-  id: number;
-  name: string;
-  department: string;
-  role: string | null;
-  ngay_vao_lam: string | null;
-  mien_cham_cong: boolean | null;
-}
 interface RecRow {
   employee_id: number;
   date: string;
@@ -97,13 +91,7 @@ export async function buildNsclData(
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const end = `${year}-${pad(month)}-${pad(daysInMonth)}`;
 
-  let empQ = admin
-    .from('chamcong_employees')
-    .select('id, name, department, role, ngay_vao_lam, mien_cham_cong')
-    .eq('status', 'Đang làm việc');
-  if (visibleDepts) empQ = empQ.in('department', visibleDepts);
-  const { data: empData } = await empQ;
-  const employees = (empData ?? []) as EmpRow[];
+  const employees = await fetchEmployeesForMonth(admin, start, end, visibleDepts);
 
   const [holRes, recRes, leaveRes, lockRes, cfgRes, modeRes] = await Promise.all([
     admin.from('chamcong_holidays').select('date').gte('date', start).lte('date', end),
@@ -181,7 +169,7 @@ export async function buildNsclData(
 
     for (const day of days) {
       const { ymd, cls } = day;
-      const beforeJoin = !!emp.ngay_vao_lam && ymd < emp.ngay_vao_lam;
+      const outOfTenure = (!!emp.ngay_vao_lam && ymd < emp.ngay_vao_lam) || isAfterResign(emp, ymd);
       const rec = recMap.get(`${emp.id}_${ymd}`);
       const leave = leaveMap.get(`${emp.id}_${ymd}`);
 
@@ -195,7 +183,7 @@ export async function buildNsclData(
         val = leave.buoi === 'ca_ngay' ? (leaveMode === 'split' ? LEAVE_NSCL[leave.loai] || 'P' : 'P') : '5';
       }
       if (cls === 'le') val = 'N';
-      if (beforeJoin) val = '';
+      if (outOfTenure) val = '';
 
       // Tổng hợp
       if (val === 'P') sumPhep += 1;
@@ -217,7 +205,7 @@ export async function buildNsclData(
       const approve = leave ? 'Đồng ý' : rec?.approve_status || '';
       let block = false;
       let blockReason = '';
-      if (canEdit && cls === '' && !beforeJoin && !emp.mien_cham_cong && hasBD && approve !== 'Đồng ý') {
+      if (canEdit && cls === '' && !outOfTenure && !emp.mien_cham_cong && hasBD && approve !== 'Đồng ý') {
         block = true;
         blockReason = approve === 'Chờ' ? 'giải trình chờ duyệt' : approve === 'Từ chối' ? 'giải trình bị từ chối' : 'chưa giải trình';
       }
@@ -227,7 +215,7 @@ export async function buildNsclData(
         valClass = val === 'P' ? 'nv-p' : val === 'Ô' ? 'nv-om' : val === 'N' ? 'nv-n' : 'nv-low';
       }
 
-      const editable = canEdit && cls === '' && !beforeJoin && !block;
+      const editable = canEdit && cls === '' && !outOfTenure && !block;
       cells.push({ d: day.d, ymd, val, cls, editable, block, blockReason, valClass });
     }
 
@@ -245,6 +233,7 @@ export async function buildNsclData(
       name: emp.name,
       dept: emp.department,
       role: emp.role || '',
+      resigned: emp.status !== 'Đang làm việc',
       canEdit,
       cells,
       adjust,

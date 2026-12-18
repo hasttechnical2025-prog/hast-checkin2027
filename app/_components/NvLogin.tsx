@@ -33,7 +33,7 @@ export default function NvLogin() {
       return;
     }
     if (j.status === 'rejected') {
-      setErr('Thiết bị này đã bị từ chối. Liên hệ TBP.');
+      setErr('Thiết bị này đã bị từ chối. Liên hệ Admin.');
       return;
     }
     if (j.status === 'pending') {
@@ -100,7 +100,7 @@ export default function NvLogin() {
         <div style={{ fontSize: 34 }}>📱</div>
         <h3 style={{ margin: '6px 0' }}>Thiết bị mới</h3>
         <p className="muted">
-          Thiết bị này cần <b>TBP duyệt</b> trước khi chấm công (chống chấm hộ). Bạn vẫn có thể mở trang để xem.
+          Thiết bị này cần <b>Admin duyệt</b> trước khi chấm công (chống chấm hộ). Bạn vẫn có thể mở trang để xem.
         </p>
         <button className="btn" style={{ width: '100%', marginTop: 10 }} onClick={() => router.replace('/c/' + pending)}>
           Mở trang chấm công

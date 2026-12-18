@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getSystemConfig } from '@/lib/config';
 import { buildSalaryInputs } from '@/lib/salary-server';
-import { resolveViewMonth } from '@/lib/view-month';
+import { resolveViewMonth, monthToIdx } from '@/lib/view-month';
 import { vnNow } from '@/lib/attendance';
 
 export const runtime = 'nodejs';
@@ -57,12 +57,18 @@ export async function GET(req: NextRequest, ctx: Ctx) {
   const admin = createAdminClient();
   const m = new URL(req.url).searchParams.get('m');
   const now = vnNow();
+  // Khóa lịch sử go-live (#4): đồng bộ với /api/c/[token]/month (nguồn chân lý trả 403).
+  const floorIdx = monthToIdx(cfg.historyMinMonth);
+  const candIdx = monthToIdx(m);
+  if (floorIdx !== null && candIdx !== null && candIdx < floorIdx) {
+    return NextResponse.json({ error: 'locked' }, { status: 403 });
+  }
   const { year, month } = resolveViewMonth(
     m,
     Number(now.dateStr.slice(0, 4)),
     Number(now.dateStr.slice(5, 7)),
     Number(now.dateStr.slice(8, 10)),
-    undefined,
+    cfg.historyMinMonth,
     cfg.viewCutoffDay,
   );
 

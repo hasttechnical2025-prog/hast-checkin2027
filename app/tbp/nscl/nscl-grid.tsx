@@ -99,18 +99,22 @@ export default function NsclGrid({
   const canLock = isAdmin || !seeAll || dept === ownDept;
   const shownDepts = [...new Set(shown.map((r) => r.dept))];
 
-  // N2: đếm ô ngày làm (đã tới/đã qua) còn TRỐNG điểm của phòng sắp khóa -> cảnh báo thiếu công.
-  const lockEmptyCount = useMemo(() => {
-    if (!lockDept) return 0;
-    let n = 0;
+  // N2 + #11: đếm ô ngày làm (đã tới/đã qua) còn TRỐNG điểm hoặc đang BỊ CHẶN B/D -> chặn Ký & Khóa.
+  const { lockEmptyCount, lockBlockedCount } = useMemo(() => {
+    if (!lockDept) return { lockEmptyCount: 0, lockBlockedCount: 0 };
+    let empty = 0;
+    let blocked = 0;
     for (const r of rows) {
       if (r.dept !== lockDept) continue;
       for (const c of r.cells) {
-        if (c.editable && c.val === '' && c.ymd <= todayVN) n++;
+        if (c.ymd > todayVN) continue;
+        if (c.block) blocked++;
+        else if (c.editable && c.val === '') empty++;
       }
     }
-    return n;
+    return { lockEmptyCount: empty, lockBlockedCount: blocked };
   }, [rows, lockDept, todayVN]);
+  const lockBlockerTotal = lockEmptyCount + lockBlockedCount;
   const allLocked = shownDepts.length > 0 && shownDepts.every((d) => data.locks[d]);
   // Chấm điểm bị khóa cho view hiện tại: có lọc phòng -> phòng đó đã khóa;
   // xem tất cả -> chỉ coi là khóa khi MỌI phòng đang hiện đã khóa.
@@ -157,8 +161,10 @@ export default function NsclGrid({
   }
 
   async function saveAdjust(empId: number, raw: string) {
-    const v = raw.replace(/[^0-9]/g, '');
-    const val = v && Number(v) >= 1 && Number(v) <= 15 ? String(Number(v)) : '';
+    // Điểm +/- tháng: cho phép số nguyên từ -15 đến +15 (bỏ 0; rỗng = xóa).
+    const cleaned = raw.trim().replace(/[^0-9-]/g, '').replace(/(?!^)-/g, '');
+    const n = cleaned && cleaned !== '-' ? Number(cleaned) : NaN;
+    const val = Number.isInteger(n) && n !== 0 && n >= -15 && n <= 15 ? String(n) : '';
     updateAdjust(empId, val);
     try {
       await fetch('/api/tbp/nscl', {
@@ -475,6 +481,7 @@ export default function NsclGrid({
                   <td className="s-name">
                     {row.name}
                     {(row.role || '').toUpperCase() === 'TBP' && <span className="nscl-tbp"> TBP</span>}
+                    {row.resigned && <span className="muted" style={{ fontSize: 10, marginLeft: 4 }}>(Đã nghỉ)</span>}
                   </td>
                   {row.cells.map((c, ci) => (
                     <td key={c.d} className={`${c.cls} ${c.valClass} ${c.block ? 'nv-block' : ''}`} title={c.block ? `Chưa chấm được: có công B/D và ${c.blockReason}` : ''}>
@@ -572,19 +579,30 @@ export default function NsclGrid({
                 </>
               )}
             </p>
-            {confirmLock === 'lock' && lockEmptyCount > 0 && (
+            {confirmLock === 'lock' && lockBlockerTotal > 0 && (
               <p style={{ color: 'var(--warn)', display: 'flex', gap: 6, alignItems: 'flex-start', marginTop: -4 }}>
                 <Icon name="alert" size={15} />
                 <span>
-                  Còn <b>{lockEmptyCount}</b> ô ngày làm <b>chưa chấm điểm</b> — <b>phải chấm đủ</b> mới Ký &amp;
-                  Khóa được (ô trống = thiếu công khi xuất lương).
+                  {lockBlockedCount > 0 && (
+                    <>
+                      Còn <b>{lockBlockedCount}</b> ô B/D <b>chưa giải trình/chưa duyệt</b>
+                      {lockEmptyCount > 0 ? ' và ' : ''}
+                    </>
+                  )}
+                  {lockEmptyCount > 0 && (
+                    <>
+                      {lockBlockedCount > 0 ? 'còn ' : 'Còn '}
+                      <b>{lockEmptyCount}</b> ô ngày làm <b>chưa chấm điểm</b>
+                    </>
+                  )}{' '}
+                  — <b>phải xử lý đủ</b> mới Ký &amp; Khóa được (ô trống = thiếu công khi xuất lương).
                 </span>
               </p>
             )}
             <div className="cc-dlg-btns">
               <button
                 className="btn"
-                disabled={busy || (confirmLock === 'lock' && lockEmptyCount > 0)}
+                disabled={busy || (confirmLock === 'lock' && lockBlockerTotal > 0)}
                 onClick={() => doLock(confirmLock)}
               >
                 {busy ? 'Đang xử lý…' : confirmLock === 'lock' ? 'Ký & Khóa' : 'Mở khóa'}

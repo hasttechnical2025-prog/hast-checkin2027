@@ -1,12 +1,15 @@
+import { randomInt } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getStaffSession } from '@/lib/auth';
+import { vnNow } from '@/lib/attendance';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 function genPin(): string {
-  return Array.from({ length: 4 }, () => Math.floor(Math.random() * 10)).join('');
+  return Array.from({ length: 4 }, () => randomInt(0, 10)).join('');
 }
 
 interface Body {
@@ -21,6 +24,7 @@ interface Body {
   email?: string | null;
   telegram?: string | number | null;
   ngay_vao_lam?: string | null;
+  ngay_nghi_viec?: string | null;
   mien_cham_cong?: boolean;
 }
 
@@ -62,6 +66,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: msg }, { status: 400 });
     }
     const row = Array.isArray(data) && data[0] ? data[0] : null;
+    revalidateTag('cc-config');
     return NextResponse.json({ ok: true, id: row?.id, ma_nv: row?.ma_nv, token: row?.token, pin });
   }
 
@@ -82,13 +87,27 @@ export async function POST(req: NextRequest) {
     if (b.email !== undefined) patch.email = b.email || null;
     if (b.telegram !== undefined) patch.telegram_chat_id = tele;
     if (b.ngay_vao_lam !== undefined) patch.ngay_vao_lam = b.ngay_vao_lam || null;
+    if (b.ngay_nghi_viec !== undefined) patch.ngay_nghi_viec = b.ngay_nghi_viec || null;
     if (b.mien_cham_cong !== undefined) patch.mien_cham_cong = !!b.mien_cham_cong;
 
-    const { error } = await admin.from('chamcong_employees').update(patch).eq('id', b.id);
+    let { error } = await admin.from('chamcong_employees').update(patch).eq('id', b.id);
+    if (error && 'ngay_nghi_viec' in patch && /ngay_nghi_viec/i.test(error.message)) {
+      // An toàn trước khi chạy migration 0020: nếu người dùng chưa nhập ngày nghỉ việc thì bỏ qua cột này.
+      if (!patch.ngay_nghi_viec) {
+        delete patch.ngay_nghi_viec;
+        ({ error } = await admin.from('chamcong_employees').update(patch).eq('id', b.id));
+      } else {
+        return NextResponse.json(
+          { error: 'Cần chạy migration 0020 trên Supabase trước khi lưu Ngày nghỉ việc.' },
+          { status: 400 },
+        );
+      }
+    }
     if (error) {
       const msg = /unique|duplicate/i.test(error.message) ? 'Mã NV đã tồn tại.' : error.message;
       return NextResponse.json({ error: msg }, { status: 400 });
     }
+    revalidateTag('cc-config');
     return NextResponse.json({ ok: true });
   }
 
@@ -110,8 +129,22 @@ export async function POST(req: NextRequest) {
   // ----- SET STATUS (nghỉ việc / đang làm) -----
   if (b.op === 'set_status') {
     const st = b.status === 'Đang làm việc' ? 'Đang làm việc' : 'Đã nghỉ việc';
-    const { error } = await admin.from('chamcong_employees').update({ status: st }).eq('id', b.id);
+    // Tự điền ngày nghỉ việc = hôm nay (nếu chưa có) khi cho nghỉ; xóa khi kích hoạt lại.
+    const patch: Record<string, unknown> = { status: st };
+    if (st === 'Đang làm việc') {
+      patch.ngay_nghi_viec = null;
+    } else {
+      const cur = await admin.from('chamcong_employees').select('ngay_nghi_viec').eq('id', b.id).maybeSingle();
+      if (!cur.error && !cur.data?.ngay_nghi_viec) {
+        patch.ngay_nghi_viec = vnNow().dateStr;
+      }
+    }
+    let { error } = await admin.from('chamcong_employees').update(patch).eq('id', b.id);
+    if (error && 'ngay_nghi_viec' in patch && /ngay_nghi_viec/i.test(error.message)) {
+      ({ error } = await admin.from('chamcong_employees').update({ status: st }).eq('id', b.id));
+    }
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    revalidateTag('cc-config');
     return NextResponse.json({ ok: true });
   }
 

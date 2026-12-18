@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getStaffSession } from '@/lib/auth';
+import { fetchEmployeesForMonth, isAfterResign } from '@/lib/employee-scope';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -15,28 +16,22 @@ interface Body {
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /**
- * Đếm ô ngày làm (đã tới/đã qua) còn TRỐNG điểm NSCL của 1 phòng/tháng — để CHẶN Ký & Khóa.
- * Loại trừ: T7/CN/lễ, trước ngày vào làm, ngày có nghỉ phép (đã lấp), ô bị chặn B/D chưa duyệt
- * (đó là vấn đề giải trình, không phải "quên chấm").
+ * Đếm ô ngày làm (đã tới/đã qua) còn TRỐNG điểm hoặc BỊ CHẶN B/D chưa duyệt của 1 phòng/tháng
+ * — để CHẶN Ký & Khóa. Loại trừ: T7/CN/lễ, trước ngày vào làm, sau ngày nghỉ việc, ngày nghỉ phép.
  */
-async function countEmptyNscl(
+async function countLockBlockers(
   admin: ReturnType<typeof createAdminClient>,
   dept: string,
   thang: number,
   nam: number,
-): Promise<number> {
+): Promise<{ empty: number; blocked: number }> {
   const start = `${nam}-${pad(thang)}-01`;
   const daysInMonth = new Date(Date.UTC(nam, thang, 0)).getUTCDate();
   const end = `${nam}-${pad(thang)}-${pad(daysInMonth)}`;
   const today = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
 
-  const { data: empData } = await admin
-    .from('chamcong_employees')
-    .select('id, ngay_vao_lam, mien_cham_cong')
-    .eq('status', 'Đang làm việc')
-    .eq('department', dept);
-  const emps = (empData ?? []) as { id: number; ngay_vao_lam: string | null; mien_cham_cong: boolean | null }[];
-  if (emps.length === 0) return 0;
+  const emps = await fetchEmployeesForMonth(admin, start, end, [dept]);
+  if (emps.length === 0) return { empty: 0, blocked: 0 };
   const ids = emps.map((e) => e.id);
 
   const [recRes, holRes, leaveRes] = await Promise.all([
@@ -55,7 +50,8 @@ async function countEmptyNscl(
   const holidays = new Set<string>((holRes.data ?? []).map((h) => h.date as string));
   const leaveSet = new Set<string>((leaveRes.data ?? []).map((l) => `${l.employee_id}_${l.ngay}`));
 
-  let n = 0;
+  let empty = 0;
+  let blocked = 0;
   for (const e of emps) {
     for (let d = 1; d <= daysInMonth; d++) {
       const ymd = `${nam}-${pad(thang)}-${pad(d)}`;
@@ -64,17 +60,21 @@ async function countEmptyNscl(
       if (dow === 0 || dow === 6) continue;
       if (holidays.has(ymd)) continue;
       if (e.ngay_vao_lam && ymd < e.ngay_vao_lam) continue;
+      if (isAfterResign(e, ymd)) continue;
       if (leaveSet.has(`${e.id}_${ymd}`)) continue; // nghỉ phép đã lấp ô
       const rec = recMap.get(`${e.id}_${ymd}`);
-      if ((rec?.nscl_score || '').trim()) continue; // đã chấm
       const grades = (rec?.grades || 'D,D,D,D').split(',').map((g) => g.trim());
       const hasBD = grades.some((g) => g === 'B' || g === 'D');
-      const blocked = !e.mien_cham_cong && hasBD && (rec?.approve_status || '') !== 'Đồng ý';
-      if (blocked) continue; // ô bị chặn B/D -> không tính là "quên chấm"
-      n++;
+      const isBlocked = !e.mien_cham_cong && hasBD && (rec?.approve_status || '') !== 'Đồng ý';
+      if (isBlocked) {
+        blocked++;
+        continue;
+      }
+      if ((rec?.nscl_score || '').trim()) continue; // đã chấm
+      empty++;
     }
   }
-  return n;
+  return { empty, blocked };
 }
 
 /** Ký & Khóa (lock) / Mở khóa (unlock, chỉ admin) bảng điểm NSCL theo phòng + tháng. */
@@ -86,6 +86,10 @@ export async function POST(req: NextRequest) {
   const body = (await req.json().catch(() => null)) as Body | null;
   if (!body || !body.department || !body.thang || !body.nam) {
     return NextResponse.json({ error: 'Thiếu dữ liệu.' }, { status: 400 });
+  }
+
+  if (body.action !== 'lock' && body.action !== 'unlock') {
+    return NextResponse.json({ error: 'Hành động không hợp lệ.' }, { status: 400 });
   }
 
   // Chỉ admin hoặc TBP của chính phòng đó được thao tác.
@@ -109,11 +113,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
-  // lock: chặn nếu còn ô ngày làm chưa chấm điểm (nguồn chân lý, không tin mỗi client).
-  const empty = await countEmptyNscl(admin, body.department, body.thang, body.nam);
-  if (empty > 0) {
+  // lock: chặn nếu còn ô B/D chưa duyệt hoặc ô ngày làm chưa chấm điểm (nguồn chân lý).
+  const { empty, blocked } = await countLockBlockers(admin, body.department, body.thang, body.nam);
+  if (empty > 0 || blocked > 0) {
+    const parts: string[] = [];
+    if (blocked > 0) parts.push(`${blocked} ô B/D chưa giải trình/chưa duyệt`);
+    if (empty > 0) parts.push(`${empty} ô ngày làm chưa chấm điểm`);
     return NextResponse.json(
-      { error: `Còn ${empty} ô ngày làm chưa chấm điểm — hãy chấm đủ rồi mới Ký & Khóa.` },
+      { error: `Còn ${parts.join(' và ')} — hãy xử lý đủ rồi mới Ký & Khóa.` },
       { status: 409 },
     );
   }

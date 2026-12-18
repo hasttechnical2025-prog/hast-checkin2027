@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getStaffSession } from '@/lib/auth';
+import { isAfterResign } from '@/lib/employee-scope';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -40,17 +41,44 @@ export async function POST(req: NextRequest) {
   const admin = createAdminClient();
 
   const empIds = [...new Set([...scores, ...adjusts].map((x) => x.employeeId))];
-  const { data: emps } = await admin
+  let empRes = await admin
     .from('chamcong_employees')
-    .select('id, name, department, ngay_vao_lam, mien_cham_cong')
+    .select('id, name, department, ngay_vao_lam, ngay_nghi_viec, mien_cham_cong')
     .in('id', empIds);
-  type EmpInfo = { id: number; name: string; department: string; ngay_vao_lam: string | null; mien_cham_cong: boolean | null };
+  if (empRes.error) {
+    const fb = await admin
+      .from('chamcong_employees')
+      .select('id, name, department, ngay_vao_lam, mien_cham_cong')
+      .in('id', empIds);
+    empRes = fb as unknown as typeof empRes;
+  }
+  type EmpInfo = {
+    id: number;
+    name: string;
+    department: string;
+    ngay_vao_lam: string | null;
+    ngay_nghi_viec: string | null;
+    mien_cham_cong: boolean | null;
+  };
   const empById = new Map<number, EmpInfo>(
-    (emps ?? []).map((e) => [e.id as number, e as EmpInfo]),
+    (empRes.data ?? []).map((e) => [
+      e.id as number,
+      {
+        id: e.id as number,
+        name: e.name as string,
+        department: e.department as string,
+        ngay_vao_lam: (e.ngay_vao_lam as string | null) ?? null,
+        ngay_nghi_viec: ((e as Partial<EmpInfo>).ngay_nghi_viec as string | null) ?? null,
+        mien_cham_cong: (e.mien_cham_cong as boolean | null) ?? false,
+      },
+    ]),
   );
 
   // Khóa Ký & Khóa theo phòng (tháng của cell đầu tiên).
   const anyDate = scores[0]?.date || adjusts[0]?.date01 || '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(anyDate)) {
+    return NextResponse.json({ error: 'Ngày không hợp lệ.' }, { status: 400 });
+  }
   const thang = Number(anyDate.slice(5, 7));
   const nam = Number(anyDate.slice(0, 4));
   const targetYM = anyDate.slice(0, 7); // chốt 1 THÁNG cho cả payload (chống lách khóa bằng trộn tháng)
@@ -121,10 +149,10 @@ export async function POST(req: NextRequest) {
       skipped++;
       continue;
     }
-    // Weekend / holiday / before-join / block -> bỏ qua.
+    // Weekend / holiday / before-join / after-resign / block -> bỏ qua.
     const dow = new Date(Date.UTC(Number(s.date.slice(0, 4)), Number(s.date.slice(5, 7)) - 1, Number(s.date.slice(8, 10)))).getUTCDay();
-    const beforeJoin = !!emp.ngay_vao_lam && s.date < emp.ngay_vao_lam;
-    if (dow === 0 || dow === 6 || holidays.has(s.date) || beforeJoin) {
+    const outOfTenure = (!!emp.ngay_vao_lam && s.date < emp.ngay_vao_lam) || isAfterResign(emp, s.date);
+    if (dow === 0 || dow === 6 || holidays.has(s.date) || outOfTenure) {
       skipped++;
       continue;
     }
@@ -154,7 +182,8 @@ export async function POST(req: NextRequest) {
       continue;
     }
     const v = (a.value || '').trim();
-    const dbVal = v === '' ? null : /^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 15 ? Number(v) : undefined;
+    const n = /^-?\d+$/.test(v) ? Number(v) : NaN;
+    const dbVal = v === '' ? null : Number.isInteger(n) && n !== 0 && n >= -15 && n <= 15 ? n : undefined;
     if (dbVal === undefined) {
       skipped++;
       continue;

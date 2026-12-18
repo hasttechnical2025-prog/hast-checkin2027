@@ -65,7 +65,10 @@ export async function applyDowntime(date: string): Promise<number> {
     }));
   if (rows.length === 0) return 0;
 
-  const { error } = await admin.from('chamcong_attendance_records').insert(rows);
+  // Dùng upsert ignoreDuplicates chống lỗi cả batch nếu có NV vừa chấm công trong lúc Admin bấm lưu.
+  const { error } = await admin
+    .from('chamcong_attendance_records')
+    .upsert(rows, { onConflict: 'employee_id,date', ignoreDuplicates: true });
   if (error) throw new Error(error.message);
   return rows.length;
 }

@@ -2,7 +2,7 @@ import { NextResponse, after, type NextRequest } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getSystemConfig } from '@/lib/config';
 import { isPhone } from '@/lib/device';
-import { sendTelegram } from '@/lib/telegram';
+import { sendTelegram, escTelegramHtml } from '@/lib/telegram';
 import {
   haversine,
   vnNow,
@@ -51,7 +51,13 @@ export async function POST(req: NextRequest) {
     !body ||
     typeof body.token !== 'string' ||
     typeof body.latitude !== 'number' ||
-    typeof body.longitude !== 'number'
+    typeof body.longitude !== 'number' ||
+    !Number.isFinite(body.latitude) ||
+    !Number.isFinite(body.longitude) ||
+    body.latitude < -90 ||
+    body.latitude > 90 ||
+    body.longitude < -180 ||
+    body.longitude > 180
   ) {
     return NextResponse.json({ error: 'Thiếu dữ liệu chấm công.' }, { status: 400 });
   }
@@ -98,7 +104,7 @@ export async function POST(req: NextRequest) {
   } else if (myBind && myBind.approve_status === 'Từ chối') {
     // Thiết bị này từng bị từ chối -> chặn (không tự duyệt lại).
     return NextResponse.json(
-      { error: 'Thiết bị này đã bị từ chối chấm công. Liên hệ TBP/Admin.', blocked: 'device' },
+      { error: 'Thiết bị này đã bị từ chối chấm công. Liên hệ Admin.', blocked: 'device' },
       { status: 403 },
     );
   } else if (!cfg.enrollAutoApprove) {
@@ -118,7 +124,7 @@ export async function POST(req: NextRequest) {
       }
     }
     const blk = NextResponse.json(
-      { error: 'Thiết bị chưa được duyệt. Hãy đăng nhập (Mã NV + PIN) rồi chờ TBP duyệt.', blocked: 'device' },
+      { error: 'Thiết bị chưa được duyệt. Hãy đăng nhập (Mã NV + PIN) rồi chờ Admin duyệt.', blocked: 'device' },
       { status: 403 },
     );
     if (cookieNeeded) attachDeviceCookie(blk, deviceId);
@@ -289,8 +295,8 @@ export async function POST(req: NextRequest) {
     // Thông báo Telegram xác nhận cho CBNV (best-effort).
     await sendTelegram(
       emp.telegram_chat_id,
-      `✅ <b>${emp.name}</b> đã chấm công <b>${sessionLabel(session)}</b> lúc ${timeStr}\n` +
-        `${inside ? '📍 Trong phạm vi' : '⚠️ Ngoài phạm vi'} · ${dist} m · ${cfg.office.name}`,
+      `✅ <b>${escTelegramHtml(emp.name)}</b> đã chấm công <b>${sessionLabel(session)}</b> lúc ${timeStr}\n` +
+        `${inside ? '📍 Trong phạm vi' : '⚠️ Ngoài phạm vi'} · ${dist} m · ${escTelegramHtml(cfg.office.name)}`,
     );
   });
 

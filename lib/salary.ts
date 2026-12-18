@@ -114,7 +114,9 @@ export function computeSalary(p: SalaryProfile, tax: SalaryTax, i: SalaryInputs)
   const anTruaChiuThue = Math.max(0, anTrua - lunchExempt);
   const giamTru = (tax.selfDeduction + tax.dependentDeduction * p.soNguoiPhuThuoc) * ratio;
   const taxable = gross - anTrua + anTruaChiuThue - bh - giamTru;
-  const thue = pitMonthly(taxable);
+  // Giữa tháng (0 < ratio < 1): quy đổi thu nhập tính thuế lên mức cả tháng để áp đúng bậc lũy tiến,
+  // rồi nhân lại ratio -> ước tính thuế bậc 2+ sát hơn (cuối tháng ratio = 1 giữ nguyên công thức).
+  const thue = ratio > 0 && ratio < 1 ? pitMonthly(taxable / ratio) * ratio : pitMonthly(taxable);
   const net = gross - bh - thue;
 
   return {

@@ -1,6 +1,6 @@
 // Service Worker — app Chấm Công HSTC 2027.
 // VERSION là NGUỒN DUY NHẤT: đổi version khi deploy -> SW mới dọn cache cũ + reload.
-const VERSION = 'v2027.12.18.02';
+const VERSION = 'v2027.12.18.03';
 const CACHE = 'chamcong-' + VERSION;
 
 // install: KHÔNG tải tài nguyên nào (tránh trễ) -> active NGAY để sớm nắm quyền trang.
@@ -25,9 +25,16 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Ping kiểm tra kết nối: KHÔNG qua SW -> đi mạng thật, offline sẽ lỗi đúng
-  // (nếu để SW cache rồi trả lại, client tưởng online dù đã mất mạng).
-  if (url.pathname === '/api/ping') return;
+  // KHÔNG cache dữ liệu API nhạy cảm (lương, lịch sử, ping...) và khu vực đăng nhập/quản trị (#8).
+  if (
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/admin') ||
+    url.pathname.startsWith('/tbp') ||
+    url.pathname.startsWith('/login') ||
+    url.pathname.startsWith('/auth/')
+  ) {
+    return;
+  }
 
   // Tài nguyên tĩnh BĂM NỘI DUNG của Next (/_next/static/...) là BẤT BIẾN -> CACHE-FIRST:
   // lần mở sau trả ngay từ cache (không tải lại JS/CSS) => app mở nhanh hơn hẳn.

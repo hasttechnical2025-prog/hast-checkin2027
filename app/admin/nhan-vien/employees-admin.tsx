@@ -20,6 +20,7 @@ export interface Emp {
   email: string;
   telegram: string;
   ngayVaoLam: string;
+  ngayNghiViec: string;
   mienChamCong: boolean;
   token: string;
 }
@@ -43,6 +44,7 @@ const EMPTY: FormState = {
   email: '',
   telegram: '',
   ngayVaoLam: '',
+  ngayNghiViec: '',
   mienChamCong: false,
 };
 
@@ -106,6 +108,7 @@ export default function EmployeesAdmin({
           email: form.email,
           telegram: form.telegram,
           ngay_vao_lam: form.ngayVaoLam || null,
+          ngay_nghi_viec: form.ngayNghiViec || null,
           mien_cham_cong: form.mienChamCong,
         });
         setForm(null);
@@ -130,6 +133,7 @@ export default function EmployeesAdmin({
           email: form.email,
           telegram: form.telegram,
           ngay_vao_lam: form.ngayVaoLam || null,
+          ngay_nghi_viec: form.ngayNghiViec || null,
           mien_cham_cong: form.mienChamCong,
         });
         setForm(null);
@@ -260,6 +264,7 @@ export default function EmployeesAdmin({
       email: e.email,
       telegram: e.telegram,
       ngayVaoLam: e.ngayVaoLam,
+      ngayNghiViec: e.ngayNghiViec,
       mienChamCong: e.mienChamCong,
     });
   }
@@ -369,12 +374,17 @@ export default function EmployeesAdmin({
                 <input className="field" value={form.telegram} onChange={(e) => setForm({ ...form, telegram: e.target.value.replace(/[^0-9-]/g, '') })} />
               </label>
               {form.id != null && (
-                <label>Trạng thái
-                  <select className="field" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
-                    <option value="Đang làm việc">Đang làm việc</option>
-                    <option value="Đã nghỉ việc">Đã nghỉ việc</option>
-                  </select>
-                </label>
+                <>
+                  <label>Trạng thái
+                    <select className="field" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
+                      <option value="Đang làm việc">Đang làm việc</option>
+                      <option value="Đã nghỉ việc">Đã nghỉ việc</option>
+                    </select>
+                  </label>
+                  <label title="Từ ngày này trở đi không tính công / không sinh giải trình D,D">Ngày nghỉ việc
+                    <DateField value={form.ngayNghiViec} onChange={(v) => setForm({ ...form, ngayNghiViec: v })} />
+                  </label>
+                </>
               )}
               <label style={{ display: 'flex', alignItems: 'center', gap: 8, gridColumn: '1 / -1', marginTop: 4 }}>
                 <input type="checkbox" checked={form.mienChamCong} onChange={(e) => setForm({ ...form, mienChamCong: e.target.checked })} />

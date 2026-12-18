@@ -1,6 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { vnNow } from '@/lib/attendance';
-import { buildSalaryInputs } from '@/lib/salary-server';
+import { computeSalaryInputsFromData, type SalaryRecLite } from '@/lib/salary-server';
 
 // Port logic dữ liệu tháng của app cũ (history.js) sang server. GIỮ hành vi:
 //  - record ảo 'D,D,D,D' cho ngày làm việc đã qua chưa chấm
@@ -59,6 +59,8 @@ interface RecRow {
   afternoon_in: string | null;
   afternoon_out: string | null;
   grades: string | null;
+  nscl_score?: string | null;
+  nscl_adjust?: number | null;
   justification: string | null;
   justification_type: string | null;
   justification_buoi: string | null;
@@ -82,7 +84,7 @@ export async function buildMonthData(
     admin
       .from('chamcong_attendance_records')
       .select(
-        'date, morning_in, morning_out, afternoon_in, afternoon_out, grades, justification, justification_type, justification_buoi, approve_status, approve_note',
+        'date, morning_in, morning_out, afternoon_in, afternoon_out, grades, nscl_score, nscl_adjust, justification, justification_type, justification_buoi, approve_status, approve_note',
       )
       .eq('employee_id', employeeId)
       .gte('date', start)
@@ -194,9 +196,19 @@ export async function buildMonthData(
     });
   }
 
-  // "Công thực" = điểm NSCL ÷ 10 (1 ngày đủ công = 10 điểm). DÙNG CHUNG engine với "Lương dự tính"
-  // (salary-server) -> thẻ tổng không bao giờ lệch lương; ngày lỗi giờ chưa giải trình = 0 điểm -> không cộng.
-  const sal = await buildSalaryInputs(admin, employeeId, ngayVaoLam, year, month);
+  // "Công thực" = điểm NSCL ÷ 10 (1 ngày đủ công = 10 điểm). Dùng lại dữ liệu 3 bảng đã tải ở trên
+  // (không query lặp lần 2) qua chung engine với "Lương dự tính".
+  const leaveBuoiMap = new Map<string, string>(
+    Array.from(leaveMap.entries()).map(([k, v]) => [k, v.buoi]),
+  );
+  const sal = computeSalaryInputsFromData(
+    (rowsRes.data ?? []) as SalaryRecLite[],
+    new Set(holidaysMap.keys()),
+    leaveBuoiMap,
+    ngayVaoLam,
+    year,
+    month,
+  );
   const congThucTe = sal.diem / 10;
 
   return { year, month, summary: { congChuan, congThucTe, congBD, khongCham }, days };

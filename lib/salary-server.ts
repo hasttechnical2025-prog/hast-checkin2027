@@ -20,50 +20,52 @@ function normNscl(raw: string | null): string {
   return v;
 }
 
-export async function buildSalaryInputs(
-  admin: Admin,
-  empId: number,
+export interface SalaryRecLite {
+  date: string;
+  nscl_score?: string | null;
+  nscl_adjust?: number | null;
+  grades?: string | null;
+  justification_type?: string | null;
+  justification_buoi?: string | null;
+  approve_status?: string | null;
+}
+
+/**
+ * Hàm thuần tính SalaryInputs từ dữ liệu đã query sẵn (dùng chung cho buildMonthData
+ * ở lib/month.ts để tránh truy vấn lặp 3 bảng 2 lần).
+ */
+export function computeSalaryInputsFromData(
+  records: SalaryRecLite[],
+  holidays: Set<string>,
+  leaveMap: Map<string, string>,
   ngayVaoLam: string | null,
   year: number,
   month: number,
-): Promise<SalaryInputs> {
-  const start = `${year}-${pad(month)}-01`;
+): SalaryInputs {
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  const end = `${year}-${pad(month)}-${pad(daysInMonth)}`;
   const today = vnNow().dateStr;
-
-  const [recRes, holRes, leaveRes] = await Promise.all([
-    admin
-      .from('chamcong_attendance_records')
-      .select('date, nscl_score, grades, justification_type, justification_buoi, approve_status')
-      .eq('employee_id', empId)
-      .gte('date', start)
-      .lte('date', end),
-    admin.from('chamcong_holidays').select('date').gte('date', start).lte('date', end),
-    admin.from('chamcong_nghi_phep_dong_bo').select('ngay, buoi').eq('employee_id', empId).gte('ngay', start).lte('ngay', end),
-  ]);
 
   interface RecLite {
     score: string | null;
+    adjust: number | null;
     grades: string | null;
     jtype: string | null;
     jbuoi: string | null;
     approve: string | null;
   }
   const recMap = new Map<string, RecLite>(
-    (recRes.data ?? []).map((r) => [
-      r.date as string,
+    records.map((r) => [
+      r.date,
       {
-        score: r.nscl_score as string | null,
-        grades: r.grades as string | null,
-        jtype: r.justification_type as string | null,
-        jbuoi: r.justification_buoi as string | null,
-        approve: r.approve_status as string | null,
+        score: r.nscl_score ?? null,
+        adjust: r.nscl_adjust ?? null,
+        grades: r.grades ?? null,
+        jtype: r.justification_type ?? null,
+        jbuoi: r.justification_buoi ?? null,
+        approve: r.approve_status ?? null,
       },
     ]),
   );
-  const holidays = new Set<string>((holRes.data ?? []).map((h) => h.date as string));
-  const leaveMap = new Map<string, string>((leaveRes.data ?? []).map((l) => [l.ngay as string, l.buoi as string]));
 
   let congChuan = 0;
   let congThucTe = 0;
@@ -95,10 +97,11 @@ export async function buildSalaryInputs(
       continue;
     }
     // TBP đã chấm điểm số -> dùng ĐIỂM THẬT (nguồn chân lý khi đã chấm).
+    // Khớp lib/nscl.ts: chỉ điểm 5 mới tính nửa ngày phép (chấm 0..4 không cộng phép hưởng lương).
     if (hasNum) {
       congThucTe += num > 5 ? 1 : 0.5;
       diem += num;
-      if (num <= 5) nghiPhepLe += 0.5;
+      if (num === 5) nghiPhepLe += 0.5;
       continue;
     }
     // Nghỉ NỬA ngày (phép/ốm đồng bộ) -> nửa ngày nghỉ + 5 điểm nửa còn lại.
@@ -140,5 +143,45 @@ export async function buildSalaryInputs(
     congThucTe += 1;
   }
 
+  // Cộng điểm điều chỉnh tháng (+/- lưu ở ngày-01, khớp lib/nscl.ts).
+  const adjRec = recMap.get(`${year}-${pad(month)}-01`);
+  if (adjRec?.adjust != null && Number.isFinite(Number(adjRec.adjust))) {
+    diem = Math.max(0, diem + Number(adjRec.adjust));
+  }
+
   return { congChuan, congThucTe, nghiPhepLe, diem, elapsedWorkdays };
+}
+
+export async function buildSalaryInputs(
+  admin: Admin,
+  empId: number,
+  ngayVaoLam: string | null,
+  year: number,
+  month: number,
+): Promise<SalaryInputs> {
+  const start = `${year}-${pad(month)}-01`;
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const end = `${year}-${pad(month)}-${pad(daysInMonth)}`;
+
+  const [recRes, holRes, leaveRes] = await Promise.all([
+    admin
+      .from('chamcong_attendance_records')
+      .select('date, nscl_score, nscl_adjust, grades, justification_type, justification_buoi, approve_status')
+      .eq('employee_id', empId)
+      .gte('date', start)
+      .lte('date', end),
+    admin.from('chamcong_holidays').select('date').gte('date', start).lte('date', end),
+    admin.from('chamcong_nghi_phep_dong_bo').select('ngay, buoi').eq('employee_id', empId).gte('ngay', start).lte('ngay', end),
+  ]);
+
+  const holidays = new Set<string>((holRes.data ?? []).map((h) => h.date as string));
+  const leaveMap = new Map<string, string>((leaveRes.data ?? []).map((l) => [l.ngay as string, l.buoi as string]));
+  return computeSalaryInputsFromData(
+    (recRes.data ?? []) as SalaryRecLite[],
+    holidays,
+    leaveMap,
+    ngayVaoLam,
+    year,
+    month,
+  );
 }

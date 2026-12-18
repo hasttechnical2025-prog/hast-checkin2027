@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { vnNow } from '@/lib/attendance';
+import { fetchEmployeesForMonth, isAfterResign } from '@/lib/employee-scope';
 
 // Dựng MA TRẬN công tháng (nhân viên × ngày) cho Admin.
 // Khác buildGiaiTrinhItems (lib/giaitrinh.ts): KHÔNG lọc chỉ ngày B/D — lấy MỌI ngày
@@ -84,15 +85,8 @@ export async function buildMonthMatrix(
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const end = `${year}-${pad(month)}-${pad(daysInMonth)}`;
 
-  let empQuery = admin
-    .from('chamcong_employees')
-    .select('id, name, department, loai_ca, ngay_vao_lam')
-    .eq('status', 'Đang làm việc')
-    // Nhân viên miễn chấm công -> KHÔNG đưa lên bảng công. .not(is true) giữ null/false.
-    .not('mien_cham_cong', 'is', true);
-  if (visibleDepts) empQuery = empQuery.in('department', visibleDepts);
-  const { data: empData } = await empQuery;
-  const employees = (empData ?? []) as EmpRow[];
+  // Nhân viên đang làm + NV nghỉ giữa tháng (bỏ NV miễn chấm công).
+  const employees = await fetchEmployeesForMonth(admin, start, end, visibleDepts, true);
 
   const dows: number[] = [];
   for (let d = 1; d <= daysInMonth; d++) dows.push(new Date(Date.UTC(year, month - 1, d)).getUTCDay());
@@ -161,15 +155,15 @@ export async function buildMonthMatrix(
 
       if (ymd > todayStr) {
         kind = 'future';
-      } else if (emp.ngay_vao_lam && ymd < emp.ngay_vao_lam) {
+      } else if ((emp.ngay_vao_lam && ymd < emp.ngay_vao_lam) || isAfterResign(emp, ymd)) {
         kind = 'before-join';
-      } else if (leave && leave.buoi === 'ca_ngay') {
-        kind = 'leave-full';
-        pCount++;
       } else if (dow === 0 || dow === 6) {
         kind = 'weekend';
       } else if (holidays.has(ymd)) {
         kind = 'holiday';
+      } else if (leave && leave.buoi === 'ca_ngay') {
+        kind = 'leave-full';
+        pCount++;
       } else {
         // Ngày làm việc đã qua -> sửa công được.
         editable = true;

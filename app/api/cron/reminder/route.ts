@@ -52,31 +52,55 @@ export async function GET(req: NextRequest) {
 
   const { data: emps } = await admin
     .from('chamcong_employees')
-    .select('id, name, telegram_chat_id')
+    .select('id, name, telegram_chat_id, ngay_vao_lam')
     .eq('status', 'Đang làm việc')
-    .eq('mien_cham_cong', false)
+    .or('mien_cham_cong.is.null,mien_cham_cong.eq.false')
     .not('telegram_chat_id', 'is', null);
-  const list = (emps ?? []) as { id: number; name: string; telegram_chat_id: number | null }[];
+  const list = ((emps ?? []) as { id: number; name: string; telegram_chat_id: number | null; ngay_vao_lam: string | null }[]).filter(
+    (e) => !(e.ngay_vao_lam && dateStr < e.ngay_vao_lam),
+  );
   const ids = list.map((e) => e.id);
 
   const selCols = inCol ? `employee_id, ${inCol}, ${col}` : `employee_id, ${col}`;
-  const { data: recs } = ids.length
-    ? await admin.from('chamcong_attendance_records').select(selCols).eq('date', dateStr).in('employee_id', ids)
-    : { data: [] as Record<string, unknown>[] };
+  const [recRes, leaveRes] = ids.length
+    ? await Promise.all([
+        admin.from('chamcong_attendance_records').select(selCols).eq('date', dateStr).in('employee_id', ids),
+        admin.from('chamcong_nghi_phep_dong_bo').select('employee_id, buoi').eq('ngay', dateStr).in('employee_id', ids),
+      ])
+    : [{ data: [] as Record<string, unknown>[] }, { data: [] as { employee_id: number; buoi: string }[] }];
+
   const recMap = new Map<number, Record<string, unknown>>(
-    ((recs ?? []) as Record<string, unknown>[]).map((r) => [r.employee_id as number, r]),
+    ((recRes.data ?? []) as Record<string, unknown>[]).map((r) => [r.employee_id as number, r]),
   );
+
+  // Nghỉ phép đồng bộ hôm nay (#13): không nhắc người nghỉ cả ngày hoặc nghỉ đúng buổi sáng/chiều tương ứng.
+  const leaveBuois = new Map<number, Set<string>>();
+  for (const l of (leaveRes.data ?? []) as { employee_id: number; buoi: string }[]) {
+    let set = leaveBuois.get(l.employee_id);
+    if (!set) {
+      set = new Set<string>();
+      leaveBuois.set(l.employee_id, set);
+    }
+    set.add(l.buoi);
+  }
+  const sessionBuoi = session === 'morning_in' || session === 'morning_out' ? 'sang' : 'chieu';
+  const onLeaveThisSession = (empId: number) => {
+    const s = leaveBuois.get(empId);
+    return !!s && (s.has('ca_ngay') || s.has(sessionBuoi));
+  };
 
   let targets: typeof list;
   if (inCol) {
-    // Ca RA: đã chấm ca VÀO mà chưa chấm ca RA.
+    // Ca RA: đã chấm ca VÀO mà chưa chấm ca RA (và không nghỉ buổi này).
     targets = list.filter((e) => {
+      if (onLeaveThisSession(e.id)) return false;
       const r = recMap.get(e.id);
       return !!r && !!r[inCol] && !r[col];
     });
   } else {
-    // Ca VÀO: chưa chấm ca VÀO.
+    // Ca VÀO: chưa chấm ca VÀO (và không nghỉ buổi này).
     targets = list.filter((e) => {
+      if (onLeaveThisSession(e.id)) return false;
       const r = recMap.get(e.id);
       return !r || !r[col];
     });

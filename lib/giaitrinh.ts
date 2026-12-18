@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { vnNow } from '@/lib/attendance';
+import { fetchEmployeesForMonth, isAfterResign } from '@/lib/employee-scope';
 
 // Tải danh sách giải trình cho TBP theo phòng + tháng (port main.giaitrinh.js loadData).
 // Hiện ngày B/D hoặc có giải trình (record ảo cho ngày không chấm). Overlay nghỉ phép -> P.
@@ -72,18 +73,11 @@ export async function buildGiaiTrinhItems(
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const end = `${year}-${pad(month)}-${pad(daysInMonth)}`;
 
-  let empQuery = admin
-    .from('chamcong_employees')
-    .select('id, name, department, ngay_vao_lam, mien_cham_cong')
-    .eq('status', 'Đang làm việc');
-  if (visibleDepts) empQuery = empQuery.in('department', visibleDepts);
-  const { data: empData } = await empQuery;
-  const employees = (empData ?? []) as EmpRow[];
+  const employees = await fetchEmployeesForMonth(admin, start, end, visibleDepts);
   if (employees.length === 0) {
     return { year, month, items: [], departments: [] };
   }
   const empIds = employees.map((e) => e.id);
-  const empById = new Map<number, EmpRow>(employees.map((e) => [e.id, e]));
 
   const [holRes, recRes, leaveRes] = await Promise.all([
     admin.from('chamcong_holidays').select('date').gte('date', start).lte('date', end),
@@ -120,6 +114,7 @@ export async function buildGiaiTrinhItems(
       const ymd = `${year}-${pad(month)}-${pad(d)}`;
       if (ymd > todayStr) break;
       if (emp.ngay_vao_lam && ymd < emp.ngay_vao_lam) continue;
+      if (isAfterResign(emp, ymd)) continue;
       const dow = new Date(Date.UTC(year, month - 1, d)).getUTCDay();
       if (dow === 0 || dow === 6) continue;
       if (holidays.has(ymd)) continue;
