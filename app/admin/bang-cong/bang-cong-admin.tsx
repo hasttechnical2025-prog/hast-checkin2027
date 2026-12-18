@@ -10,8 +10,8 @@ import PcHint from '@/app/admin/_components/pc-hint';
 const DOW = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 const SESS = ['Vào sáng', 'Ra sáng', 'Vào chiều', 'Ra chiều'];
 
-/** Lớp CSS + ký hiệu + tooltip cho 1 ô ngày. */
-function cellInfo(c: DayCell, month: number): { cls: string; text: string; title: string } {
+/** Lớp CSS ô/chip + ký hiệu + tooltip cho 1 ô ngày (dạng chip bo tròn gọn; đủ công chỉ dấu ✓ xanh không nền). */
+function cellInfo(c: DayCell, month: number): { tdCls: string; pillCls: string; text: string; title: string } {
   const dmy = `${String(c.d).padStart(2, '0')}/${String(month).padStart(2, '0')}`;
   const gradesTip =
     c.grades &&
@@ -22,23 +22,28 @@ function cellInfo(c: DayCell, month: number): { cls: string; text: string; title
   switch (c.kind) {
     case 'future':
     case 'before-join':
-      return { cls: 'bc-c bc-void', text: '', title: dmy };
+      return { tdCls: 'bc-c bc-void', pillCls: '', text: '', title: dmy };
     case 'weekend':
-      return { cls: 'bc-c bc-wknd', text: '', title: `${dmy} · cuối tuần` };
+      return { tdCls: 'bc-c bc-wknd', pillCls: '', text: '', title: `${dmy} · cuối tuần` };
     case 'holiday':
-      return { cls: 'bc-c bc-holi', text: 'L', title: `${dmy} · ngày lễ` };
+      return { tdCls: 'bc-c bc-holi', pillCls: 'bc-pill bc-p-holi', text: 'L', title: `${dmy} · ngày lễ` };
     case 'leave-full':
-      return { cls: 'bc-c bc-leave', text: c.leaveSymbol || 'P', title: `${dmy} · ${c.leaveText || 'Nghỉ phép'}` };
+      return {
+        tdCls: 'bc-c',
+        pillCls: 'bc-pill bc-p-leave',
+        text: c.leaveSymbol || 'P',
+        title: `${dmy} · ${c.leaveText || 'Nghỉ phép'}`,
+      };
     case 'ok':
-      return { cls: 'bc-c bc-ok', text: '', title: `${dmy} · ${gradesTip}` };
+      return { tdCls: 'bc-c', pillCls: 'bc-pill bc-p-ok', text: '✓', title: `${dmy} · ${gradesTip}` };
     case 'warn':
-      return { cls: 'bc-c bc-warn', text: 'B', title: `${dmy} · ${gradesTip}` };
+      return { tdCls: 'bc-c', pillCls: 'bc-pill bc-p-warn', text: 'B', title: `${dmy} · ${gradesTip}` };
     case 'bad':
-      return { cls: 'bc-c bc-bad', text: 'D', title: `${dmy} · ${gradesTip}` };
+      return { tdCls: 'bc-c', pillCls: 'bc-pill bc-p-bad', text: 'D', title: `${dmy} · ${gradesTip}` };
     case 'absent':
-      return { cls: 'bc-c bc-absent', text: 'V', title: `${dmy} · chưa chấm (vắng)` };
+      return { tdCls: 'bc-c', pillCls: 'bc-pill bc-p-absent', text: '–', title: `${dmy} · chưa chấm (vắng)` };
     default:
-      return { cls: 'bc-c', text: '', title: dmy };
+      return { tdCls: 'bc-c', pillCls: '', text: '', title: dmy };
   }
 }
 
@@ -110,12 +115,12 @@ export default function BangCongAdmin({
         )}
 
         <div className="bc-legend">
-          <span className="bc-lg"><i className="bc-sw bc-ok" /> Đủ</span>
-          <span className="bc-lg"><i className="bc-sw bc-warn" /> B</span>
-          <span className="bc-lg"><i className="bc-sw bc-bad" /> Thiếu</span>
-          <span className="bc-lg"><i className="bc-sw bc-absent" /> Vắng</span>
-          <span className="bc-lg"><i className="bc-sw bc-leave" /> Phép</span>
-          <span className="bc-lg"><i className="bc-sw bc-wknd" /> Nghỉ</span>
+          <span className="bc-lg"><i className="bc-sw bc-p-ok">✓</i> Đủ công</span>
+          <span className="bc-lg"><i className="bc-sw bc-p-warn">B</i> Muộn/sớm</span>
+          <span className="bc-lg"><i className="bc-sw bc-p-bad">D</i> Thiếu ca</span>
+          <span className="bc-lg"><i className="bc-sw bc-p-absent">–</i> Chưa chấm</span>
+          <span className="bc-lg"><i className="bc-sw bc-p-leave">P</i> Nghỉ phép</span>
+          <span className="bc-lg"><i className="bc-sw bc-wknd" /> T7/CN</span>
         </div>
       </div>
 
@@ -130,14 +135,16 @@ export default function BangCongAdmin({
                 {dayNums.map((d) => {
                   const dow = matrix.dows[d - 1];
                   const wk = dow === 0 || dow === 6;
+                  const ymd = `${matrix.year}-${String(matrix.month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                  const isToday = ymd === matrix.todayYmd;
                   return (
-                    <th key={d} className={`bc-dayh${wk ? ' bc-wknd-h' : ''}`}>
+                    <th key={d} className={`bc-dayh${isToday ? ' bc-today-h' : wk ? ' bc-wknd-h' : ''}`}>
                       <span className="bc-dnum">{d}</span>
                       <span className="bc-ddow">{DOW[dow]}</span>
                     </th>
                   );
                 })}
-                <th className="bc-sum-h">Công</th>
+                <th className="bc-sum-h bc-sum-first">Công</th>
                 <th className="bc-sum-h">B</th>
                 <th className="bc-sum-h">Thiếu</th>
                 <th className="bc-sum-h">P</th>
@@ -164,9 +171,11 @@ export default function BangCongAdmin({
                       </td>
                       {r.days.map((c) => {
                         const info = cellInfo(c, matrix.month);
+                        const isToday = c.ymd === matrix.todayYmd && c.kind !== 'weekend';
+                        const tdClass = `${info.tdCls}${isToday ? ' bc-today-c' : ''}`;
                         if (c.editable) {
                           return (
-                            <td key={c.d} className={info.cls}>
+                            <td key={c.d} className={tdClass}>
                               <button
                                 type="button"
                                 className="bc-cellbtn"
@@ -182,21 +191,29 @@ export default function BangCongAdmin({
                                 }
                               >
                                 {c.leaveText && c.kind !== 'leave-full' ? <i className="bc-halfdot" /> : null}
-                                {info.text}
+                                {info.text && <span className={info.pillCls}>{info.text}</span>}
                               </button>
                             </td>
                           );
                         }
                         return (
-                          <td key={c.d} className={info.cls} title={info.title}>
-                            {info.text}
+                          <td key={c.d} className={tdClass} title={info.title}>
+                            {info.text && <span className={info.pillCls}>{info.text}</span>}
                           </td>
                         );
                       })}
-                      <td className="bc-sum">{r.summary.cong}</td>
-                      <td className="bc-sum bc-sum-b">{r.summary.b || ''}</td>
-                      <td className="bc-sum bc-sum-d">{r.summary.d || ''}</td>
-                      <td className="bc-sum bc-sum-p">{r.summary.p || ''}</td>
+                      <td className="bc-sum bc-sum-first">
+                        {r.summary.cong > 0 ? r.summary.cong : <span className="bc-zero">–</span>}
+                      </td>
+                      <td className="bc-sum bc-sum-b">
+                        {r.summary.b > 0 ? r.summary.b : <span className="bc-zero">–</span>}
+                      </td>
+                      <td className="bc-sum bc-sum-d">
+                        {r.summary.d > 0 ? r.summary.d : <span className="bc-zero">–</span>}
+                      </td>
+                      <td className="bc-sum bc-sum-p">
+                        {r.summary.p > 0 ? r.summary.p : <span className="bc-zero">–</span>}
+                      </td>
                     </tr>
                   ))}
                 </Fragment>
@@ -205,6 +222,9 @@ export default function BangCongAdmin({
           </table>
         )}
       </div>
+      <p className="muted" style={{ marginTop: 8 }}>
+        Bấm vào ô ngày làm việc đã qua để xem log thô &amp; sửa công trực tiếp.
+      </p>
 
       {edit && (
         <DayEditDialog

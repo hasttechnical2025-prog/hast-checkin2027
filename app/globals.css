@@ -3403,10 +3403,11 @@ table.nscl-grid {
 .bc-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
   margin-left: auto;
   font-size: 12px;
-  color: var(--muted);
+  color: #334155;
 }
 .bc-lg {
   display: inline-flex;
@@ -3414,18 +3415,26 @@ table.nscl-grid {
   gap: 5px;
 }
 .bc-sw {
-  width: 13px;
-  height: 13px;
-  border-radius: 3px;
-  display: inline-block;
-  border: 1px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+.bc-sw.bc-wknd {
+  border: 1px solid #cbd5e1;
 }
 
 .bc-wrap {
   overflow: auto;
   max-height: calc(100dvh - 180px);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: 1px solid #d8e0ec;
+  border-radius: 12px;
   background: var(--surface);
 }
 .bc-grid {
@@ -3437,16 +3446,18 @@ table.nscl-grid {
 }
 .bc-grid th,
 .bc-grid td {
-  border-bottom: 1px solid var(--border);
-  border-right: 1px solid var(--border);
+  border-bottom: 1px solid #eef2f6;
+  border-right: 1px solid #eef2f6;
   text-align: center;
 }
 .bc-grid thead th {
   position: sticky;
   top: 0;
   z-index: 3;
-  background: var(--surface-2);
-  padding: 4px 2px;
+  background: #f8fafc;
+  border-bottom-color: #e2e8f0;
+  border-right-color: #e2e8f0;
+  padding: 5px 2px;
   white-space: nowrap;
 }
 
@@ -3458,35 +3469,56 @@ table.nscl-grid {
   left: 0;
   z-index: 2;
   text-align: left;
-  padding: 6px 10px;
-  min-width: 150px;
-  max-width: 170px;
+  padding: 6px 12px;
+  min-width: 158px;
+  max-width: 180px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   background: var(--surface);
+  font-weight: 500;
+}
+.bc-grid tbody tr:not(.bc-deptrow):hover td {
+  background: #f5f6ff;
+}
+.bc-grid tbody tr:not(.bc-deptrow):hover td.bc-wknd {
+  background: #eceff7;
 }
 .bc-name-h {
   z-index: 4;
-  background: var(--surface-2);
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 600;
 }
 
 .bc-dayh {
-  min-width: 26px;
+  min-width: 28px;
+  color: #334155;
 }
 .bc-dnum {
   display: block;
   font-weight: 700;
-  line-height: 1.1;
+  font-size: 11px;
+  line-height: 1.15;
 }
 .bc-ddow {
   display: block;
   font-size: 9.5px;
-  color: var(--muted);
+  color: #94a3b8;
 }
 .bc-wknd-h {
-  background: var(--surface-3);
-  color: var(--muted);
+  background: #f1f5f9 !important;
+  color: #94a3b8;
+}
+.bc-today-h {
+  background: #3a3f99 !important;
+  color: #fff !important;
+}
+.bc-today-h .bc-ddow {
+  color: #d6d9f8;
+}
+.bc-today-c {
+  background: #f5f6ff;
 }
 
 .bc-deptrow td {
@@ -3495,91 +3527,128 @@ table.nscl-grid {
   text-align: left;
   font-weight: 600;
   font-size: 12px;
-  background: var(--accent-weak);
-  color: var(--accent);
-  padding: 4px 10px;
+  background: #eef1f8;
+  color: #3a3f99;
+  border-bottom-color: #dbe2ec;
+  padding: 6px 12px;
 }
 
 .bc-c {
   position: relative;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 34px;
   padding: 0;
   font-size: 11px;
   font-weight: 400;
+  background: #fff;
 }
 .bc-cellbtn {
   width: 100%;
-  height: 26px;
+  height: 34px;
   border: 0;
   background: transparent;
   cursor: pointer;
-  font: inherit;
-  font-weight: 700;
-  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 0;
 }
-.bc-cellbtn:hover {
+.bc-cellbtn:hover .bc-pill {
+  transform: scale(1.12);
+}
+.bc-cellbtn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 .bc-halfdot {
   position: absolute;
-  top: 2px;
-  right: 2px;
+  top: 3px;
+  right: 3px;
   width: 5px;
   height: 5px;
   border-radius: 50%;
   background: var(--accent);
 }
 
+/* Chip trạng thái bo tròn gọn trong ô ngày */
+.bc-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  transition: transform 0.08s ease;
+}
+/* Đủ công: chỉ dấu ✓ xanh trên nền trắng (không tô nền xanh -> bảng vận hành cực thoáng) */
+.bc-p-ok {
+  background: transparent;
+  color: #16a34a;
+  font-size: 13px;
+  font-weight: 800;
+}
+.bc-p-warn {
+  background: #fef3c7;
+  color: #b45309;
+}
+.bc-p-bad {
+  background: #fee2e2;
+  color: #dc2626;
+  border: 1px solid #fca5a5;
+}
+.bc-p-absent {
+  background: #f1f5f9;
+  color: #94a3b8;
+  font-weight: 500;
+}
+.bc-p-leave {
+  background: #e0e7ff;
+  color: #3a3f99;
+}
+.bc-p-holi {
+  background: #e2e8f0;
+  color: #475569;
+}
+
 .bc-void {
   background: var(--surface);
 }
 .bc-wknd {
-  background: var(--surface-3);
+  background: #f4f6fa;
 }
 .bc-holi {
-  background: var(--surface-3);
-  color: var(--muted);
-}
-.bc-ok {
-  background: var(--ok-weak);
-  color: var(--ok);
-}
-.bc-warn {
-  background: var(--warn-weak);
-  color: var(--warn);
-}
-.bc-bad {
-  background: var(--err-weak);
-  color: var(--err-hover);
-}
-.bc-absent {
-  background: #f7e8e9; /* hồng rất nhạt thay cho đỏ đặc -> hết "tường đỏ" */
-  color: var(--err);
-}
-.bc-leave {
-  background: var(--accent-weak);
-  color: var(--accent);
+  background: #f4f6fa;
 }
 
 .bc-sum-h {
-  min-width: 34px;
-  background: var(--surface-2);
+  min-width: 36px;
+  background: #f1f4fb !important;
+  color: #334155;
+  font-size: 11px;
+}
+.bc-sum-first {
+  border-left: 2px solid #cbd5e1 !important;
 }
 .bc-sum {
   font-weight: 700;
-  padding: 0 4px;
+  padding: 0 5px;
+  background: #fafbfe;
+}
+.bc-zero {
+  color: #cbd5e1;
+  font-weight: 400;
 }
 .bc-sum-b {
-  color: var(--warn);
+  color: #b45309;
 }
 .bc-sum-d {
-  color: var(--err-hover);
+  color: #dc2626;
 }
 .bc-sum-p {
-  color: var(--accent);
+  color: #3a3f99;
 }
 
 /* Hộp sửa công trong bảng */

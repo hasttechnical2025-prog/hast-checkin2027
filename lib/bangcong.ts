@@ -42,6 +42,7 @@ export interface MonthMatrix {
   month: number;
   daysInMonth: number;
   dows: number[]; // dow của từng ngày (index 0 = ngày 1)
+  todayYmd: string; // YYYY-MM-DD hôm nay (giờ VN) để nhấn cột Hôm nay
   rows: EmpMonthRow[];
   departments: string[];
   // Trạng thái Ký & Khóa NSCL theo PHÒNG (tháng này). Có mặt = đã khóa.
@@ -91,8 +92,10 @@ export async function buildMonthMatrix(
   const dows: number[] = [];
   for (let d = 1; d <= daysInMonth; d++) dows.push(new Date(Date.UTC(year, month - 1, d)).getUTCDay());
 
+  const todayStr = vnNow().dateStr;
+
   if (employees.length === 0) {
-    return { year, month, daysInMonth, dows, rows: [], departments: [], locks: {} };
+    return { year, month, daysInMonth, dows, todayYmd: todayStr, rows: [], departments: [], locks: {} };
   }
   const empIds = employees.map((e) => e.id);
 
@@ -134,8 +137,6 @@ export async function buildMonthMatrix(
   for (const l of leaveRes.data ?? []) {
     leaveMap.set(`${l.employee_id}_${l.ngay}`, { loai: l.loai as string, buoi: l.buoi as string });
   }
-
-  const todayStr = vnNow().dateStr;
 
   const rows: EmpMonthRow[] = employees.map((emp) => {
     const days: DayCell[] = [];
@@ -206,5 +207,5 @@ export async function buildMonthMatrix(
 
   rows.sort((a, b) => a.dept.localeCompare(b.dept) || a.name.localeCompare(b.name));
   const departments = [...new Set(employees.map((e) => e.department))].sort();
-  return { year, month, daysInMonth, dows, rows, departments, locks };
+  return { year, month, daysInMonth, dows, todayYmd: todayStr, rows, departments, locks };
 }
