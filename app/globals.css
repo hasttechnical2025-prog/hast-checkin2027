@@ -1420,7 +1420,9 @@ input.cc-note.is-warn:focus {
   color: #fff;
 }
 .tbp-page .ls-top .muted {
-  color: #c3c6ee;
+  color: #e0e3ff;
+  font-size: 12px;
+  margin-top: 2px;
 }
 .tbp-page .ls-top form button {
   color: #fff !important; /* nút Đăng xuất (màu inline var(--accent)) -> trắng trên nền cobalt */
@@ -2759,6 +2761,7 @@ tr.ls-hl > td {
 .tbp-page {
   width: 100%;
   max-width: none;
+  min-height: 100vh;
   margin: 0;
   padding: 20px 28px;
 }
