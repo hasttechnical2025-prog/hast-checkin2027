@@ -697,18 +697,15 @@ textarea.field {
 
 .cc-loc {
   display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  flex-direction: column;
+  gap: 6px;
   border: 1px solid var(--border);
   border-left-width: 4px;
   border-radius: 10px;
-  padding: 8px 10px;
+  padding: 8px 11px;
   background: var(--surface);
 }
 .cc-loc-main {
-  flex: 1 1 auto;
   min-width: 0;
 }
 .cc-loc-title {
@@ -726,8 +723,7 @@ textarea.field {
 .cc-loc-err { border-left-color: var(--err); background: #fdf0f0; }
 .cc-loc-idle { border-left-color: var(--accent); background: var(--surface); }
 .cc-reloc {
-  flex: 0 0 auto;
-  align-self: center;
+  align-self: flex-end;
   margin-top: 0;
   appearance: none;
   border: 1px solid var(--border);
@@ -735,7 +731,7 @@ textarea.field {
   color: var(--accent);
   font-size: 12px;
   font-weight: 600;
-  padding: 6px 10px;
+  padding: 5px 10px;
   border-radius: 8px;
   white-space: nowrap;
   cursor: pointer;
@@ -930,6 +926,24 @@ input.cc-note.is-warn:focus {
 .cc-salary-err {
   color: var(--err);
   font-size: 13px;
+}
+.cc-salary-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px dashed var(--border-strong, #cbd5e1);
+  color: var(--fg-2, #334155);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.cc-salary-empty-ic {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--accent);
 }
 .cc-salary-form {
   display: flex;
@@ -1783,7 +1797,7 @@ tr.ls-hl > td {
     line-height: 1.25;
   }
   .hc-times span.is-empty {
-    color: #cbd5e1;
+    color: #94a3b8;
   }
   .hc-times span.is-b {
     color: var(--err);

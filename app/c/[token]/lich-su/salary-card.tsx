@@ -196,8 +196,16 @@ export default function SalaryCard({
   const hdsNum = clampHds(Number(String(form.hds ?? '1').replace(',', '.')));
   const setHds = (n: number) => setForm((s) => ({ ...s, hds: String(clampHds(n)) }));
 
+  const hasSalaryData =
+    !!data?.profile.hasData &&
+    (data.profile.luongCoBan > 0 ||
+      data.profile.luongViTri > 0 ||
+      data.profile.nsclGoc > 0 ||
+      data.profile.hoTroDienThoai > 0 ||
+      data.profile.donGiaAnTrua > 0);
+
   const r =
-    data && data.profile.hasData
+    data && hasSalaryData
       ? computeSalary(
           {
             luongCoBan: data.profile.luongCoBan,
@@ -230,7 +238,7 @@ export default function SalaryCard({
             <span className="muted">Tháng {month}/{year}</span>
             {data && (
               <button type="button" className="cc-salary-edit" onClick={openForm}>
-                <Icon name="pencil" size={14} /> {data.profile.hasData ? 'Sửa' : 'Nhập'} thông tin
+                <Icon name="pencil" size={14} /> {hasSalaryData ? 'Sửa' : 'Nhập'} thông tin
               </button>
             )}
           </div>
@@ -241,10 +249,14 @@ export default function SalaryCard({
             <p className="muted" style={{ textAlign: 'center', padding: '8px 0' }}>Đang tính…</p>
           ) : err ? (
             <p className="cc-salary-err">{err}</p>
-          ) : !data?.profile.hasData ? (
-            <p className="muted" style={{ padding: '4px 0' }}>
-              Chưa có thông tin lương. Bấm <b>“Nhập thông tin”</b> để xem lương dự tính của bạn.
-            </p>
+          ) : !hasSalaryData ? (
+            <div className="cc-salary-empty">
+              <Icon name="info" size={15} className="cc-salary-empty-ic" />
+              <span>
+                Chưa có số liệu lương để tính. Bấm <b>“Nhập thông tin”</b> ở góc trên để tự kê khai và xem lương dự tính
+                (dữ liệu riêng tư, chỉ mình bạn xem được).
+              </span>
+            </div>
           ) : r ? (
             <>
               <div className="cc-salary-prog">

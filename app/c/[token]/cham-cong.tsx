@@ -694,7 +694,7 @@ export default function ChamCong(props: ChamCongProps) {
           className={`field cc-note${warnCue ? ' is-warn' : ''}`}
           placeholder={
             warnCue
-              ? 'Ghi chú (nên nhập): lý do đi muộn, công tác, ngoài phạm vi…'
+              ? 'Ghi chú (nên nhập): lý do đi muộn, công tác…'
               : 'Ghi chú (tuỳ chọn): đi muộn, công tác, lý do…'
           }
           value={note}
