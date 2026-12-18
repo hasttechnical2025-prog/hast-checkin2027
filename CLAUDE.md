@@ -67,8 +67,7 @@ npx tsc --noEmit   # kiểm kiểu (KHÔNG build khi đang dev)
 
 - [ ] Đối chiếu ngưỡng `shift_config` (`0007_seed.sql`) với bảng LIVE hệ thống cũ.
 - [x] Chạy migration `0014_change_pin_throttle.sql` trên Supabase (vá dò PIN qua change_pin) — **đã chạy 2026-12-04**.
-- [x] Chạy migration `0016`→`0019` trên Supabase — **đã chạy**.
-- [ ] Chạy migration `0020_security_ngay_nghi_viec.sql` trên Supabase: siết RLS `employees`/`device_bind` + bcrypt cost 10 + cột `ngay_nghi_viec` + index `(employee_id, ngay)`. (Code có fallback an toàn nếu chưa chạy.)
+- [x] Chạy migration `0016`→`0020` trên Supabase (thuế 2026, ăn trưa 1,2tr, khóa lịch sử, ngày sự cố, siết RLS `employees`/`device_bind` + bcrypt cost 10 + `ngay_nghi_viec` + index nghỉ phép) — **đã chạy đủ 2026-12-18**.
 - [ ] **Go-live 1/1/2027:** Admin → Cấu hình → "Khóa lịch sử trước tháng" điền **`2027-01`** (ẩn các tháng test 2026 với CBNV + TBP; Admin vẫn xem được). Để trống khi còn test.
 - [x] Biến môi trường Vercel (Prod + Preview): Supabase URL/anon/`service_role`, `SYNC_SECRET`, `CRON_SECRET`, Telegram bot token — **đủ 6 biến**. ⏳ còn điền `telegram_chat_id` từng NV.
 - [ ] `public/letterhead.png` + `public/chuky/<ten_khong_dau>.png` cho mẫu in NSCL.

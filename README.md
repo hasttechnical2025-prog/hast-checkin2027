@@ -19,7 +19,7 @@ Chạy **song song, độc lập** với app 2026 cũ (`D:\Claude Code\_github\h
 
 | Bước | Nội dung | Trạng thái |
 |---|---|---|
-| **1** | Supabase mới + schema sạch (`supabase/migrations/` — `0001`→`0020`) | ✅ `0001`→`0019` đã chạy · ⏳ `0020` (siết RLS/bcrypt + `ngay_nghi_viec` + index nghỉ phép) **cần chạy tay** |
+| **1** | Supabase mới + schema sạch (`supabase/migrations/` — `0001`→`0020`) | ✅ `0001`→`0020` **đã chạy đủ** |
 | 2 | Khung Next.js 15 (App Router) + `middleware.ts` phân vai TBP/Admin | ✅ Đã làm |
 | 3 | CBNV `/c/[token]` (Hướng C): chấm công GPS, dữ liệu tháng (`/lich-su`), giải trình | ✅ Đã làm |
 | 4 | Định danh: login Mã NV/PIN (`/api/nv-login` + bcrypt RPC) + bind thiết bị (TBP/Admin duyệt) | ✅ Đã làm |
